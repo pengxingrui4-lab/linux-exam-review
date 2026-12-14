@@ -314,22 +314,35 @@
     renderMobileThumbBar(stats);
   }
 
-  /** 渲染顶栏（100% 耦合统计数字） */
+  /** 渲染顶栏（100% 耦合统计数字，小屏自适应紧凑文案防边缘半字裁切） */
   function renderHeader(stats) {
-    const modeNames = {
-      practice: "随机抽题刷题模式",
-      study: "背题透视速览模式",
-      exam: state.examSubmitted ? "全真模拟考（已交卷）" : "全真模拟考场（作答中）"
-    };
+    const isMobile = window.innerWidth <= 480;
+    const modeNames = isMobile
+      ? {
+          practice: "随机刷题",
+          study: "背题速览",
+          exam: state.examSubmitted ? "模拟考(已交)" : "模拟考场"
+        }
+      : {
+          practice: "随机抽题刷题模式",
+          study: "背题透视速览模式",
+          exam: state.examSubmitted ? "全真模拟考（已交卷）" : "全真模拟考场（作答中）"
+        };
     document.getElementById("pill-mode-text").textContent = modeNames[state.mode];
     document.getElementById("pill-shuffle-text").textContent = `选项随机洗牌 #${state.shuffleSeedCount}`;
-    document.getElementById("pill-progress-text").textContent = `总进度 ${stats.answeredCount} / ${stats.deckTotal}`;
+    document.getElementById("pill-progress-text").textContent = isMobile
+      ? `进度 ${stats.answeredCount}/${stats.deckTotal}`
+      : `总进度 ${stats.answeredCount} / ${stats.deckTotal}`;
 
     const scorePill = document.getElementById("pill-score-text");
     if (state.mode === "exam" && !state.examSubmitted) {
-      scorePill.textContent = `交卷后判分（满分 ${stats.totalMaxScore.toFixed(1)}）`;
+      scorePill.textContent = isMobile
+        ? `满分 ${stats.totalMaxScore.toFixed(0)}`
+        : `交卷后判分（满分 ${stats.totalMaxScore.toFixed(1)}）`;
     } else {
-      scorePill.textContent = `当前得分 ${stats.earnedScore.toFixed(1)} / ${stats.totalMaxScore.toFixed(1)}`;
+      scorePill.textContent = isMobile
+        ? `得分 ${stats.earnedScore.toFixed(1)}/${stats.totalMaxScore.toFixed(1)}`
+        : `当前得分 ${stats.earnedScore.toFixed(1)} / ${stats.totalMaxScore.toFixed(1)}`;
     }
 
     const timerWrap = document.getElementById("pill-timer-wrap");

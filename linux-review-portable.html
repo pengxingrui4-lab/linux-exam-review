@@ -2057,16 +2057,16 @@ body {
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <h3 class="modal-title" id="ios-modal-title">📱 Linux 考点通关台 · iOS 手机版中心</h3>
+          <h3 class="modal-title" id="ios-modal-title">📱 iOS 手机版 · 扫码与离线中心</h3>
           <p class="modal-sub">支持 iPhone 扫码即用、添加到主屏幕全屏离线刷题、跨端同步错题进度</p>
         </div>
         <button type="button" class="modal-close-btn" id="btn-close-ios-modal" aria-label="关闭弹窗">✕</button>
       </div>
 
       <div class="modal-tabs" role="tablist">
-        <button type="button" class="modal-tab active" data-ios-tab="connect">① 扫码上手机 &amp; 装桌面</button>
-        <button type="button" class="modal-tab" data-ios-tab="sync">② 刷题进度互传</button>
-        <button type="button" class="modal-tab" data-ios-tab="portable">③ 单文件离线包</button>
+        <button type="button" class="modal-tab active" data-ios-tab="connect">① 扫码装桌面</button>
+        <button type="button" class="modal-tab" data-ios-tab="sync">② 进度互传</button>
+        <button type="button" class="modal-tab" data-ios-tab="portable">③ 离线单文件</button>
       </div>
 
       <!-- Tab 1: 扫码直连与 iOS 添加到主屏幕指引 -->
@@ -4284,22 +4284,35 @@ window.QUESTION_BANK = [
     renderMobileThumbBar(stats);
   }
 
-  /** 渲染顶栏（100% 耦合统计数字） */
+  /** 渲染顶栏（100% 耦合统计数字，小屏自适应紧凑文案防边缘半字裁切） */
   function renderHeader(stats) {
-    const modeNames = {
-      practice: "随机抽题刷题模式",
-      study: "背题透视速览模式",
-      exam: state.examSubmitted ? "全真模拟考（已交卷）" : "全真模拟考场（作答中）"
-    };
+    const isMobile = window.innerWidth <= 480;
+    const modeNames = isMobile
+      ? {
+          practice: "随机刷题",
+          study: "背题速览",
+          exam: state.examSubmitted ? "模拟考(已交)" : "模拟考场"
+        }
+      : {
+          practice: "随机抽题刷题模式",
+          study: "背题透视速览模式",
+          exam: state.examSubmitted ? "全真模拟考（已交卷）" : "全真模拟考场（作答中）"
+        };
     document.getElementById("pill-mode-text").textContent = modeNames[state.mode];
     document.getElementById("pill-shuffle-text").textContent = `选项随机洗牌 #${state.shuffleSeedCount}`;
-    document.getElementById("pill-progress-text").textContent = `总进度 ${stats.answeredCount} / ${stats.deckTotal}`;
+    document.getElementById("pill-progress-text").textContent = isMobile
+      ? `进度 ${stats.answeredCount}/${stats.deckTotal}`
+      : `总进度 ${stats.answeredCount} / ${stats.deckTotal}`;
 
     const scorePill = document.getElementById("pill-score-text");
     if (state.mode === "exam" && !state.examSubmitted) {
-      scorePill.textContent = `交卷后判分（满分 ${stats.totalMaxScore.toFixed(1)}）`;
+      scorePill.textContent = isMobile
+        ? `满分 ${stats.totalMaxScore.toFixed(0)}`
+        : `交卷后判分（满分 ${stats.totalMaxScore.toFixed(1)}）`;
     } else {
-      scorePill.textContent = `当前得分 ${stats.earnedScore.toFixed(1)} / ${stats.totalMaxScore.toFixed(1)}`;
+      scorePill.textContent = isMobile
+        ? `得分 ${stats.earnedScore.toFixed(1)}/${stats.totalMaxScore.toFixed(1)}`
+        : `当前得分 ${stats.earnedScore.toFixed(1)} / ${stats.totalMaxScore.toFixed(1)}`;
     }
 
     const timerWrap = document.getElementById("pill-timer-wrap");
