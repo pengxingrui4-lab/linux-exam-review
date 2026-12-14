@@ -1,0 +1,31 @@
+{
+  "name": "Linux 考点通关台 · 随机抽题与简答智能评分",
+  "short_name": "Linux通关台",
+  "description": "63 道精校考题、选项随机洗牌与三层混合简答题智能评分复习系统（支持 iOS 全屏离线刷题）",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0d1219",
+  "theme_color": "#0d1219",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "./icons/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "./icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
