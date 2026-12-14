@@ -83,12 +83,15 @@
 html {
   margin: 0;
   padding: 0;
+  max-width: 100%;
+  overflow-x: hidden;
 }
 
 body {
   margin: 0;
   padding: 0;
   min-height: 100vh;
+  max-width: 100%;
   background-color: var(--bg-canvas);
   background-image:
     linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
@@ -97,7 +100,7 @@ body {
   color: var(--text-primary);
   font-family: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, -apple-system, sans-serif;
   line-height: 1.6;
-  overflow-x: clip;
+  overflow-x: hidden;
 }
 
 /* ==================== 顶栏 Header ==================== */
@@ -1511,6 +1514,9 @@ body {
 
   .status-pills {
     grid-area: pills;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     flex-wrap: nowrap;
     overflow-x: auto;
     gap: 7px;
@@ -1550,8 +1556,21 @@ body {
     gap: 8px;
   }
 
+  .control-bar-wrap,
+  .control-bar,
+  .workspace-grid,
+  .main-column,
+  .question-card {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+
   .mode-tabs,
   .scope-filters {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
     flex-wrap: nowrap;
     overflow-x: auto;
     gap: 7px;
@@ -1797,18 +1816,6 @@ body {
     -webkit-backdrop-filter: blur(16px);
     border-top: 1px solid var(--border-strong);
     box-shadow: 0 -8px 24px rgba(0, 0, 0, 0.28);
-    transition: transform 0.2s ease, opacity 0.2s ease;
-  }
-
-  /* iOS 虚拟键盘弹起时自动收起固定底栏防挡视线 */
-  body.ios-kb-active .mobile-thumb-bar {
-    transform: translateY(110%);
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  body.ios-kb-active .workspace-grid {
-    padding-bottom: 24px;
   }
 
   .thumb-btn {
