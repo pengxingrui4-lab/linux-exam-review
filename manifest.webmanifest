@@ -1,7 +1,7 @@
 {
-  "name": "Linux 考点通关台 · 随机抽题与简答智能评分",
-  "short_name": "Linux通关台",
-  "description": "63 道精校考题、选项随机洗牌与三层混合简答题智能评分复习系统（支持 iOS 全屏离线刷题）",
+  "name": "双科考点通关台 · 路由与交换 & 密码学与网络安全",
+  "short_name": "双科通关台",
+  "description": "路由与交换技术 (123题) + 密码学与网络安全 (123题) 随机抽题、选项洗牌与主观题智能评分复习系统（支持 iOS 全屏离线刷题）",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark">
+<html lang="zh-CN" data-theme="dark" data-accent="sky">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Linux通关台" />
+  <meta name="apple-mobile-web-app-title" content="双科通关台" />
   <meta name="format-detection" content="telephone=no" />
-  <title>Linux 考点通关台 · 随机抽题与简答智能评分复习系统</title>
+  <title>双科考点通关台 · 路由与交换 &amp; 密码学与网络安全智能评分复习系统</title>
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -19,13 +19,13 @@
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
-  <!-- 顶部状态与品牌导航栏 -->
+  <!-- 顶部状态与双科切换导航栏 -->
   <header class="top-header">
     <div class="header-inner">
       <div class="brand-area">
-        <div class="brand-emblem">$_</div>
-        <h1 class="brand-title">Linux 考点通关台</h1>
-        <span class="brand-sub">63 题精校 · 满分 100</span>
+        <div class="brand-emblem" id="brand-emblem">⇄</div>
+        <h1 class="brand-title">双科考点通关台</h1>
+        <span class="brand-sub" id="brand-sub">246 题精校 · 单科满分 100</span>
       </div>
 
       <div class="status-pills" id="header-status-pills">
@@ -42,7 +42,7 @@
           <span id="pill-shuffle-text">选项随机洗牌 #1</span>
         </span>
         <span class="status-pill">
-          <span id="pill-progress-text">总进度 0 / 63</span>
+          <span id="pill-progress-text">总进度 0 / 123</span>
         </span>
         <span class="status-pill pill-score">
           <span class="dot-indicator"></span>
@@ -51,17 +51,20 @@
       </div>
 
       <div class="header-actions">
-        <button type="button" class="icon-btn ios-entry-btn" id="btn-open-ios-modal" title="iPhone 扫码直连 / 添加主屏幕离线 App / 刷题进度互传">
+        <button type="button" class="icon-btn ios-entry-btn" id="btn-open-ios-modal" title="iPhone 扫码直连 / 添加主屏幕离线 App / 双科刷题进度互传">
           <span>📱</span>
           <span class="label-desktop">iOS 手机端</span>
           <span class="label-mobile">App</span>
         </button>
         <button type="button" class="icon-btn" id="btn-toggle-theme">☀ 宣纸亮色</button>
       </div>
+
+      <!-- 双科目一键分段切换栏（PC 与 iOS 顶栏常驻，进度独立隔离） -->
+      <div class="subject-switcher-row" role="tablist" aria-label="复习科目切换" id="subject-switcher"></div>
     </div>
   </header>
 
-  <!-- 模式切换与题型抽题过滤器 -->
+  <!-- 模式切换与动态题型抽题过滤器 -->
   <div class="control-bar-wrap">
     <div class="control-bar">
       <div class="mode-tabs" role="tablist" aria-label="复习模式切换">
@@ -70,23 +73,14 @@
         <button type="button" class="tab-btn" data-mode="exam">◷ 全真模拟考场 (100分)</button>
       </div>
 
-      <div class="scope-filters" aria-label="题库抽取范围">
-        <button type="button" class="tab-btn active" data-scope="all">全卷乱序 (63)</button>
-        <button type="button" class="tab-btn" data-scope="single">单选 (20)</button>
-        <button type="button" class="tab-btn" data-scope="multiple">多选 (15)</button>
-        <button type="button" class="tab-btn" data-scope="blank">填空 (10)</button>
-        <button type="button" class="tab-btn" data-scope="judge">判断 (10)</button>
-        <button type="button" class="tab-btn" data-scope="short">简答 (8)</button>
-        <button type="button" class="tab-btn" data-scope="wrong">⚑ 错题/薄弱 (0)</button>
-        <button type="button" class="tab-btn" data-scope="starred">★ 收藏 (0)</button>
-      </div>
+      <div class="scope-filters" id="scope-filters" aria-label="题库抽取范围"></div>
     </div>
   </div>
 
-  <!-- iOS Safari 首次打开时的温和安装提示条（可一键打开指引或关闭） -->
+  <!-- iOS Safari 首次打开时的温和安装提示条 -->
   <div class="ios-install-banner" id="ios-install-banner" style="display:none;">
     <div class="ios-banner-text">
-      <strong>📲 添加到 iPhone 主屏幕</strong>：全屏无地址栏，缓存后断网也能随时刷题判分
+      <strong>📲 添加到 iPhone 主屏幕</strong>：双科 246 题全量离线缓存，断网/关电脑也能随时刷题智能判分
     </div>
     <div class="ios-banner-btns">
       <button type="button" class="mini-btn banner-guide-btn" id="btn-banner-guide">查看步骤</button>
@@ -112,8 +106,8 @@
 
       <div class="sidebar-title-row">
         <div>
-          <h3 class="sidebar-title" id="sidebar-matrix-title">答题卡 · 题目矩阵 (63 题)</h3>
-          <span class="sidebar-sub-hint">题号为原卷序号 · 点击直达</span>
+          <h3 class="sidebar-title" id="sidebar-matrix-title">答题卡 · 题目矩阵 (123 题)</h3>
+          <span class="sidebar-sub-hint" id="sidebar-sub-hint">题号为本卷序号 · 点击直达</span>
         </div>
         <button type="button" class="sheet-close-btn" id="btn-close-sheet">✕ 收起</button>
       </div>
@@ -122,7 +116,7 @@
         <span class="legend-item"><span class="legend-dot c-correct"></span><span id="leg-correct">正确 0</span></span>
         <span class="legend-item"><span class="legend-dot c-partial"></span><span id="leg-partial">部分 0</span></span>
         <span class="legend-item"><span class="legend-dot c-wrong"></span><span id="leg-wrong">错题 0</span></span>
-        <span class="legend-item"><span class="legend-dot c-unanswered"></span><span id="leg-unans">未答 63</span></span>
+        <span class="legend-item"><span class="legend-dot c-unanswered"></span><span id="leg-unans">未答 123</span></span>
       </div>
 
       <div class="question-matrix" id="question-matrix"></div>
@@ -130,12 +124,12 @@
       <div class="quick-actions-grid">
         <button type="button" class="quick-btn" id="qa-random20">⇄ 随机快抽 20 题</button>
         <button type="button" class="quick-btn" id="qa-wrong">⊘ 仅刷错题/薄弱</button>
-        <button type="button" class="quick-btn" id="qa-short">✦ 简答评分特训</button>
+        <button type="button" class="quick-btn" id="qa-short">✦ 主观题评分特训</button>
         <button type="button" class="quick-btn" id="qa-reshuffle">↻ 重排题序与选项</button>
       </div>
 
       <button type="button" class="quick-btn danger" id="qa-reset-records" style="width:100%;">
-        ✕ 清空当前作答记录重刷
+        ✕ 清空当前科目作答记录重刷
       </button>
 
       <div class="stats-breakdown" id="stats-breakdown"></div>
@@ -150,7 +144,7 @@
     </button>
     <button type="button" class="thumb-btn thumb-sheet-trigger" id="m-btn-sheet">
       <span class="thumb-ico">▦</span>
-      <span id="m-sheet-label">答题卡 1/63</span>
+      <span id="m-sheet-label">卡 1/123</span>
     </button>
     <button type="button" class="thumb-btn thumb-action-main" id="m-btn-action">
       <span id="m-action-label">☆ 收藏</span>
@@ -161,20 +155,20 @@
     </button>
   </nav>
 
-  <!-- iOS 手机端扫码直连 / 主屏幕安装 / 刷题进度互传模态框 -->
+  <!-- iOS 手机端扫码直连 / 主屏幕安装 / 双科进度互传模态框 -->
   <div class="modal-backdrop" id="ios-modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="ios-modal-title">
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <h3 class="modal-title" id="ios-modal-title">📱 iOS 手机版 · 扫码与离线中心</h3>
-          <p class="modal-sub">支持 iPhone 扫码即用、添加到主屏幕全屏离线刷题、跨端同步错题进度</p>
+          <h3 class="modal-title" id="ios-modal-title">📱 iOS 手机版 · 双科扫码与离线中心</h3>
+          <p class="modal-sub">路由与交换 (123题) + 密码学与网安 (123题) · 支持关机云端直连与桌面离线 App</p>
         </div>
         <button type="button" class="modal-close-btn" id="btn-close-ios-modal" aria-label="关闭弹窗">✕</button>
       </div>
 
       <div class="modal-tabs" role="tablist">
         <button type="button" class="modal-tab active" data-ios-tab="connect">① 扫码装桌面</button>
-        <button type="button" class="modal-tab" data-ios-tab="sync">② 进度互传</button>
+        <button type="button" class="modal-tab" data-ios-tab="sync">② 双科进度互传</button>
         <button type="button" class="modal-tab" data-ios-tab="portable">③ 离线单文件</button>
       </div>
 
@@ -192,14 +186,14 @@
               <button type="button" class="btn-secondary btn-compact" id="btn-copy-ios-url">复制链接</button>
             </div>
             <div class="server-hint-line" id="ios-server-status-hint">
-              提示：iPhone 打开相机对准左侧二维码即可直接进入手机版。
+              提示：iPhone 打开相机对准左侧二维码即可直接进入双科手机版。
             </div>
 
             <div class="ios-pwa-steps">
               <div class="pwa-steps-title">🍏 iPhone (iOS Safari) 变身原生全屏离线 App 三步法</div>
               <div class="pwa-step-item">
                 <span class="step-num">1</span>
-                <span>用 iPhone <strong>相机扫码</strong>（或在 <strong>Safari</strong> 中打开上方链接）</span>
+                <span>用 iPhone <strong>相机扫码</strong>（若已装旧版，打开刷新一次即自动热更新为新双科）</span>
               </div>
               <div class="pwa-step-item">
                 <span class="step-num">2</span>
@@ -207,26 +201,26 @@
               </div>
               <div class="pwa-step-item">
                 <span class="step-num">3</span>
-                <span>上滑菜单点 <strong>「添加到主屏幕」</strong> → 右上角点 <strong>「添加」</strong>，此后断网/关电脑也能全屏刷 63 题！</span>
+                <span>上滑菜单点 <strong>「添加到主屏幕」</strong> → 点 <strong>「添加」</strong>，此后断网/关电脑也能随时切换双科刷满 246 题！</span>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Tab 2: 电脑 ↔ iPhone 刷题进度互传 -->
+      <!-- Tab 2: 电脑 ↔ iPhone 双科刷题进度互传 -->
       <div class="modal-pane" id="ios-pane-sync" style="display:none;">
         <p class="sync-desc">
-          无需注册账号：在电脑端点击「生成并复制当前进度码」，发到微信/备忘录，在 iPhone 手机端粘贴导入，即可无缝继承<strong>已答得分、错题本与星标收藏</strong>。
+          无需注册账号：一键打包导出<strong>《路由与交换》+《密码学与网络安全》两门科目的全部作答得分、错题本与收藏</strong>，发到手机粘贴导入即可无缝接力。
         </p>
         <div class="sync-actions-row">
-          <button type="button" class="btn-primary btn-compact" id="btn-export-sync">⇄ 生成并复制当前进度码</button>
+          <button type="button" class="btn-primary btn-compact" id="btn-export-sync">⇄ 生成并复制双科进度码</button>
           <button type="button" class="btn-secondary btn-compact" id="btn-import-sync">✓ 导入下方进度码</button>
         </div>
         <textarea
           id="ios-sync-textarea"
           class="sync-code-textarea"
-          placeholder="点击上方「生成」导出当前进度码，或在此粘贴另一台设备的进度码后点「导入」..."
+          placeholder="点击上方「生成」导出双科进度码，或在此粘贴另一台设备的进度码后点「导入」..."
           autocapitalize="none"
           autocorrect="off"
           spellcheck="false"
@@ -237,13 +231,13 @@
       <!-- Tab 3: 单文件便携离线包 -->
       <div class="modal-pane" id="ios-pane-portable" style="display:none;">
         <div class="portable-card">
-          <div class="portable-title">📦 零网络依赖 · 单文件 iOS 离线便携版</div>
+          <div class="portable-title">📦 零网络依赖 · 双科 246 题单文件 iOS 离线便携版</div>
           <p class="sync-desc">
-            已将全套 63 道精校考题、三层混合简答智能评分引擎、iOS 触控界面与子集化马善政毛笔字体打包进单个 <code>.html</code> 文件（仅 ~180 KB）。可通过 <strong>AirDrop 隔空投送</strong>、<strong>iCloud「文件」App</strong> 或电脑离线直接打开。
+            已将《路由与交换技术》(123题，含内嵌路由表配图) 与《密码学与网络安全》(123题，含防火墙规则表与公式评分) 全量打包进单个 <code>.html</code> 文件。支持 <strong>AirDrop 隔空投送</strong>、<strong>iCloud「文件」App</strong> 或任意浏览器离线直接打开。
           </p>
           <div class="portable-btns">
-            <a class="btn-primary btn-compact link-btn" href="./linux-review-portable.html" download="Linux考点通关台-iOS离线版.html" id="btn-download-portable">
-              ⬇ 下载 iOS 单文件离线版 (.html)
+            <a class="btn-primary btn-compact link-btn" href="./linux-review-portable.html" download="双科考点通关台-路由交换与密码网安-离线版.html" id="btn-download-portable">
+              ⬇ 下载双科单文件离线版 (.html)
             </a>
           </div>
         </div>
@@ -254,6 +248,8 @@
   <!-- 轻量触控反馈 Toast -->
   <div class="mobile-toast" id="mobile-toast" aria-live="polite"></div>
 
+  <script src="./data/subject_network.js"></script>
+  <script src="./data/subject_crypto.js"></script>
   <script src="./data/questions.js"></script>
   <script src="./js/grader.js"></script>
   <script src="./js/qrcode-svg.js"></script>
@@ -261,7 +257,16 @@
   <script>
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       window.addEventListener("load", function () {
-        navigator.serviceWorker.register("./sw.js").catch(function () {});
+        var refreshing = false;
+        navigator.serviceWorker.addEventListener("controllerchange", function () {
+          if (!refreshing) {
+            refreshing = true;
+            window.location.reload();
+          }
+        });
+        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(function (reg) {
+          reg.update();
+        }).catch(function () {});
       });
     }
   </script>

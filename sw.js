@@ -1,9 +1,11 @@
-const CACHE_NAME = "linux-exam-review-ios-v3";
+const CACHE_NAME = "dual-subject-review-ios-v5";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./css/styles.css",
+  "./data/subject_network.js",
+  "./data/subject_crypto.js",
   "./data/questions.js",
   "./js/grader.js",
   "./js/qrcode-svg.js",
@@ -11,6 +13,7 @@ const PRECACHE_ASSETS = [
   "./icons/apple-touch-icon.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
+  "./icons/q19-route-table.png",
   "./fonts/MaShanZheng-Regular.ttf"
 ];
 
@@ -34,18 +37,16 @@ self.addEventListener("fetch", (event) => {
   const url = new URL(req.url);
   if (url.pathname.endsWith("/api/server-info")) return;
 
+  // Network-first for HTML/JS/CSS when online so hot updates take effect immediately; seamless fallback to cache when offline/PC powered off!
   event.respondWith(
-    caches.match(req, { ignoreSearch: true }).then((cached) => {
-      if (cached) {
-        return cached;
-      }
-      return fetch(req).then((res) => {
+    fetch(req)
+      .then((res) => {
         if (res && res.status === 200 && url.origin === self.location.origin) {
           const clone = res.clone();
           caches.open(CACHE_NAME).then((c) => c.put(req, clone));
         }
         return res;
-      });
-    })
+      })
+      .catch(() => caches.match(req, { ignoreSearch: true }))
   );
 });
