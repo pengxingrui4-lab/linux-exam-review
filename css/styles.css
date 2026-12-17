@@ -70,7 +70,7 @@ html {
   margin: 0;
   padding: 0;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body {
@@ -86,7 +86,7 @@ body {
   color: var(--text-primary);
   font-family: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei UI", "Noto Sans SC", system-ui, -apple-system, sans-serif;
   line-height: 1.6;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* ==================== 顶栏 Header ==================== */
@@ -1889,6 +1889,15 @@ body {
   .standard-box {
     font-size: 13.5px;
     overflow-wrap: anywhere;
+  }
+
+  .q-rule-table {
+    font-size: 12px;
+  }
+
+  .q-rule-table th,
+  .q-rule-table td {
+    padding: 6px 6px;
   }
 
   /* 5. 上拉抽屉式答题卡 (iOS Bottom Sheet) */
