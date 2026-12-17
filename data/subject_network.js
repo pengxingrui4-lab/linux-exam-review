@@ -314,7 +314,7 @@ window.SUBJECT_NETWORK = {
       type: "multiple",
       score: 0.6,
       category: "路由基础与路由表",
-      stem: "如下图所示是一个简单的路由表，从这个路由表中，可以得出：（ ） \u0001",
+      stem: "如下图所示是一个简单的路由表，从这个路由表中，可以得出：（ ） ",
       figureImage: "./icons/q19-route-table.png",
       figureCode: "Router#show ip route\nCodes: C - connected, S - static, R - RIP, B - BGP, O - OSPF ...\n\nC  1.1.1.0/24   is directly connected, FastEthernet0/0\nR  2.0.0.0/8    [120,1] via 1.1.1.1 (on FastEthernet0/0)\nR  3.0.0.0/8    [120,1] via 1.1.1.1 (on FastEthernet0/0)\nC  4.4.4.0/24   is directly connected, Loopback0\nC  5.5.5.0/24   is directly connected, Loopback1",
       options: [
