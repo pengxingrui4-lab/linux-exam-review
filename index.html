@@ -15,7 +15,7 @@
   <link rel="manifest" href="./manifest.webmanifest" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Ma+Shan+Zheng&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
@@ -25,7 +25,7 @@
       <div class="brand-area">
         <div class="brand-emblem" id="brand-emblem">⇄</div>
         <h1 class="brand-title">双科考点通关台</h1>
-        <span class="brand-sub" id="brand-sub">246 题精校 · 单科满分 100</span>
+        <span class="brand-sub" id="brand-sub">路由与交换 · 300 题全集 · 满分 200</span>
       </div>
 
       <div class="status-pills" id="header-status-pills">
@@ -42,11 +42,11 @@
           <span id="pill-shuffle-text">选项随机洗牌 #1</span>
         </span>
         <span class="status-pill">
-          <span id="pill-progress-text">总进度 0 / 123</span>
+          <span id="pill-progress-text">总进度 0 / 300</span>
         </span>
         <span class="status-pill pill-score">
           <span class="dot-indicator"></span>
-          <span id="pill-score-text">当前得分 0.0 / 100.0</span>
+          <span id="pill-score-text">当前得分 0.0 / 200.0</span>
         </span>
       </div>
 
@@ -70,7 +70,7 @@
       <div class="mode-tabs" role="tablist" aria-label="复习模式切换">
         <button type="button" class="tab-btn active" data-mode="practice">◈ 随机刷题即时判分</button>
         <button type="button" class="tab-btn" data-mode="study">▤ 背题透视速览</button>
-        <button type="button" class="tab-btn" data-mode="exam">◷ 全真模拟考场 (100分)</button>
+        <button type="button" class="tab-btn" data-mode="exam">◷ 全真模拟考场 (200分)</button>
       </div>
 
       <div class="scope-filters" id="scope-filters" aria-label="题库抽取范围"></div>
@@ -80,7 +80,7 @@
   <!-- iOS Safari 首次打开时的温和安装提示条 -->
   <div class="ios-install-banner" id="ios-install-banner" style="display:none;">
     <div class="ios-banner-text">
-      <strong>📲 添加到 iPhone 主屏幕</strong>：双科 246 题全量离线缓存，断网/关电脑也能随时刷题智能判分
+      <strong>📲 添加到 iPhone 主屏幕</strong>：双科 423 题全量离线缓存，断网/关电脑也能随时刷题智能判分
     </div>
     <div class="ios-banner-btns">
       <button type="button" class="mini-btn banner-guide-btn" id="btn-banner-guide">查看步骤</button>
@@ -106,7 +106,7 @@
 
       <div class="sidebar-title-row">
         <div>
-          <h3 class="sidebar-title" id="sidebar-matrix-title">答题卡 · 题目矩阵 (123 题)</h3>
+          <h3 class="sidebar-title" id="sidebar-matrix-title">答题卡 · 题目矩阵 (300 题)</h3>
           <span class="sidebar-sub-hint" id="sidebar-sub-hint">题号为本卷序号 · 点击直达</span>
         </div>
         <button type="button" class="sheet-close-btn" id="btn-close-sheet">✕ 收起</button>
@@ -116,7 +116,7 @@
         <span class="legend-item"><span class="legend-dot c-correct"></span><span id="leg-correct">正确 0</span></span>
         <span class="legend-item"><span class="legend-dot c-partial"></span><span id="leg-partial">部分 0</span></span>
         <span class="legend-item"><span class="legend-dot c-wrong"></span><span id="leg-wrong">错题 0</span></span>
-        <span class="legend-item"><span class="legend-dot c-unanswered"></span><span id="leg-unans">未答 123</span></span>
+        <span class="legend-item"><span class="legend-dot c-unanswered"></span><span id="leg-unans">未答 300</span></span>
       </div>
 
       <div class="question-matrix" id="question-matrix"></div>
@@ -144,7 +144,7 @@
     </button>
     <button type="button" class="thumb-btn thumb-sheet-trigger" id="m-btn-sheet">
       <span class="thumb-ico">▦</span>
-      <span id="m-sheet-label">卡 1/123</span>
+      <span id="m-sheet-label">卡 1/300</span>
     </button>
     <button type="button" class="thumb-btn thumb-action-main" id="m-btn-action">
       <span id="m-action-label">☆ 收藏</span>
@@ -161,7 +161,7 @@
       <div class="modal-header">
         <div>
           <h3 class="modal-title" id="ios-modal-title">📱 iOS 手机版 · 双科扫码与离线中心</h3>
-          <p class="modal-sub">路由与交换 (123题) + 密码学与网安 (123题) · 支持关机云端直连与桌面离线 App</p>
+          <p class="modal-sub">路由与交换 (300题) + 密码学与网安 (123题) · 支持关机云端直连与桌面离线 App</p>
         </div>
         <button type="button" class="modal-close-btn" id="btn-close-ios-modal" aria-label="关闭弹窗">✕</button>
       </div>
@@ -201,7 +201,7 @@
               </div>
               <div class="pwa-step-item">
                 <span class="step-num">3</span>
-                <span>上滑菜单点 <strong>「添加到主屏幕」</strong> → 点 <strong>「添加」</strong>，此后断网/关电脑也能随时切换双科刷满 246 题！</span>
+                <span>上滑菜单点 <strong>「添加到主屏幕」</strong> → 点 <strong>「添加」</strong>，此后断网/关电脑也能随时切换双科刷满 423 题！</span>
               </div>
             </div>
           </div>
@@ -231,9 +231,9 @@
       <!-- Tab 3: 单文件便携离线包 -->
       <div class="modal-pane" id="ios-pane-portable" style="display:none;">
         <div class="portable-card">
-          <div class="portable-title">📦 零网络依赖 · 双科 246 题单文件 iOS 离线便携版</div>
+          <div class="portable-title">📦 零网络依赖 · 双科 423 题单文件 iOS 离线便携版</div>
           <p class="sync-desc">
-            已将《路由与交换技术》(123题，含内嵌路由表配图) 与《密码学与网络安全》(123题，含防火墙规则表与公式评分) 全量打包进单个 <code>.html</code> 文件。支持 <strong>AirDrop 隔空投送</strong>、<strong>iCloud「文件」App</strong> 或任意浏览器离线直接打开。
+            已将《路由与交换技术》(300题，含内嵌路由表与 5 张网络配置拓扑图) 与《密码学与网络安全》(123题，含防火墙规则表与公式评分) 全量打包进单个 <code>.html</code> 文件。支持 <strong>AirDrop 隔空投送</strong>、<strong>iCloud「文件」App</strong> 或任意浏览器离线直接打开。
           </p>
           <div class="portable-btns">
             <a class="btn-primary btn-compact link-btn" href="./linux-review-portable.html" download="双科考点通关台-路由交换与密码网安-离线版.html" id="btn-download-portable">

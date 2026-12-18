@@ -1,6 +1,6 @@
 /**
  * 双科考点通关台 - 多科目独立状态机、随机洗牌与智能评分前端主控制器
- * 支持科目：《路由与交换技术》(123题) ⇄ 《密码学与网络安全》(123题)
+ * 支持科目：《路由与交换技术》(300题) ⇄ 《密码学与网络安全》(123题)
  */
 (function () {
   "use strict";
@@ -10,7 +10,7 @@
   const SUBJECT_MAP = new Map(SUBJECTS.map((s) => [s.id, s]));
   const LETTERS = ["A", "B", "C", "D", "E", "F"];
   const CHOICE_TYPES = new Set(["single", "multiple", "judge"]);
-  const SUBJECTIVE_TYPES = new Set(["short", "calc", "essay"]);
+  const SUBJECTIVE_TYPES = new Set(["short", "config", "calc", "essay"]);
 
   // 全局与按科目隔离状态
   const state = {
@@ -162,6 +162,7 @@
               if (saved.records && typeof saved.records === "object") bucket.records = saved.records;
               if (saved.wrongBook && typeof saved.wrongBook === "object") bucket.wrongBook = saved.wrongBook;
               if (saved.starred && typeof saved.starred === "object") bucket.starred = saved.starred;
+              reconcileBucketRecords(subj, bucket);
             }
           });
         }
@@ -227,6 +228,43 @@
     const m = String(Math.floor(sec / 60)).padStart(2, "0");
     const s = String(sec % 60).padStart(2, "0");
     return `${m}:${s}`;
+  }
+
+  /** 题库升级调整单题分值后，自动按用户原草稿或比例无损校准历史得分，避免旧分值溢出 */
+  function reconcileBucketRecords(subj, bucket) {
+    if (!subj || !bucket || !bucket.records) return;
+    Object.keys(bucket.records).forEach((qidStr) => {
+      const q = bucket.qMap.get(Number(qidStr));
+      const rec = bucket.records[qidStr];
+      if (!q || !rec) return;
+      if (!rec.submitted) {
+        rec.maxScore = q.score;
+        return;
+      }
+      if (rec.maxScore !== q.score) {
+        if (hasDraftFilled(q, rec)) {
+          let res;
+          if (CHOICE_TYPES.has(q.type)) {
+            res = window.ReviewGrader.gradeChoiceQuestion(q, rec.draft);
+          } else if (q.type === "blank") {
+            res = window.ReviewGrader.gradeBlankQuestion(q, rec.draft);
+          } else {
+            res = window.ReviewGrader.gradeShortAnswer(q, rec.draft);
+          }
+          rec.score = res.score;
+          rec.maxScore = res.maxScore;
+          rec.status = res.status;
+          rec.isFull = res.isFull;
+          rec.similarityPct = res.similarityPct;
+          rec.keypointResults = res.keypointResults;
+        } else if (rec.maxScore > 0) {
+          rec.score = window.ReviewGrader.round1((rec.score / rec.maxScore) * q.score);
+          rec.maxScore = q.score;
+        } else {
+          rec.maxScore = q.score;
+        }
+      }
+    });
   }
 
   /** 获取或初始化当前科目下某题的作答记录 */
@@ -499,9 +537,15 @@
     const subj = getActiveSubject();
     const bucket = getBucket();
 
+    const subjBankMax = window.ReviewGrader.round1(
+      (subj.questions || []).reduce((acc, item) => acc + (item.score || 0), 0)
+    );
     document.querySelectorAll("[data-mode]").forEach((btn) => {
       const m = btn.getAttribute("data-mode");
       btn.classList.remove("active", "exam-active");
+      if (m === "exam") {
+        btn.textContent = `◷ 全真模拟考场 (${subjBankMax.toFixed(0)}分)`;
+      }
       if (m === state.mode) {
         btn.classList.add(m === "exam" ? "exam-active" : "active");
       }
@@ -575,9 +619,22 @@
       const codeBlock = q.figureCode
         ? `<pre class="q-figure-terminal"><code>${q.figureCode.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code></pre>`
         : "";
-      const imgBlock = q.figureImage
-        ? `<details class="q-orig-img-details"><summary>🖼 查看原卷路由表内嵌截图原件</summary><img class="q-figure-img" src="${q.figureImage}" alt="原卷路由表配图" /></details>`
-        : "";
+      let imgBlock = "";
+      if (q.figureImage) {
+        if (q.figureDirect) {
+          const cap = q.figureCaption || "原卷网络拓扑结构图";
+          imgBlock = `
+            <figure class="q-figure-direct">
+              <figcaption class="q-figure-direct-head">🗺 ${fmt(cap)}</figcaption>
+              <div class="q-figure-img-box">
+                <img class="q-figure-img direct" src="${q.figureImage}" alt="${cap.replace(/"/g, "&quot;")}" />
+              </div>
+            </figure>
+          `;
+        } else {
+          imgBlock = `<details class="q-orig-img-details"><summary>🖼 查看原卷路由表内嵌截图原件</summary><img class="q-figure-img" src="${q.figureImage}" alt="原卷路由表配图" /></details>`;
+        }
+      }
       html += `<div class="q-figure-wrap">${codeBlock}${imgBlock}</div>`;
     }
 
@@ -747,8 +804,10 @@
 
       const symBar = !isStudy ? buildIosSymbolBarHtml() : "";
       const placeholderTip = q.type === "calc"
-        ? "在此写出关键推导公式与最终计算结果（点击上方公式符号可快捷输入 mod、≡、φ(n)、⊕ 等，支持反复点击「智能评分」）..."
-        : "在此输入你的回答要点（命中核心采分点越全、与标准答案术语越贴合，得分越高；支持随时修改重复评分）...";
+        ? "在此写出关键推导步骤与最终计算结果（点击上方快捷按钮可快速插入命令/公式符号，支持反复点击「智能贴合度评分」）..."
+        : q.type === "config"
+          ? "在此输入各步骤 Cisco IOS 配置命令、提示符或对应填空答案（点击上方配置命令可快捷插入关键字，支持反复点击「智能贴合度评分」）..."
+          : "在此输入你的回答要点（命中核心采分点越全、与标准答案术语越贴合，得分越高；支持随时修改重复评分）...";
 
       bodyHtml = `
         <div class="short-editor-wrap">
@@ -784,8 +843,8 @@
         actionButtonsHtml += `<button type="button" class="btn-primary" id="btn-submit-current">${rec.submitted ? "↻ 重新智能评分" : "✦ 智能贴合度评分"}</button>`;
       }
       if (rec.submitted) {
-        actionButtonsHtml += `<button type="button" class="btn-secondary" id="btn-retry-current">↺ 重做本题${q.options && q.type !== "judge" ? "并重排选项" : ""}</button>`;
-      } else if (q.type === "single" || q.type === "multiple") {
+        actionButtonsHtml += `<button type="button" class="btn-secondary" id="btn-retry-current">↺ 重做本题${q.options && q.type !== "judge" && !q.noShuffle ? "并重排选项" : ""}</button>`;
+      } else if ((q.type === "single" || q.type === "multiple") && !q.noShuffle) {
         actionButtonsHtml += `<button type="button" class="btn-secondary" id="btn-reshuffle-one">⇄ 重排本题选项</button>`;
       }
     } else if (isExamRunning) {
@@ -793,6 +852,9 @@
     }
 
     const attachmentsHtml = buildQuestionAttachmentsHtml(q);
+    const placeAttachmentsAboveStem = Boolean(
+      q.figureDirect || (subj.id === "network" && q.type === "calc" && Array.isArray(q.table))
+    );
     const feedbackHtml = showFeedback ? buildFeedbackHtml(q, rec, optOrder, isStudy) : "";
 
     container.innerHTML = `
@@ -812,9 +874,11 @@
           </div>
         </div>
 
+        ${placeAttachmentsAboveStem ? attachmentsHtml : ""}
+
         <h2 class="q-stem">${fmt(q.stem)}</h2>
 
-        ${attachmentsHtml}
+        ${placeAttachmentsAboveStem ? "" : attachmentsHtml}
 
         ${bodyHtml}
 
@@ -1164,8 +1228,8 @@
         bucket.currentIndex = Number(btn.getAttribute("data-jump-idx"));
         setSheetOpen(false);
         render();
-        if (window.innerWidth <= 768) {
-          window.scrollTo({ top: 0, behavior: "smooth" });
+        if (window.scrollY > 0) {
+          window.scrollTo({ top: 0, behavior: "instant" });
         }
       };
     });
@@ -1435,6 +1499,7 @@
                 if (Array.isArray(incoming.w)) incoming.w.forEach((id) => { b.wrongBook[id] = true; });
                 if (Array.isArray(incoming.s)) incoming.s.forEach((id) => { b.starred[id] = true; });
                 if (incoming.r && typeof incoming.r === "object") Object.assign(b.records, incoming.r);
+                reconcileBucketRecords(s, b);
               }
             });
           }

@@ -1056,9 +1056,11 @@ body {
   align-items: center;
   gap: 6px;
   overflow-x: auto;
-  padding: 6px 2px 4px;
+  padding: 6px 14px 4px 2px;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 18px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 18px), transparent 100%);
 }
 
 .ios-symbol-bar::-webkit-scrollbar {
@@ -1431,6 +1433,41 @@ body {
   background: #ffffff;
 }
 
+.q-figure-direct {
+  margin: 0;
+  border-radius: 12px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card-elevated);
+  overflow: hidden;
+}
+
+.q-figure-direct-head {
+  padding: 8px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--accent-sky);
+  background: rgba(56, 189, 248, 0.08);
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.q-figure-img-box {
+  padding: 12px;
+  background: #ffffff;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.q-figure-img.direct {
+  margin-top: 0;
+  max-height: 340px;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+  border: none;
+  border-radius: 6px;
+}
+
 .q-table-scroll {
   width: 100%;
   overflow-x: auto;
@@ -1585,12 +1622,12 @@ body {
 .mobile-toast {
   position: fixed;
   left: 50%;
-  bottom: calc(82px + env(safe-area-inset-bottom, 0px));
-  transform: translate(-50%, 14px);
-  z-index: 150;
+  top: calc(74px + env(safe-area-inset-top, 0px));
+  transform: translate(-50%, -10px);
+  z-index: 220;
   padding: 8px 16px;
   border-radius: 999px;
-  background: rgba(15, 23, 42, 0.92);
+  background: rgba(15, 23, 42, 0.94);
   border: 1px solid var(--accent-emerald);
   color: #f8fafc;
   font-size: 13px;

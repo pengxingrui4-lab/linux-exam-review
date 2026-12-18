@@ -1,4 +1,4 @@
-const CACHE_NAME = "dual-subject-review-ios-v5";
+const CACHE_NAME = "dual-subject-review-ios-v6";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -14,6 +14,11 @@ const PRECACHE_ASSETS = [
   "./icons/icon-192.png",
   "./icons/icon-512.png",
   "./icons/q19-route-table.png",
+  "./icons/q429-topology.png",
+  "./icons/q430-topology.png",
+  "./icons/q431-topology.png",
+  "./icons/q432-topology.png",
+  "./icons/q433-topology.png",
   "./fonts/MaShanZheng-Regular.ttf"
 ];
 

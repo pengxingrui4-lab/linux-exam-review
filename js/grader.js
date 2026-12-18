@@ -25,14 +25,24 @@
     return copy;
   }
 
-  /** 为题目生成随机放置后的选项序列（判断题保持“正确/错误”直观顺序，单选/多选每次真随机洗牌） */
+  /** 为题目生成随机放置后的选项序列（判断题与显式锁定题保持原序，含“以上/其它”兜底项自动锚定末尾） */
   function generateOptionOrder(question) {
     if (!question.options || !question.options.length) return [];
     const ids = question.options.map((o) => o.id);
-    if (question.type === "judge") {
+    if (question.type === "judge" || question.noShuffle) {
       return ids;
     }
-    return shuffleArray(ids);
+    const tailAnchorRe = /^(以上(均|都)|其它(说法|三项)|其他说法)/;
+    const headIds = [];
+    const tailIds = [];
+    question.options.forEach((o) => {
+      if (tailAnchorRe.test(String(o.text || "").trim())) {
+        tailIds.push(o.id);
+      } else {
+        headIds.push(o.id);
+      }
+    });
+    return shuffleArray(headIds).concat(tailIds);
   }
 
   /** 还原 iOS 虚拟键盘/中文输入法自动转换的智能标点，并兼容常见数学/密码符号写法 */
