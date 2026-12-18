@@ -1,4 +1,4 @@
-const CACHE_NAME = "dual-subject-review-ios-v6";
+const CACHE_NAME = "dual-subject-review-ios-v8";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",

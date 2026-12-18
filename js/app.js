@@ -87,6 +87,59 @@
     const backdrop = document.getElementById("sheet-backdrop");
     if (drawer) drawer.classList.toggle("open", state.sheetOpen);
     if (backdrop) backdrop.classList.toggle("open", state.sheetOpen);
+    if (state.sheetOpen) {
+      setTimeout(() => {
+        const curCell = document.querySelector("#question-matrix .matrix-cell.m-current");
+        if (curCell) {
+          curCell.scrollIntoView({ block: "center", behavior: "instant" });
+        }
+      }, 45);
+    }
+  }
+
+  /** 打开拓扑图 / 路由表配图全屏高清缩放灯箱 */
+  function openImageLightbox(src, caption) {
+    const modal = document.getElementById("img-lightbox-backdrop");
+    const imgEl = document.getElementById("img-lightbox-target");
+    const capEl = document.getElementById("img-lightbox-caption");
+    const stage = document.getElementById("img-lightbox-stage");
+    if (!modal || !imgEl || !src) return;
+    imgEl.src = src;
+    if (capEl) capEl.textContent = caption || "原卷高清拓扑配图";
+    setLightboxZoom(1);
+    modal.style.display = "flex";
+    if (stage) {
+      stage.scrollTop = 0;
+      stage.scrollLeft = 0;
+    }
+  }
+
+  function setLightboxZoom(zoomVal) {
+    const z = Number(zoomVal) || 1;
+    const imgEl = document.getElementById("img-lightbox-target");
+    const modal = document.getElementById("img-lightbox-backdrop");
+    if (imgEl) {
+      imgEl.dataset.zoom = String(z);
+      if (z <= 1.01) {
+        imgEl.style.width = "";
+        imgEl.style.maxWidth = "94vw";
+        imgEl.style.maxHeight = "76dvh";
+      } else {
+        imgEl.style.maxWidth = "none";
+        imgEl.style.maxHeight = "none";
+        imgEl.style.width = `${Math.round(92 * z)}vw`;
+      }
+    }
+    if (modal) {
+      modal.querySelectorAll("[data-lb-zoom]").forEach((btn) => {
+        btn.classList.toggle("active", Number(btn.getAttribute("data-lb-zoom")) === z);
+      });
+    }
+  }
+
+  function closeImageLightbox() {
+    const modal = document.getElementById("img-lightbox-backdrop");
+    if (modal) modal.style.display = "none";
   }
 
   /** 为指定科目重排所有题目的选项物理顺序 */
@@ -415,9 +468,34 @@
     };
   }
 
-  /** 构建科目专属快捷符号输入条 HTML */
-  function buildIosSymbolBarHtml() {
+  /** 为横向滚动胶囊条动态更新左右边缘渐隐遮罩状态 */
+  function attachScrollFadeMask(el) {
+    if (!el) return;
+    const updateMask = () => {
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (maxScroll <= 4) {
+        el.classList.remove("fade-left", "fade-right", "fade-both");
+        return;
+      }
+      const atLeft = el.scrollLeft <= 5;
+      const atRight = el.scrollLeft >= maxScroll - 5;
+      el.classList.toggle("fade-right", atLeft && !atRight);
+      el.classList.toggle("fade-left", !atLeft && atRight);
+      el.classList.toggle("fade-both", !atLeft && !atRight);
+    };
+    if (!el._fadeBound) {
+      el.addEventListener("scroll", updateMask, { passive: true });
+      el._fadeBound = true;
+    }
+    requestAnimationFrame(updateMask);
+  }
+
+  /** 构建科目专属快捷符号输入条 HTML（路由交换仅在配置/命令实验题按需展示，密码学主观题展示公式符号） */
+  function buildIosSymbolBarHtml(q) {
     const subj = getActiveSubject();
+    if (subj && subj.id === "network" && q && q.type !== "config" && q.id !== 123) {
+      return "";
+    }
     const syms = (subj && subj.symbols && subj.symbols.length)
       ? subj.symbols
       : ["/", "-", ".", "=", "(", ")"];
@@ -425,7 +503,7 @@
     const chips = syms
       .map((sym) => `<button type="button" class="sym-chip" data-insert-sym="${sym.replace(/"/g, "&quot;")}">${sym.trim() || sym}</button>`)
       .join("");
-    return `<div class="ios-symbol-bar" aria-label="快捷符号输入"><span class="ios-sym-label">${labelText}</span>${chips}</div>`;
+    return `<div class="ios-symbol-bar h-scroll-fade fade-right" aria-label="快捷符号输入"><span class="ios-sym-label">${labelText}</span>${chips}</div>`;
   }
 
   /** 渲染全局界面 */
@@ -440,6 +518,7 @@
     renderQuestionCard();
     renderSidebar(stats);
     renderMobileThumbBar(stats);
+    document.querySelectorAll(".mode-tabs, .scope-filters, .status-pills, .matrix-jump-bar, .ios-symbol-bar").forEach(attachScrollFadeMask);
   }
 
   /** 渲染顶栏双科目一键切换器（带实时独立进度） */
@@ -623,16 +702,20 @@
       if (q.figureImage) {
         if (q.figureDirect) {
           const cap = q.figureCaption || "原卷网络拓扑结构图";
+          const safeCap = cap.replace(/"/g, "&quot;");
           imgBlock = `
             <figure class="q-figure-direct">
-              <figcaption class="q-figure-direct-head">🗺 ${fmt(cap)}</figcaption>
-              <div class="q-figure-img-box">
-                <img class="q-figure-img direct" src="${q.figureImage}" alt="${cap.replace(/"/g, "&quot;")}" />
+              <figcaption class="q-figure-direct-head">
+                <span class="q-figure-cap-text">🗺 ${fmt(cap)}</span>
+                <span class="q-zoom-pill">🔍 点图放大</span>
+              </figcaption>
+              <div class="q-figure-img-box" data-zoom-src="${q.figureImage}" data-zoom-cap="${safeCap}" role="button" tabindex="0" aria-label="点击全屏放大查看拓扑图">
+                <img class="q-figure-img direct" src="${q.figureImage}" alt="${safeCap}" />
               </div>
             </figure>
           `;
         } else {
-          imgBlock = `<details class="q-orig-img-details"><summary>🖼 查看原卷路由表内嵌截图原件</summary><img class="q-figure-img" src="${q.figureImage}" alt="原卷路由表配图" /></details>`;
+          imgBlock = `<details class="q-orig-img-details"><summary>🖼 查看原卷路由表内嵌截图原件（可点图放大）</summary><img class="q-figure-img" data-zoom-src="${q.figureImage}" data-zoom-cap="原卷路由表内嵌截图" src="${q.figureImage}" alt="原卷路由表配图" /></details>`;
         }
       }
       html += `<div class="q-figure-wrap">${codeBlock}${imgBlock}</div>`;
@@ -779,7 +862,7 @@
           `;
         })
         .join("");
-      const symBar = !isStudy ? buildIosSymbolBarHtml() : "";
+      const symBar = !isStudy ? buildIosSymbolBarHtml(q) : "";
       bodyHtml = `<div class="blanks-wrap">${symBar}${blanksHtml}</div>`;
     }
 
@@ -802,7 +885,7 @@
         `
         : "";
 
-      const symBar = !isStudy ? buildIosSymbolBarHtml() : "";
+      const symBar = !isStudy ? buildIosSymbolBarHtml(q) : "";
       const placeholderTip = q.type === "calc"
         ? "在此写出关键推导步骤与最终计算结果（点击上方快捷按钮可快速插入命令/公式符号，支持反复点击「智能贴合度评分」）..."
         : q.type === "config"
@@ -1168,6 +1251,14 @@
     if (submitExamBtn) {
       submitExamBtn.onclick = () => submitFullExam();
     }
+
+    // 绑定卡片内配图点击全屏高清放大
+    document.querySelectorAll("[data-zoom-src]").forEach((el) => {
+      el.onclick = (e) => {
+        e.stopPropagation();
+        openImageLightbox(el.getAttribute("data-zoom-src"), el.getAttribute("data-zoom-cap"));
+      };
+    });
   }
 
   /** 模拟考整卷统一判分 */
@@ -1194,7 +1285,70 @@
     document.getElementById("leg-unans").textContent = `未答 ${stats.unansweredCount}`;
 
     const matrixEl = document.getElementById("question-matrix");
+    const jumpBarEl = document.getElementById("matrix-jump-bar");
     const isExamRunning = state.mode === "exam" && !bucket.examSubmitted;
+
+    // 300 题大矩阵分段速跳栏（定位当前题 / 首道未答 / 各题型首题）
+    if (jumpBarEl) {
+      if (bucket.deckIds.length > 24) {
+        const curQId = bucket.deckIds[bucket.currentIndex];
+        let firstUnansIdx = -1;
+        const typeFirstIdx = {};
+        bucket.deckIds.forEach((id, idx) => {
+          const itemQ = bucket.qMap.get(id);
+          const itemRec = bucket.records[id];
+          const isUnans = isExamRunning ? !hasDraftFilled(itemQ, itemRec) : !(itemRec && itemRec.submitted);
+          if (firstUnansIdx === -1 && isUnans) firstUnansIdx = idx;
+          if (itemQ && typeFirstIdx[itemQ.type] === undefined) {
+            typeFirstIdx[itemQ.type] = idx;
+          }
+        });
+        // 若当前队列是乱序，优先定位某题型第一道未答题以便快速补刷该题型
+        (subj.types || []).forEach((t) => {
+          const unansOfType = bucket.deckIds.findIndex((id) => {
+            const iq = bucket.qMap.get(id);
+            const ir = bucket.records[id];
+            const un = isExamRunning ? !hasDraftFilled(iq, ir) : !(ir && ir.submitted);
+            return iq && iq.type === t.key && un;
+          });
+          if (unansOfType !== -1) typeFirstIdx[t.key] = unansOfType;
+        });
+
+        const jumpChips = [
+          `<button type="button" class="m-jump-chip is-loc" data-mjump-idx="${bucket.currentIndex}">📍当前 #${curQId}</button>`
+        ];
+        if (firstUnansIdx !== -1 && firstUnansIdx !== bucket.currentIndex) {
+          jumpChips.push(`<button type="button" class="m-jump-chip" data-mjump-idx="${firstUnansIdx}">○ 首道未答</button>`);
+        }
+        (subj.types || []).forEach((t) => {
+          if (typeFirstIdx[t.key] !== undefined) {
+            jumpChips.push(`<button type="button" class="m-jump-chip" data-mjump-idx="${typeFirstIdx[t.key]}" data-mjump-direct="1">${t.label}</button>`);
+          }
+        });
+
+        jumpBarEl.style.display = "flex";
+        jumpBarEl.innerHTML = jumpChips.join("");
+        jumpBarEl.querySelectorAll("[data-mjump-idx]").forEach((jbtn) => {
+          jbtn.onclick = () => {
+            jumpBarEl.querySelectorAll(".m-jump-chip").forEach((c) => c.classList.remove("is-active", "is-loc"));
+            jbtn.classList.add("is-active");
+            const targetIdx = Number(jbtn.getAttribute("data-mjump-idx"));
+            const targetCell = matrixEl.querySelector(`[data-jump-idx="${targetIdx}"]`);
+            matrixEl.querySelectorAll(".m-pulse-target").forEach((c) => c.classList.remove("m-pulse-target"));
+            if (targetCell) {
+              targetCell.scrollIntoView({ block: "center", behavior: "smooth" });
+              targetCell.classList.add("m-pulse-target");
+              setTimeout(() => targetCell.classList.remove("m-pulse-target"), 1600);
+            }
+            jbtn.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+          };
+        });
+        attachScrollFadeMask(jumpBarEl);
+      } else {
+        jumpBarEl.style.display = "none";
+        jumpBarEl.innerHTML = "";
+      }
+    }
 
     matrixEl.innerHTML = bucket.deckIds
       .map((id, idx) => {
@@ -1227,6 +1381,7 @@
       btn.onclick = () => {
         bucket.currentIndex = Number(btn.getAttribute("data-jump-idx"));
         setSheetOpen(false);
+        document.body.classList.remove("header-compact");
         render();
         if (window.scrollY > 0) {
           window.scrollTo({ top: 0, behavior: "instant" });
@@ -1518,7 +1673,11 @@
       (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
     const isStandalone = Boolean(window.navigator.standalone) || window.matchMedia("(display-mode: standalone)").matches;
     const banner = document.getElementById("ios-install-banner");
-    if (banner && isIosDevice && !isStandalone && !sessionStorage.getItem("ios_banner_closed")) {
+    let bannerDismissed = false;
+    try {
+      bannerDismissed = Boolean(sessionStorage.getItem("ios_banner_closed") || localStorage.getItem("ios_banner_closed_v2"));
+    } catch (_) {}
+    if (banner && isIosDevice && !isStandalone && !bannerDismissed) {
       banner.style.display = "flex";
       const guideBtn = document.getElementById("btn-banner-guide");
       const dismissBtn = document.getElementById("btn-banner-dismiss");
@@ -1526,7 +1685,10 @@
       if (dismissBtn) {
         dismissBtn.onclick = () => {
           banner.style.display = "none";
-          sessionStorage.setItem("ios_banner_closed", "1");
+          try {
+            sessionStorage.setItem("ios_banner_closed", "1");
+            localStorage.setItem("ios_banner_closed_v2", "1");
+          } catch (_) {}
         };
       }
     }
@@ -1592,6 +1754,60 @@
     if (mSheet) mSheet.onclick = () => setSheetOpen(!state.sheetOpen);
     if (closeSheetBtn) closeSheetBtn.onclick = () => setSheetOpen(false);
     if (sheetBackdrop) sheetBackdrop.onclick = () => setSheetOpen(false);
+
+    // 绑定全屏高清配图缩放灯箱事件
+    const lbModal = document.getElementById("img-lightbox-backdrop");
+    const lbClose = document.getElementById("btn-close-lightbox");
+    const lbStage = document.getElementById("img-lightbox-stage");
+    const lbImg = document.getElementById("img-lightbox-target");
+    if (lbClose) lbClose.onclick = () => closeImageLightbox();
+    if (lbModal) {
+      lbModal.querySelectorAll("[data-lb-zoom]").forEach((zbtn) => {
+        zbtn.onclick = (e) => {
+          e.stopPropagation();
+          setLightboxZoom(Number(zbtn.getAttribute("data-lb-zoom")));
+        };
+      });
+    }
+    if (lbStage) {
+      lbStage.addEventListener("click", (e) => {
+        if (e.target === lbStage) closeImageLightbox();
+      });
+    }
+    if (lbImg) {
+      lbImg.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const curZ = Number(lbImg.dataset.zoom || 1);
+        setLightboxZoom(curZ <= 1.05 ? 1.8 : curZ < 2.2 ? 2.6 : 1);
+      });
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && lbModal && lbModal.style.display !== "none") {
+        closeImageLightbox();
+      }
+    });
+
+    // 移动端下滑读长题时纯 GPU transform 上收顶栏腾出全屏视野（不改文档流高度，零重排零抖动；模拟考计时中保持常驻）
+    let lastScrollY = window.scrollY || 0;
+    window.addEventListener("scroll", () => {
+      const b = getBucket();
+      const isExamTiming = state.mode === "exam" && b && !b.examSubmitted;
+      if (window.innerWidth > 768 || isExamTiming) {
+        if (document.body.classList.contains("header-compact")) {
+          document.body.classList.remove("header-compact");
+        }
+        lastScrollY = window.scrollY || 0;
+        return;
+      }
+      const curY = window.scrollY || 0;
+      const dy = curY - lastScrollY;
+      if (curY <= 24 || dy < -12) {
+        document.body.classList.remove("header-compact");
+      } else if (curY > 85 && dy > 10) {
+        document.body.classList.add("header-compact");
+      }
+      lastScrollY = curY;
+    }, { passive: true });
 
     // 移动端左右滑动切题（严格排除表格、代码块、符号栏与输入框误触）
     const cardSlot = document.getElementById("question-card-slot");
@@ -1725,6 +1941,14 @@
       } catch (_) {}
     }
     loadState();
+    const detailsEl = document.getElementById("stats-breakdown-details");
+    if (detailsEl && !detailsEl._responsiveInit) {
+      if (window.innerWidth <= 768) {
+        detailsEl.removeAttribute("open");
+      }
+      detailsEl._responsiveInit = true;
+    }
+
     bindGlobalEvents();
     render();
   });

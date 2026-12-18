@@ -31,7 +31,7 @@
       <div class="status-pills" id="header-status-pills">
         <span class="status-pill pill-mode">
           <span class="dot-indicator"></span>
-          <span id="pill-mode-text">随机抽题刷题模式</span>
+          <span id="pill-mode-text"><span class="label-desktop">随机抽题刷题模式</span><span class="label-mobile">随机刷题</span></span>
         </span>
         <span class="status-pill pill-timer" id="pill-timer-wrap" style="display:none;">
           <span>⏱</span>
@@ -42,11 +42,11 @@
           <span id="pill-shuffle-text">选项随机洗牌 #1</span>
         </span>
         <span class="status-pill">
-          <span id="pill-progress-text">总进度 0 / 300</span>
+          <span id="pill-progress-text"><span class="label-desktop">总进度 0 / 300</span><span class="label-mobile">进度 0/300</span></span>
         </span>
         <span class="status-pill pill-score">
           <span class="dot-indicator"></span>
-          <span id="pill-score-text">当前得分 0.0 / 200.0</span>
+          <span id="pill-score-text"><span class="label-desktop">当前得分 0.0 / 200.0</span><span class="label-mobile">得分 0.0/200.0</span></span>
         </span>
       </div>
 
@@ -56,7 +56,7 @@
           <span class="label-desktop">iOS 手机端</span>
           <span class="label-mobile">App</span>
         </button>
-        <button type="button" class="icon-btn" id="btn-toggle-theme">☀ 宣纸亮色</button>
+        <button type="button" class="icon-btn" id="btn-toggle-theme"><span class="label-desktop">☀ 宣纸亮色</span><span class="label-mobile">☀ 亮色</span></button>
       </div>
 
       <!-- 双科目一键分段切换栏（PC 与 iOS 顶栏常驻，进度独立隔离） -->
@@ -77,13 +77,13 @@
     </div>
   </div>
 
-  <!-- iOS Safari 首次打开时的温和安装提示条 -->
+  <!-- iOS Safari 首次打开时的紧凑单行安装提示条 -->
   <div class="ios-install-banner" id="ios-install-banner" style="display:none;">
     <div class="ios-banner-text">
-      <strong>📲 添加到 iPhone 主屏幕</strong>：双科 423 题全量离线缓存，断网/关电脑也能随时刷题智能判分
+      <strong>📲 添加主屏幕</strong> · 双科 423 题断网离线可刷
     </div>
     <div class="ios-banner-btns">
-      <button type="button" class="mini-btn banner-guide-btn" id="btn-banner-guide">查看步骤</button>
+      <button type="button" class="mini-btn banner-guide-btn" id="btn-banner-guide">步骤</button>
       <button type="button" class="mini-btn" id="btn-banner-dismiss" aria-label="关闭提示">✕</button>
     </div>
   </div>
@@ -119,6 +119,8 @@
         <span class="legend-item"><span class="legend-dot c-unanswered"></span><span id="leg-unans">未答 300</span></span>
       </div>
 
+      <div class="matrix-jump-bar" id="matrix-jump-bar" aria-label="答题卡题型与位置速跳" style="display:none;"></div>
+
       <div class="question-matrix" id="question-matrix"></div>
 
       <div class="quick-actions-grid">
@@ -132,7 +134,10 @@
         ✕ 清空当前科目作答记录重刷
       </button>
 
-      <div class="stats-breakdown" id="stats-breakdown"></div>
+      <details class="stats-breakdown-details" id="stats-breakdown-details" open>
+        <summary class="stats-breakdown-summary">📊 各题型得分统计明细</summary>
+        <div class="stats-breakdown" id="stats-breakdown"></div>
+      </details>
     </aside>
   </main>
 
@@ -245,6 +250,23 @@
     </div>
   </div>
 
+  <!-- 拓扑图 / 原卷配图全屏高清多倍缩放灯箱 (Lightbox) -->
+  <div class="lightbox-backdrop" id="img-lightbox-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-label="配图高清放大预览">
+    <div class="lightbox-topbar">
+      <span class="lightbox-caption" id="img-lightbox-caption">网络拓扑结构图</span>
+      <div class="lightbox-controls">
+        <button type="button" class="lb-zoom-btn active" data-lb-zoom="1">1×</button>
+        <button type="button" class="lb-zoom-btn" data-lb-zoom="1.8">1.8×</button>
+        <button type="button" class="lb-zoom-btn" data-lb-zoom="2.6">2.6×</button>
+        <button type="button" class="lb-close-btn" id="btn-close-lightbox" aria-label="关闭大图">✕ 关闭</button>
+      </div>
+    </div>
+    <div class="lightbox-stage" id="img-lightbox-stage">
+      <img class="lightbox-img" id="img-lightbox-target" src="" alt="放大拓扑配图" />
+    </div>
+    <div class="lightbox-hint">提示：可点击上方倍率放大或单指/双指拖动查看接口与网段细节 · 点空白处关闭</div>
+  </div>
+
   <!-- 轻量触控反馈 Toast -->
   <div class="mobile-toast" id="mobile-toast" aria-live="polite"></div>
 
@@ -257,9 +279,10 @@
   <script>
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       window.addEventListener("load", function () {
+        var hadOldController = Boolean(navigator.serviceWorker.controller);
         var refreshing = false;
         navigator.serviceWorker.addEventListener("controllerchange", function () {
-          if (!refreshing) {
+          if (hadOldController && !refreshing) {
             refreshing = true;
             window.location.reload();
           }

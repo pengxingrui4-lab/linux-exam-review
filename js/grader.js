@@ -271,7 +271,7 @@
     };
   }
 
-  /** 将含有反引号 `code` 的字符串安全转义并渲染为带高亮 <code> 的 HTML */
+  /** 将含有反引号 `code` 与 **重点加粗** 的字符串安全转义为富文本 HTML（保护代码块内星号不被误转） */
   function formatRichText(str) {
     const escaped = String(str || "")
       .replace(/&/g, "&amp;")
@@ -279,7 +279,14 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
     return escaped
-      .replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>')
+      .split(/(`[^`]+`)/g)
+      .map((part) => {
+        if (part.startsWith("`") && part.endsWith("`") && part.length >= 2) {
+          return `<code class="inline-code">${part.slice(1, -1)}</code>`;
+        }
+        return part.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+      })
+      .join("")
       .replace(/\n/g, "<br>");
   }
 
