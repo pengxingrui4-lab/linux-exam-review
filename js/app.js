@@ -1,6 +1,6 @@
 /**
- * 双科考点通关台 - 多科目独立状态机、随机洗牌与智能评分前端主控制器
- * 支持科目：《路由与交换技术》(300题) ⇄ 《密码学与网络安全》(123题)
+ * 三科考点通关台 - 多科目独立状态机、随机洗牌、逐项精析与智能评分前端主控制器
+ * 支持科目：《路由与交换技术》(300题) ⇄ 《密码学与网络安全》(123题) ⇄ 《Web程序设计》(210题)
  */
 (function () {
   "use strict";
@@ -8,9 +8,9 @@
   const STORAGE_KEY = "dual_subject_exam_review_state_v2";
   const SUBJECTS = window.SUBJECT_BANKS || [];
   const SUBJECT_MAP = new Map(SUBJECTS.map((s) => [s.id, s]));
-  const LETTERS = ["A", "B", "C", "D", "E", "F"];
+  const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"];
   const CHOICE_TYPES = new Set(["single", "multiple", "judge"]);
-  const SUBJECTIVE_TYPES = new Set(["short", "config", "calc", "essay"]);
+  const SUBJECTIVE_TYPES = new Set(["short", "config", "calc", "essay", "code"]);
 
   // 全局与按科目隔离状态
   const state = {
@@ -169,7 +169,7 @@
     } else if (scope === "random20") {
       pool = window.ReviewGrader.shuffleArray(qs.map((q) => q.id)).slice(0, 20);
     } else if (scope === "subjective") {
-      pool = qs.filter((q) => SUBJECTIVE_TYPES.has(q.type)).map((q) => q.id);
+      pool = qs.filter((q) => SUBJECTIVE_TYPES.has(q.type) || q.type === "blank").map((q) => q.id);
     } else if (scope === "wrong") {
       pool = qs.filter((q) => bucket.wrongBook[q.id]).map((q) => q.id);
     } else if (scope === "starred") {
@@ -490,7 +490,7 @@
     requestAnimationFrame(updateMask);
   }
 
-  /** 构建科目专属快捷符号输入条 HTML（路由交换仅在配置/命令实验题按需展示，密码学主观题展示公式符号） */
+  /** 构建科目专属快捷符号输入条 HTML（路由交换仅在配置/命令实验题按需展示，密码学展示公式符号，Web程序设计展示代码符号） */
   function buildIosSymbolBarHtml(q) {
     const subj = getActiveSubject();
     if (subj && subj.id === "network" && q && q.type !== "config" && q.id !== 123) {
@@ -499,9 +499,13 @@
     const syms = (subj && subj.symbols && subj.symbols.length)
       ? subj.symbols
       : ["/", "-", ".", "=", "(", ")"];
-    const labelText = subj.id === "crypto" ? "公式符号:" : "配置命令:";
+    const labelText = subj.id === "crypto"
+      ? "公式符号:"
+      : subj.id === "web"
+        ? "代码符号:"
+        : "配置命令:";
     const chips = syms
-      .map((sym) => `<button type="button" class="sym-chip" data-insert-sym="${sym.replace(/"/g, "&quot;")}">${sym.trim() || sym}</button>`)
+      .map((sym) => `<button type="button" class="sym-chip" data-insert-sym="${sym.replace(/"/g, "&quot;")}">${(sym.trim() || sym).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</button>`)
       .join("");
     return `<div class="ios-symbol-bar h-scroll-fade fade-right" aria-label="快捷符号输入"><span class="ios-sym-label">${labelText}</span>${chips}</div>`;
   }
@@ -521,18 +525,22 @@
     document.querySelectorAll(".mode-tabs, .scope-filters, .status-pills, .matrix-jump-bar, .ios-symbol-bar").forEach(attachScrollFadeMask);
   }
 
-  /** 渲染顶栏双科目一键切换器（带实时独立进度） */
+  /** 渲染顶栏多科目一键切换器（带实时独立进度，iOS 窄屏三科紧凑对齐零挤压） */
   function renderSubjectSwitcher() {
     const box = document.getElementById("subject-switcher");
     if (!box) return;
-    const isNarrow = window.innerWidth <= 420;
+    const isNarrow = window.innerWidth <= 440;
+    const isTriNarrow = isNarrow && SUBJECTS.length >= 3;
+    const fallbackCompact = { network: "路由", crypto: "密码", web: "Web" };
     box.innerHTML = SUBJECTS.map((s) => {
       const isActive = s.id === state.activeSubjectId;
       const prog = computeSubjectGlobalProgress(s.id);
       const cls = `subj-tab-btn ${isActive ? "active accent-" + (s.accent || "sky") : ""}`;
-      const dispName = isNarrow ? s.shortName : s.name;
+      const dispName = isTriNarrow
+        ? (s.mobileName || fallbackCompact[s.id] || s.shortName)
+        : (isNarrow ? s.shortName : s.name);
       return `
-        <button type="button" role="tab" aria-selected="${isActive}" class="${cls}" data-subject-id="${s.id}">
+        <button type="button" role="tab" aria-selected="${isActive}" class="${cls}" data-subject-id="${s.id}" title="${s.name}（已完成 ${prog.done} / ${prog.total} 题）">
           <span class="subj-tab-main">${s.icon} ${dispName}</span>
           <span class="subj-tab-meta">${prog.done}/${prog.total}</span>
         </button>
@@ -890,7 +898,9 @@
         ? "在此写出关键推导步骤与最终计算结果（点击上方快捷按钮可快速插入命令/公式符号，支持反复点击「智能贴合度评分」）..."
         : q.type === "config"
           ? "在此输入各步骤 Cisco IOS 配置命令、提示符或对应填空答案（点击上方配置命令可快捷插入关键字，支持反复点击「智能贴合度评分」）..."
-          : "在此输入你的回答要点（命中核心采分点越全、与标准答案术语越贴合，得分越高；支持随时修改重复评分）...";
+          : q.type === "code"
+            ? "在此编写 HTML / CSS / JavaScript 核心代码与关键实现说明（点击上方代码符号可快捷插入标签与运算符，支持反复点击「智能贴合度评分」）..."
+            : "在此输入你的回答要点（命中核心采分点越全、与标准答案术语越贴合，得分越高；支持随时修改重复评分）...";
 
       bodyHtml = `
         <div class="short-editor-wrap">
@@ -1011,18 +1021,110 @@
 
     if (CHOICE_TYPES.has(q.type)) {
       const optMap = new Map(q.options.map((o) => [o.id, o]));
-      const correctDisplay = optOrder
-        .map((origId, idx) => ({ origId, letter: q.type === "judge" ? (origId === "T" ? "正确（√）" : "错误（×）") : LETTERS[idx], text: optMap.get(origId) ? optMap.get(origId).text : "" }))
-        .filter((item) => (q.answer || []).includes(item.origId));
+      const selectedSet = new Set(Array.isArray(rec.draft) ? rec.draft : []);
+      const answerSet = new Set(q.answer || []);
+      const orderedItems = optOrder.map((origId, idx) => {
+        const opt = optMap.get(origId) || {};
+        const letter = q.type === "judge" ? (origId === "T" ? "正确（√）" : "错误（×）") : LETTERS[idx];
+        const badgeShort = q.type === "judge" ? (origId === "T" ? "√" : "×") : LETTERS[idx];
+        return {
+          origId,
+          letter,
+          badgeShort,
+          text: opt.text || "",
+          explain: opt.explain || "",
+          isTruth: answerSet.has(origId),
+          isSelected: selectedSet.has(origId)
+        };
+      });
 
+      const correctDisplay = orderedItems.filter((item) => item.isTruth);
       const ansSummary = q.type === "judge"
         ? correctDisplay.map((c) => `<code>${c.letter}</code>`).join(" ")
         : correctDisplay.map((c) => `<strong>${c.letter}</strong>（${fmt(c.text)}）`).join(" ； ");
+
+      const hasPerOptionExplain = orderedItems.some((item) => Boolean(item.explain));
+      let perOptionHtml = "";
+      if (hasPerOptionExplain) {
+        const cardsHtml = orderedItems
+          .map((item) => {
+            let stateCls = "is-distractor";
+            let statusBadge = `<span class="opt-exp-tag tag-distractor">干扰项</span>`;
+            if (item.isTruth) {
+              stateCls = "is-truth";
+              if (!isStudy && rec.submitted && !item.isSelected && q.type === "multiple") {
+                statusBadge = `<span class="opt-exp-tag tag-missed">★ 漏选正确项</span>`;
+              } else {
+                statusBadge = `<span class="opt-exp-tag tag-truth">✓ 正确项</span>`;
+              }
+            } else if (!isStudy && rec.submitted && item.isSelected) {
+              stateCls = "is-mistake";
+              statusBadge = `<span class="opt-exp-tag tag-mistake">✕ 误选干扰项</span>`;
+            }
+            return `
+              <div class="opt-explain-card ${stateCls}">
+                <div class="opt-exp-head">
+                  <span class="opt-exp-letter">${item.badgeShort}</span>
+                  <span class="opt-exp-option-text">${fmt(item.text)}</span>
+                  ${statusBadge}
+                </div>
+                ${item.explain ? `<div class="opt-exp-body">${fmt(item.explain)}</div>` : ""}
+              </div>
+            `;
+          })
+          .join("");
+
+        perOptionHtml = `
+          <div class="opt-explain-section">
+            <div class="opt-explain-heading">📋 逐项深度拆解（按当前排列 · 吃透每一个选项）</div>
+            <div class="opt-explain-list">${cardsHtml}</div>
+          </div>
+        `;
+      }
 
       extraDetailHtml = `
         <div class="standard-box">
           <div class="standard-box-title">当前排列下的标准答案</div>
           <div>${ansSummary}</div>
+        </div>
+        ${perOptionHtml}
+      `;
+    } else if (q.type === "blank") {
+      const inputs = Array.isArray(rec.draft) ? rec.draft : [];
+      const details = Array.isArray(rec.blankDetails) ? rec.blankDetails : [];
+      const blankCardsHtml = (q.blanks || [])
+        .map((b, idx) => {
+          const det = details[idx];
+          const matched = isStudy || !rec.submitted ? true : Boolean(det && det.matched);
+          const stateCls = isStudy || !rec.submitted ? "is-truth" : matched ? "is-truth" : "is-mistake";
+          const userRaw = String(inputs[idx] || "").trim();
+          const userTag = !isStudy && rec.submitted
+            ? (matched
+                ? `<span class="opt-exp-tag tag-truth">✓ 命中</span>`
+                : `<span class="opt-exp-tag tag-mistake">✕ 你的填写：${userRaw ? fmt(userRaw) : "未填"}</span>`)
+            : `<span class="opt-exp-tag tag-truth">标准填空</span>`;
+          const aliases = (b.accepted || []).filter((a) => a !== b.standard).slice(0, 3);
+          const aliasRow = aliases.length
+            ? `<div class="blank-alias-row">兼容写法：${aliases.map((a) => `<code class="inline-code">${String(a).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code>`).join(" / ")}</div>`
+            : "";
+          return `
+            <div class="opt-explain-card ${stateCls}">
+              <div class="opt-exp-head">
+                <span class="opt-exp-letter">${idx + 1}</span>
+                <span class="opt-exp-option-text"><strong>${b.label}：</strong><code class="inline-code">${String(b.standard || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")}</code></span>
+                ${userTag}
+              </div>
+              ${aliasRow}
+              ${b.explain ? `<div class="opt-exp-body">${fmt(b.explain)}</div>` : ""}
+            </div>
+          `;
+        })
+        .join("");
+
+      extraDetailHtml = `
+        <div class="opt-explain-section">
+          <div class="opt-explain-heading">📋 逐空标准答案与语法规则精析</div>
+          <div class="opt-explain-list">${blankCardsHtml}</div>
         </div>
       `;
     } else if (SUBJECTIVE_TYPES.has(q.type)) {
@@ -1034,6 +1136,10 @@
         .map((kp) => `<span class="kp-pill ${kp.matched ? "hit" : "miss"}">${kp.matched ? "✓" : "○"} ${fmt(kp.label)}</span>`)
         .join("");
 
+      const boxTitle = q.type === "code"
+        ? "参考标准代码与分步实现精讲"
+        : "参考标准答案 / 完整推导过程";
+
       extraDetailHtml = `
         <div>
           <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:7px;font-weight:600;">
@@ -1042,7 +1148,7 @@
           <div class="keypoints-pills">${kpHtml}</div>
         </div>
         <div class="standard-box">
-          <div class="standard-box-title">参考标准答案 / 完整推导过程</div>
+          <div class="standard-box-title">${boxTitle}</div>
           <div>${fmt(q.standardAnswer)}</div>
         </div>
       `;
@@ -1052,12 +1158,25 @@
       ? `<div class="typo-alert"><strong>▲ 卷面考点提示：</strong>${fmt(q.typoNote)}</div>`
       : "";
 
+    const cleanVariantTip = q.variantTip
+      ? String(q.variantTip).replace(/^\s*\*\*(?:期末)?同类(?:考法|变式)[^*]*\*\*\s*[：:]\s*/, "")
+      : "";
+    const variantHtml = cleanVariantTip
+      ? `
+        <div class="variant-tip-box">
+          <div class="variant-tip-title">🎯 期末同类考法 · 举一反三</div>
+          <div class="variant-tip-body">${fmt(cleanVariantTip)}</div>
+        </div>
+      `
+      : "";
+
     return `
       <section class="feedback-panel">
         <div class="feedback-top">${headlineHtml}</div>
         ${extraDetailHtml}
         ${typoHtml}
         <div class="explanation-text"><strong>◈ 考点精析：</strong>${fmt(q.explanation)}</div>
+        ${variantHtml}
       </section>
     `;
   }
@@ -1593,7 +1712,7 @@
       copyBtn.onclick = async () => {
         try {
           await navigator.clipboard.writeText(urlInput.value.trim());
-          showToast("✓ 双科网页链接已复制");
+          showToast("✓ 三科网页链接已复制");
         } catch (_) {
           urlInput.select();
           document.execCommand("copy");
@@ -1626,10 +1745,10 @@
         syncArea.value = code;
         try {
           await navigator.clipboard.writeText(code);
-          if (syncFb) syncFb.textContent = "✓ 双科进度同步码已生成并复制到剪贴板！";
+          if (syncFb) syncFb.textContent = "✓ 三科进度同步码已生成并复制到剪贴板！";
         } catch (_) {
           syncArea.select();
-          if (syncFb) syncFb.textContent = "✓ 双科进度同步码已生成，请全选复制下方文本框。";
+          if (syncFb) syncFb.textContent = "✓ 三科进度同步码已生成，请全选复制下方文本框。";
         }
       };
     }
@@ -1638,7 +1757,7 @@
       importBtn.onclick = () => {
         const raw = syncArea.value.trim();
         if (!raw.startsWith("DSSYNC2:")) {
-          if (syncFb) syncFb.textContent = "✕ 格式有误：请粘贴以 DSSYNC2: 开头的双科进度同步码。";
+          if (syncFb) syncFb.textContent = "✕ 格式有误：请粘贴以 DSSYNC2: 开头的进度同步码。";
           return;
         }
         try {
@@ -1660,8 +1779,8 @@
           }
           saveState();
           render();
-          if (syncFb) syncFb.textContent = "✓ 两门科目的进度、错题本与收藏已成功同步到本机！";
-          showToast("✓ 双科进度同步成功");
+          if (syncFb) syncFb.textContent = "✓ 三门科目的进度、错题本与收藏已成功同步到本机！";
+          showToast("✓ 三科进度同步成功");
         } catch (_) {
           if (syncFb) syncFb.textContent = "✕ 同步码解析失败，请检查是否复制完整。";
         }

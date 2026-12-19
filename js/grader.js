@@ -271,23 +271,43 @@
     };
   }
 
-  /** 将含有反引号 `code` 与 **重点加粗** 的字符串安全转义为富文本 HTML（保护代码块内星号不被误转） */
+  /** 将含有三反引号代码块 ```...```、单反引号 `code` 与 **重点加粗** 的字符串安全转义为富文本 HTML */
   function formatRichText(str) {
     const escaped = String(str || "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+
+    const renderInline = (segment) => {
+      const codes = [];
+      const tokenized = segment.replace(/`([^`\n]+)`/g, (_m, inner) => {
+        const idx = codes.length;
+        codes.push(`<code class="inline-code">${inner}</code>`);
+        return `\x01CODE_${idx}\x02`;
+      });
+      return tokenized
+        .replace(/\*\*([^*\n]+?)\*\*/g, "<strong>$1</strong>")
+        .replace(/\x01CODE_(\d+)\x02/g, (_m, idx) => codes[Number(idx)])
+        .replace(/\n/g, "<br>");
+    };
+
+    if (!escaped.includes("```")) {
+      return renderInline(escaped);
+    }
+
     return escaped
-      .split(/(`[^`]+`)/g)
-      .map((part) => {
-        if (part.startsWith("`") && part.endsWith("`") && part.length >= 2) {
-          return `<code class="inline-code">${part.slice(1, -1)}</code>`;
+      .split(/(```[\s\S]*?```)/g)
+      .map((chunk) => {
+        if (chunk.startsWith("```") && chunk.endsWith("```") && chunk.length >= 6) {
+          const inner = chunk.slice(3, -3).replace(/^[a-zA-Z0-9_-]*\n/, "").replace(/^\n+|\n+$/g, "");
+          return `<pre class="code-block"><code>${inner}</code></pre>`;
         }
-        return part.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+        return renderInline(chunk);
       })
       .join("")
-      .replace(/\n/g, "<br>");
+      .replace(/<br>\s*(<pre class="code-block">)/g, "$1")
+      .replace(/(<\/pre>)\s*<br>/g, "$1");
   }
 
   window.ReviewGrader = {

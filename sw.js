@@ -1,4 +1,4 @@
-const CACHE_NAME = "dual-subject-review-ios-v8";
+const CACHE_NAME = "tri-subject-review-ios-v9";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -6,6 +6,7 @@ const PRECACHE_ASSETS = [
   "./css/styles.css",
   "./data/subject_network.js",
   "./data/subject_crypto.js",
+  "./data/subject_web.js",
   "./data/questions.js",
   "./js/grader.js",
   "./js/qrcode-svg.js",
