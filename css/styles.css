@@ -639,7 +639,7 @@ body {
 
 .short-textarea {
   width: 100%;
-  min-height: 180px;
+  min-height: 146px;
   padding: 14px 16px;
   border-radius: 12px;
   border: 1.5px solid var(--border-strong);
@@ -2218,7 +2218,7 @@ body {
   }
 
   .short-textarea {
-    min-height: 188px;
+    min-height: 142px;
     line-height: 1.66;
     padding: 13px 14px;
     resize: none;
@@ -2791,9 +2791,10 @@ pre.code-block code {
 }
 
 .memory-box-body {
-  font-size: 13.6px;
+  font-size: 15px;
+  font-weight: 600;
   color: var(--text-primary);
-  line-height: 1.64;
+  line-height: 1.68;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   word-break: break-word;

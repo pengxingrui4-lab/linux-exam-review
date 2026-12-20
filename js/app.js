@@ -922,7 +922,7 @@
             <span>当前字数：<strong id="short-char-count">${draftText.trim().length}</strong> 字 · 满分 <strong>${q.score.toFixed(1)}</strong> 分</span>
             <div class="sample-btns">
               <button type="button" class="mini-btn" id="btn-short-hint">${hintOpen ? "▴ 收起要点提示" : "◈ 提示采分维度"}</button>
-              <button type="button" class="mini-btn btn-mnemonic-fill" id="btn-short-sample-mid" title="一键填入最易记忆且拿满采分点的考场高分速记版">✦ 填入高分速记版</button>
+              <button type="button" class="mini-btn btn-mnemonic-fill" id="btn-short-sample-mid" title="一键填入高度总结极简提纲（平均约 18 个汉字，稳拿 80%+ 分）">✦ 填入极简速背版</button>
               <button type="button" class="mini-btn" id="btn-short-clear">↺ 清空重默</button>
             </div>
           </div>
@@ -1031,29 +1031,16 @@
     });
   }
 
-  /** 将纯文本考场高分速记范本格式化为带口诀徽标与锚点高亮的易背诵 HTML */
+  /** 将高度总结极简提纲（如 1.破环防风暴；2.冗余备份）格式化为序号高亮、一眼入脑的 HTML */
   function formatMemorySampleHtml(rawStr) {
     const escaped = String(rawStr || "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
-    const lines = escaped.split("\n");
-    const out = [];
-    lines.forEach((line, idx) => {
-      const mTag = idx === 0 && line.trim().match(/^【([^】]+)】\s*(.*)$/);
-      if (mTag) {
-        out.push(`<div class="memory-tagline">⚡ ${mTag[1]}</div>`);
-        if (mTag[2]) out.push(`<div>${mTag[2]}</div>`);
-        return;
-      }
-      const highlighted = line.replace(
-        /^(\s*(?:\d+[\.、]|[①②③④⑤⑥]|\(\d+\))\s*[^：:&<\n]{1,18}[：:])/,
-        '<strong class="mem-lead">$1</strong>'
-      );
-      out.push(highlighted);
-    });
-    return out.join("\n").replace(/<\/div>\n/, "</div>");
+    return escaped
+      .replace(/(^|[；;\n]\s*)(\d+\.)/g, '$1<strong class="mem-lead">$2</strong> ')
+      .replace(/([；;])\s*/g, '$1 ');
   }
 
   /** 构建判分反馈、采分点胶囊与标准答案卡片 */
@@ -1208,7 +1195,7 @@
         ? `
           <div class="memory-box">
             <div class="memory-box-header">
-              <span class="memory-box-title">🧠 考场高分速记版 · 满分口诀</span>
+              <span class="memory-box-title">⚡ 极简提纲速背 · 保 80%+ 分</span>
               <button type="button" class="mini-btn memory-copy-btn" id="btn-copy-mnemonic">复制背诵</button>
             </div>
             <div class="memory-box-body">${formatMemorySampleHtml(q.partialSample)}</div>
@@ -1421,7 +1408,7 @@
       copyMemBtn.onclick = async () => {
         try {
           await navigator.clipboard.writeText(q.partialSample);
-          showToast("✓ 高分速记版已复制，方便随时背诵");
+          showToast("✓ 极简提纲已复制，一眼秒背");
         } catch (_) {
           showToast("✓ 请长按速记卡片文字复制");
         }

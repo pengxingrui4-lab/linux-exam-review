@@ -245,12 +245,10 @@
     if (kpRatio === 0 && matchedTokens.length === 0) {
       combinedRatio = textCloseness > 0.35 ? textCloseness * 0.25 : 0;
     } else {
-      combinedRatio = kpRatio * 0.64 + tokenRatio * 0.16 + textCloseness * 0.20;
-      if (kpRatio >= 0.99 && combinedRatio >= 0.76) {
-        combinedRatio = Math.min(1, 0.92 + ((combinedRatio - 0.76) / 0.24) * 0.08);
-        if (textCloseness >= 0.30 && tokenRatio >= 0.65) {
-          combinedRatio = 1.0;
-        }
+      // 按考场踩点阅卷规律：核心采分点占 82% 主体分（高度总结极简提纲命中采分点即可稳拿 80%~92% 分），展开详尽度冲刺 100% 满分
+      combinedRatio = kpRatio * 0.82 + tokenRatio * 0.06 + textCloseness * 0.12;
+      if (kpRatio >= 0.99 && textCloseness >= 0.35 && tokenRatio >= 0.65) {
+        combinedRatio = 1.0;
       }
     }
 
