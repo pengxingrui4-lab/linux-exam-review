@@ -918,7 +918,7 @@
             <span>当前字数：<strong id="short-char-count">${draftText.trim().length}</strong> 字 · 满分 <strong>${q.score.toFixed(1)}</strong> 分</span>
             <div class="sample-btns">
               <button type="button" class="mini-btn" id="btn-short-hint">${hintOpen ? "▴ 收起要点提示" : "◈ 提示采分维度"}</button>
-              <button type="button" class="mini-btn" id="btn-short-sample-mid">✦ 填入半贴合示例自测</button>
+              <button type="button" class="mini-btn btn-mnemonic-fill" id="btn-short-sample-mid" title="一键填入最易记忆且拿满采分点的考场高分速记版">✦ 填入高分速记版</button>
               <button type="button" class="mini-btn" id="btn-short-clear">↺ 清空重默</button>
             </div>
           </div>
@@ -990,6 +990,31 @@
     `;
 
     bindQuestionCardEvents(q, rec, isStudy, isExamRunning);
+  }
+
+  /** 将纯文本考场高分速记范本格式化为带口诀徽标与锚点高亮的易背诵 HTML */
+  function formatMemorySampleHtml(rawStr) {
+    const escaped = String(rawStr || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+    const lines = escaped.split("\n");
+    const out = [];
+    lines.forEach((line, idx) => {
+      const mTag = idx === 0 && line.trim().match(/^【([^】]+)】\s*(.*)$/);
+      if (mTag) {
+        out.push(`<div class="memory-tagline">⚡ ${mTag[1]}</div>`);
+        if (mTag[2]) out.push(`<div>${mTag[2]}</div>`);
+        return;
+      }
+      const highlighted = line.replace(
+        /^(\s*(?:\d+[\.、]|[①②③④⑤⑥]|\(\d+\))\s*[^：:&<\n]{1,18}[：:])/,
+        '<strong class="mem-lead">$1</strong>'
+      );
+      out.push(highlighted);
+    });
+    return out.join("\n").replace(/<\/div>\n/, "</div>");
   }
 
   /** 构建判分反馈、采分点胶囊与标准答案卡片 */
@@ -1137,8 +1162,20 @@
         .join("");
 
       const boxTitle = q.type === "code"
-        ? "参考标准代码与分步实现精讲"
-        : "参考标准答案 / 完整推导过程";
+        ? "完整标准代码与逐段拆解（供深入理解）"
+        : "完整参考标准答案 / 详尽推导（供深入理解）";
+
+      const mnemonicHtml = q.partialSample
+        ? `
+          <div class="memory-box">
+            <div class="memory-box-header">
+              <span class="memory-box-title">🧠 考场高分速记版 · 满分口诀</span>
+              <button type="button" class="mini-btn memory-copy-btn" id="btn-copy-mnemonic">复制背诵</button>
+            </div>
+            <div class="memory-box-body">${formatMemorySampleHtml(q.partialSample)}</div>
+          </div>
+        `
+        : "";
 
       extraDetailHtml = `
         <div>
@@ -1147,6 +1184,7 @@
           </div>
           <div class="keypoints-pills">${kpHtml}</div>
         </div>
+        ${mnemonicHtml}
         <div class="standard-box">
           <div class="standard-box-title">${boxTitle}</div>
           <div>${fmt(q.standardAnswer)}</div>
@@ -1320,6 +1358,18 @@
         rec.draft = q.partialSample || (q.standardAnswer ? q.standardAnswer.split("\n")[0] : "");
         if (!isExamRunning) evaluateQuestion(q);
         render();
+      };
+    }
+
+    const copyMemBtn = document.getElementById("btn-copy-mnemonic");
+    if (copyMemBtn && q.partialSample) {
+      copyMemBtn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(q.partialSample);
+          showToast("✓ 高分速记版已复制，方便随时背诵");
+        } catch (_) {
+          showToast("✓ 请长按速记卡片文字复制");
+        }
       };
     }
 

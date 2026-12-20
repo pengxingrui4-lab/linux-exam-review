@@ -1723,7 +1723,7 @@ window.SUBJECT_NETWORK = {
       category: "生成树协议 (STP)",
       stem: "请简要说明交换网络中为什么会形成环路，以及产生广播风暴的原理？",
       standardAnswer: "1. 形成环路的原因：\n单链路的交换网络容易出现单点故障（一条链路断开即导致网络中断）。为了消除单点故障、提高网络可靠性，工程上通常在交换机之间部署冗余备份链路（从一点到达另一点存在多条物理路径），由此在物理拓扑上形成了二层环路。\n2. 产生广播风暴的原理：\n交换机对广播帧（及未知单播帧）的处理机制是：除接收该帧的源接口外，向同一广播域内的其他所有活动接口进行复制和泛洪扩散，且二层以太网帧头没有 TTL 生存时间字段。当交换网络存在未阻塞的环路时，只要网络中出现一个广播帧，各台交换机就会在环路中无休止地相互复制、循环扩散，短时间内使全网充斥海量广播帧，耗尽链路带宽与交换机 CPU 资源，最终导致网络性能严重下降甚至瘫痪中断。",
-      partialSample: "为了防止单点故障，交换机之间会连接冗余链路，从而形成物理环路。交换机收到广播帧后会向除接收端口外的其他所有端口泛洪转发，在环路中广播帧会不断循环复制，导致广播风暴。",
+      partialSample: "【速记口诀：冗余备份成环路，无TTL泛洪耗带宽】\n1. 环路成因：为防单点故障、提高可靠性，交换机间部署冗余备份链路形成二层环路。\n2. 泛洪机制：交换机收到广播帧，向除接收接口外的其他所有接口复制并泛洪扩散。\n3. 风暴原理：二层帧无 TTL，广播帧在环路无休止循环复制，耗尽带宽与 CPU 致网络中断。",
       keypoints: [
         {
           label: "① 环路成因：为消除单点故障、提高可靠性而引入冗余备份链路",
@@ -1757,7 +1757,7 @@ window.SUBJECT_NETWORK = {
       category: "路由基础与路由表",
       stem: "二层交换机与路由器有什么区别？为什么二层交换机一般用于局域网内主机的互联，不能实现不同 IP 网络的主机互相访问？",
       standardAnswer: "1. 二层交换机与路由器的五大核心区别：\n① OSI 工作层次与寻址依据：二层交换机属于数据链路层设备，识别数据帧的 MAC 地址并查 MAC 地址表转发；路由器属于网络层设备，识别 IP 数据包的网络层 IP 地址并查路由表转发。\n② 数据处理与广播隔离：交换机转发二层数据帧，不隔离广播域，对未知单播帧泛洪扩散；路由器转发三层 IP 包，天然隔离广播域（默认不转发广播包），对路由表未知且无默认路由的数据包直接丢弃。\n③ 转发性能：交换机基于硬件 ASIC 芯片进行二层线速转发，转发性能强；传统路由器主要基于软件/网络处理器进行三层路由查表与重新封装，转发开销相对较大。\n④ 接口类型：交换机通常提供高密度的以太网接口，类型单一；路由器提供以太网口、串行口、光纤口等多种局域网与广域网异构接口，接口数量相对较少。\n⑤ 应用环境与跨网段原因：二层交换机不识别三层 IP 网络号、不维护路由表，也无法跨广播域进行三层路由寻址与帧头重封装，因此仅用于同一局域网（同网段）内大量终端接入互联；不同 IP 网络的主机处于不同广播域，必须依靠路由器查路由表完成网络间互联访问。",
-      partialSample: "二层交换机工作在数据链路层，根据 MAC 地址表转发数据帧，不能隔离广播域；路由器工作在网络层，根据 IP 地址和路由表转发数据包，可以隔离广播。因为二层交换机不识别 IP 地址也没有路由表，所以只能用于局域网内互联，不能跨网段通信。",
+      partialSample: "【速记口诀：二层MAC不隔广播，三层IP查表跨网】\n1. 层次寻址：交换机在数据链路层查 MAC 地址表；路由器在网络层查 IP 地址与路由表。\n2. 广播处理：交换机不隔离广播域，未知帧泛洪扩散；路由器隔离广播域，未知包丢弃。\n3. 性能接口：交换机 ASIC 硬件转发强、网口密度大；路由器支持广域网等异构接口。\n4. 跨网原因：交换机不识别 IP 且无路由表，仅限局域网内互联；不同 IP 网络须靠路由器互访。",
       keypoints: [
         {
           label: "① OSI 层次与寻址：交换机在数据链路层查 MAC 地址，路由器在网络层查 IP 地址与路由表",
@@ -1791,7 +1791,7 @@ window.SUBJECT_NETWORK = {
       category: "网络地址转换 (NAT)",
       stem: "请简要说明 NAT 可以解决的问题以及 NAT 受到的限制。",
       standardAnswer: "1. NAT（网络地址转换）可以解决的问题：\n① 有效缓解并解决 IPv4 公网地址空间不足（枯竭）的问题；\n② 实现内部私有 IP 地址网络与外部互联网（公网）的互联通信；\n③ 实现非注册 IP 地址网络与公网的互联；\n④ 在网络拓扑改造或运营商迁移中，隐藏内部拓扑结构，避免更改内网主机 IP 地址带来的配置风险。\n2. NAT 受到的限制（缺点）：\n① 转发时需实时修改 IP/传输层报头并重算校验和，会增加设备延迟、影响网络转发性能；\n② 不能处理 IP 报头被加密的报文（如部分 IPsec AH/ESP 模式流量）；\n③ 破坏了 IP 端到端透明性，无法直接实现端到端的路径跟踪（如 `traceroute`）；\n④ 某些在应用层载荷中内嵌了 IP 地址及端口信息的应用协议（如传统 FTP 主动模式、早期多媒体协议）可能无法直接正常工作（需 ALG 辅助）。",
-      partialSample: "NAT 可以解决 IPv4 公网地址不足的问题，让内网私有 IP 地址能够访问公网，还能隐藏内网地址。但 NAT 会影响转发性能，破坏端到端连接，导致无法完整进行端到端路径跟踪。",
+      partialSample: "【速记口诀：省地址藏拓扑，损性能断跟踪忌加密】\n1. 地址与互联：缓解 IPv4 地址空间不足，实现私有 IP 及非注册 IP 与公网互联。\n2. 改造与安全：隐藏内部拓扑，网络改造时避免更改内网主机地址的风险。\n3. 性能与跟踪限制：改报头影响转发性能；破坏端到端透明性，无法 traceroute 路径跟踪。\n4. 加密与应用限制：不能处理 IP 报头被加密的报文，载荷内嵌 IP 的某些应用受限。",
       keypoints: [
         {
           label: "① 解决问题（地址与互联）：缓解 IPv4 地址空间不足，实现私有/非注册 IP 网络与公网互联",
@@ -1825,7 +1825,7 @@ window.SUBJECT_NETWORK = {
       category: "动态路由 (RIP/OSPF/EIGRP)",
       stem: "请问距离矢量路由协议（如 RIP）和链路状态路由协议（如 OSPF）有什么区别？",
       standardAnswer: "1. 距离矢量路由协议（以 RIP 为代表）：\n① 发送对象：仅向直接相连的**相邻路由器（邻居）**发送路由信息；\n② 更新时机：**定时周期性**（如每 30 秒）广播或组播发送路由更新信息，收敛较慢；\n③ 更新内容：每次将**本机完整的全部路由表信息**作为更新报文发送，占用带宽较大，且仅了解“方向（下一跳）与距离（跳数）”，不知全网拓扑。\n2. 链路状态路由协议（以 OSPF 为代表）：\n① 发送对象：向本区域内**全网所有路由器**泛洪扩散链路状态信息（LSA）；\n② 更新时机：采用事件驱动的**触发更新**，当网络拓扑结构发生变化时**立即**发送更新信息（平时仅极低频刷新），收敛速度快；\n③ 更新内容：**只发送发生变化的增量链路状态信息**（需更新的信息），各路由器据此同步 LSDB 并独立运行 SPF 算法计算无环最短路径树。",
-      partialSample: "距离矢量协议（RIP）是定期向相邻的邻居路由器发送路由信息，收敛慢；而链路状态协议（OSPF）是向全网扩散链路状态信息，并且在网络拓扑变化时立即发送更新。",
+      partialSample: "【速记口诀：邻居周期发全表，全网触发传增量】\n1. 发送对象：RIP 仅向直连相邻路由器（邻居）发送；OSPF 向区域全网泛洪扩散 LSA。\n2. 更新时机：RIP 定时周期性（30秒）更新，收敛慢；OSPF 在拓扑变化时立即触发更新。\n3. 更新内容：RIP 每次发本机全部路由表；OSPF 只发送需更新的增量链路状态信息。",
       keypoints: [
         {
           label: "① 通告范围对比：距离矢量仅向邻居发送 vs 链路状态向全网（区域内）扩散链路状态",
@@ -1854,7 +1854,7 @@ window.SUBJECT_NETWORK = {
       category: "传输层与应用层协议",
       stem: "请问端口号的作用是什么？当一台客户端主机访问互联网某服务器的 WEB 服务时，传输层封装的源端口、目的端口分别是什么？",
       standardAnswer: "1. 传输层端口号的作用：\n用于区分和标识同一台主机上层（应用层）运行的不同应用服务进程，确保传输层收到数据段后能准确交付给对应的应用程序。\n2. 客户端向 WEB 服务器发送请求数据时：\n传输层（TCP）封装的**源端口**为客户端操作系统动态分配的大于 `1024` 的随机临时端口（如 `1150` 或 `49152` 等），**目的端口**为服务器端 WEB（HTTP）服务的知名端口号 `80`（若为 HTTPS 则为 `443`）。\n3. 服务器端向客户端返回响应数据时：\n源端口与目的端口对调，**源端口**为服务器 WEB 服务端口 `80`，**目的端口**为刚才客户端使用的随机端口（如 `1150`）。",
-      partialSample: "传输层端口号的作用是用来区分主机上不同的应用层服务进程。客户端访问 WEB 服务器发数据时，目的端口是 80，源端口是大于 1024 的随机端口。",
+      partialSample: "【速记口诀：端口区分应用进程，去随机回80互对调】\n1. 端口号作用：区分和标识主机上层不同的应用服务进程，将数据段准确交付对应程序。\n2. 客户端发请求：源端口为大于 1024 的随机端口（如 1150），目的端口为 WEB 服务端口 80。\n3. 服务器回响应：源目对调，源端口为 80，目的端口为客户端原随机端口（如 1150）。",
       keypoints: [
         {
           label: "① 端口号作用：区分和标识上层应用层的不同应用服务进程",
@@ -1883,7 +1883,7 @@ window.SUBJECT_NETWORK = {
       category: "以太网交换与 VLAN",
       stem: "简述二层以太网交换机的基本功能。",
       standardAnswer: "二层以太网交换机主要具备三大核心基本功能（及防环功能）：\n1. 地址学习功能（Learning）：交换机通过读取每个端口收到数据帧的**源 MAC 地址**，自动学习并记录“源 MAC 地址与入端口号”的映射关系，动态构建和刷新本地 MAC 地址表。\n2. 数据帧转发功能（Forwarding）：交换机提取收到数据帧的**目的 MAC 地址**查询 MAC 地址表；若命中表项，则将帧精准单播转发到对应目标端口；若目的 MAC 地址未知（或为广播帧），则向同 VLAN 内除接收端口外的所有其他端口泛洪（广播）转发。\n3. 帧过滤功能（Filtering）：当交换机查表发现目的 MAC 地址与源 MAC 地址归属于同一个端口时，会直接丢弃过滤该数据帧，不再向其他端口无谓转发，从而有效隔离冲突域、提高局域网传输效率（此外还支持运行 STP 消除二层环路）。",
-      partialSample: "交换机主要有学习功能和转发功能：它会通过分析收到数据帧的源 MAC 地址来构建 MAC 地址表；转发时根据目的 MAC 地址查表发送到对应的端口，如果找不到就广播泛洪。",
+      partialSample: "【速记口诀：学源建表，查目转发，同口过滤】\n1. 地址学习：读取入站帧的源 MAC 地址与端口号，动态构建并刷新 MAC 地址表。\n2. 转发与泛洪：转发时按目的 MAC 地址查表精准转发；未知目的 MAC 或广播帧则泛洪广播。\n3. 过滤功能：源目 MAC 在同一个端口时直接过滤不转发，有效隔离冲突域、提高效率。",
       keypoints: [
         {
           label: "① 地址学习功能：解析收到数据帧的源 MAC 地址，动态构建与维护 MAC 地址表",
@@ -1912,7 +1912,7 @@ window.SUBJECT_NETWORK = {
       category: "路由基础与路由表",
       stem: "简述路由器的基本功能。",
       standardAnswer: "路由器的基本功能主要包括以下五个方面：\n1. 路由选择（路径决策）：通过运行动态路由协议（如 OSPF、RIP）或静态路由配置构建并维护路由表，依据数据包的目的 IP 地址查表计算出到达目标网络的最佳转发路径。\n2. 数据包转发：接收并解封装二层帧，按照路由表匹配结果将数据包重新封装后从对应出接口准确转发至下一跳或目的网络。\n3. 异构网络互联：提供以太网、光纤、串行广域网等多种接口，连接局域网（LAN）与广域网（WAN）等不同类型的异构网络，实现跨网段互联互通。\n4. 子网划分与隔离广播域：天然阻断二层广播扩散，支持将大型网络划分为多个独立子网（广播域），合理规划 IP 地址空间并提升网络性能。\n5. 安全过滤与防火墙/NAT 功能：支持配置访问控制列表（ACL）、NAT 地址转换等安全策略，过滤非法数据包、阻止未授权访问以保护内网安全。",
-      partialSample: "路由器的基本功能包括路由选择和数据转发：通过动态路由协议或静态路由建立路由表，根据目的 IP 地址选择最佳路径，并将数据包从合适的端口转发到不同的网络中，连接局域网和广域网。",
+      partialSample: "【速记口诀：选路转发连异构，划分子网配ACL安防】\n1. 路由选择：运行动态或静态路由构建路由表，按目的 IP 计算最佳转发路径。\n2. 数据包转发：剥旧帧头，依路由表重新封装后从对应出接口转发至目的网络。\n3. 异构互联与子网划分：连接局域网与广域网等异构网络，划分子网并隔离广播域。\n4. 安全控制：提供访问控制列表（ACL）、NAT 与防火墙包过滤，阻止非法访问。",
       keypoints: [
         {
           label: "① 路由选择：通过静态或动态路由协议构建路由表，按目的 IP 选择最佳路径",
@@ -1946,7 +1946,7 @@ window.SUBJECT_NETWORK = {
       category: "以太网交换与 VLAN",
       stem: "简述划分 VLAN（虚拟局域网）的优点。",
       standardAnswer: "划分 VLAN（虚拟局域网）主要有以下三大核心优点：\n1. 提高网络性能（控制广播风暴）：VLAN 将一个大型物理局域网逻辑分割成多个更小的独立**广播域**。广播帧被严格限制在所属的单个 VLAN 内部传播，大幅减少了全网广播流量，有效遏制广播风暴、节省带宽并提升整体网络性能。\n2. 增强网络安全性：不同 VLAN 之间的主机在二层相互隔离，不能直接通信，必须经过路由器或三层交换机并受 ACL 权限策略控制才能互访（例如将财务部 VLAN 与其他部门隔离），有效防止未授权访问并降低内网嗅探与攻击风险。\n3. 简化与便于网络管理：突破物理地理位置的限制，管理员可按部门、职能或项目组灵活逻辑划分 VLAN；终端物理位置移动时无需重新布线即可保持原网络策略，极大方便了用户分组与安全策略统一配置。",
-      partialSample: "划分 VLAN 可以隔离广播域，把广播帧限制在同一个 VLAN 内，减少广播流量提高网络性能；同时不同 VLAN 之间默认不能直接通信，增强了网络安全。",
+      partialSample: "【速记口诀：隔广播提性能，禁直连增安全，灵活管理】\n1. 提高网络性能：逻辑分割小广播域，限制广播流量、抑制广播风暴。\n2. 增强安全性：不同 VLAN 二层隔离不能直接通信，须经路由器或三层交换机授权互访。\n3. 便于网络管理：突破物理地理位置限制，按部门逻辑分组并统一下发策略。",
       keypoints: [
         {
           label: "① 提高网络性能：缩小并隔离广播域，限制广播流量、抑制广播风暴",
@@ -1975,7 +1975,7 @@ window.SUBJECT_NETWORK = {
       category: "以太网交换与 VLAN",
       stem: "如何实现 VLAN 间通信？主要有哪几种方法？",
       standardAnswer: "不同 VLAN 属于不同的广播域（通常对应不同 IP 子网），必须借助三层路由设备实现 VLAN 间通信，主要有以下两类（共三种具体实现）方法：\n1. 通过路由器实现：\n   - ① 传统多物理接口路由：将每个 VLAN 分别连接到路由器的一个独立物理接口（交换机侧均为 Access 口），由路由器转发跨 VLAN 数据包；缺点是消耗大量路由器物理接口、成本高且扩展性差。\n   - ② 单臂路由（Router-on-a-Stick）：路由器仅用一个物理接口连接交换机的 `Trunk` 端口，在该物理接口下创建多个逻辑**子接口**（如 `g0/0.10`），封装 `dot1Q` 协议并配置各 VLAN 网关 IP，节省了物理接口但单条链路易成带宽瓶颈。\n2. 通过三层交换机实现（企业主流方案）：\n   - 三层交换机兼具二层线速交换与三层硬件路由功能。全局启用 `ip routing` 后，为每个 VLAN 创建对应的 **SVI（交换虚拟接口，如 `interface vlan 10`）** 并配置网关 IP 地址，由内部 ASIC 硬件完成高速 VLAN 间路由，转发效率最高、延迟最低。",
-      partialSample: "实现 VLAN 间通信可以用单臂路由，用一个路由器物理口连交换机 Trunk 口并在路由器上划分子接口；也可以用三层交换机配置 SVI 交换虚拟接口来实现。",
+      partialSample: "【速记口诀：多口耗端口，单臂子口，三层SVI】\n1. 多物理接口：每 VLAN 独占路由器独立物理接口（Access），消耗物理接口多。\n2. 单臂路由：路由器单物理口连交换机 Trunk 口，划子接口封装 dot1Q 配网关。\n3. 三层交换机：启用 ip routing，为各 VLAN 配 SVI 交换虚拟接口硬件高速路由。",
       keypoints: [
         {
           label: "① 传统路由器多物理接口方案：每个 VLAN 独占一个路由器物理接口，成本高且耗接口",
@@ -2004,7 +2004,7 @@ window.SUBJECT_NETWORK = {
       category: "生成树协议 (STP)",
       stem: "简述 STP（生成树协议）的主要作用及缺点。",
       standardAnswer: "1. STP（生成树协议，IEEE 802.1D）的主要作用：\n① 防止二层网络环路与广播风暴：在含冗余链路的交换网络拓扑中，STP 通过交互计算并在逻辑上阻塞（Blocking）冗余端口，将物理环网修剪为无环树形拓扑，避免数据帧无限循环转发。\n② 实现冗余链路自动备份：当主用活动链路发生物理故障时，STP 能自动检测拓扑变化并激活原先被阻塞的备份端口进入转发状态，恢复网络连通性、保障高可靠性。\n2. 经典 STP 的主要缺点：\n① 收敛速度慢：网络拓扑发生变化后，经典 802.1D STP 需经历最大老化时间（20s）及侦听（15s）、学习（15s）转发延迟，通常需要 **30 ~ 50 秒** 才能完成重新收敛，期间业务通信中断（后续由 RSTP 快速生成树改进）。\n② 占用一定网络与设备资源（且单生成树无法跨链路负载分担）：运行中需周期性（每 2 秒）发送和计算 `BPDU`（桥协议数据单元）报文，占用少量链路带宽与交换机 CPU 资源。",
-      partialSample: "STP 的主要作用是逻辑阻塞冗余端口以消除交换网络中的二层环路、防止广播风暴，并在主链路故障时启用备份链路。缺点是传统 STP 收敛速度很慢，通常要 30 到 50 秒。",
+      partialSample: "【速记口诀：阻塞破环做备份，收敛慢耗BPDU资源】\n1. 破环防风暴：逻辑阻塞冗余端口，防止二层网络环路与数据帧无限循环。\n2. 冗余备份：主活动链路故障时自动激活备份链路恢复通信，保障高可靠性。\n3. 收敛速度慢：经典 802.1D 拓扑变化后重新计算收敛耗时约 30 ~ 50 秒。\n4. 资源开销：周期性交互 BPDU 报文，占用一定链路带宽与交换机 CPU 设备资源。",
       keypoints: [
         {
           label: "① 作用一（破环防风暴）：逻辑阻塞特定端口，防止二层网络环路与数据帧无限循环",
@@ -2038,7 +2038,7 @@ window.SUBJECT_NETWORK = {
       category: "生成树协议 (STP)",
       stem: "STP（生成树协议）有哪几种端口角色及端口状态？",
       standardAnswer: "1. STP 的核心端口角色（3 种基本角色）：\n① 根端口（Root Port，RP）：在每台非根交换机上选举出的、到达根交换机根路径开销最小的唯一端口，负责接收根桥方向最优 BPDU 并向根桥转发流量（每台非根交换机有且仅有一个根端口）。\n② 指定端口（Designated Port，DP）：在每一个物理网段上选出的、转发最优 BPDU 的端口，负责向所连网段转发数据帧（根交换机的所有活动端口均为指定端口）。\n③ 预备/阻塞端口（Alternate / Non-Designated Port）：既非根端口也非指定端口的冗余端口，正常时处于阻塞状态破环；当根端口或主链路故障时可切换为根端口提供备份。\n2. IEEE 802.1D STP 的 5 种端口状态：\n① 阻塞（Blocking）：只接收 BPDU，不学习 MAC 地址，不转发用户数据帧，防止二层环路；\n② 侦听（Listening）：接收并发送 BPDU 以参与生成树角色选举，但不学习 MAC 地址，不转发数据帧；\n③ 学习（Learning）：接收并发送 BPDU，开始学习源 MAC 地址构建地址表，但仍不转发用户数据帧；\n④ 转发（Forwarding）：正常工作状态，正常收发 BPDU、学习 MAC 地址并转发用户数据帧；\n⑤ 禁用（Disabled）：端口物理关闭或故障，不参与任何 STP 运算与数据收发。",
-      partialSample: "STP 端口角色有根端口、指定端口和预备阻塞端口。端口状态包括阻塞状态、侦听状态、学习状态和转发状态，转发状态可以正常转发数据帧。",
+      partialSample: "【速记口诀：三角色根指预，五状态阻侦学转禁】\n1. 端口角色：根端口 RP（距根桥最近口）、指定端口 DP（网段最优转发口）、预备阻塞端口。\n2. 五种端口状态（802.1D）：\n① 阻塞（Blocking）：只收 BPDU，不学 MAC、不转发数据帧；\n② 侦听（Listening）：收发 BPDU 参选，不学 MAC、不转发帧；\n③ 学习（Learning）：收发 BPDU 并学习 MAC 建表，不转发帧；\n④ 转发（Forwarding）：收发 BPDU、学 MAC 并正常转发数据帧；\n⑤ 禁用（Disabled）：端口关闭或故障，不参与 STP 运算。",
       keypoints: [
         {
           label: "① 端口角色：答全根端口（Root）、指定端口（Designated）、预备/非指定阻塞端口（Alternate）",
@@ -2067,7 +2067,7 @@ window.SUBJECT_NETWORK = {
       category: "路由基础与路由表",
       stem: "简述路由器的工作原理。",
       standardAnswer: "路由器实现跨网段数据包寻址与转发的核心工作原理如下：\n1. 接收与解封装提取目的 IP：路由器从入接口收到数据帧后，先校验并剥离数据链路层帧头与帧尾，读取网络层 IP 报文头部中的**目的 IP 地址**。\n2. 查路由表进行最长前缀匹配（路由选择）：路由器将目的 IP 地址与本地路由表中的各条目的网络地址及子网掩码进行匹配（遵循最长前缀匹配原则）：\n   - 若命中直连路由，则通过 ARP 解析目标主机 MAC 直接交付；\n   - 若命中静态或动态非直连路由（或 `0.0.0.0/0` 缺省路由），则确定对应的**下一跳 IP 地址**与**本地出接口**；\n   - 若无任何路由匹配（且无缺省路由），则丢弃该数据包并向源端返回 ICMP 目的不可达报文。\n3. TTL 递减与二层重新封装转发：转发前将 IP 报头 `TTL` 减 1（若变为 0 则丢弃并发 ICMP 超时）并重算首部校验和；随后按照出接口所连异构网络（如以太网、PPP 广域网链路等）的数据链路层协议重新封装新的源/目的二层帧头，从相应出接口发送出去。",
-      partialSample: "路由器收到数据包后，首先剥去二层帧头并查看数据包中的目的 IP 地址，然后在自己的路由表中查找匹配的目的网络、下一跳地址和出接口，找到匹配项后将数据包重新封装并从对应端口转发出去。",
+      partialSample: "【速记口诀：提目IP最长查表，减TTL重封装】\n1. 解封装提目的 IP：剥离二层帧头帧尾，读取网络层报文的目的 IP 地址。\n2. 查路由表选路：按最长前缀匹配查路由表，确定下一跳 IP 地址与本地出接口。\n3. 异常边界处理：若路由表无匹配且无缺省路由，丢弃该包并回 ICMP 目的不可达。\n4. 减 TTL 重封装：将 TTL 减 1，按出接口异构网络协议重新封装二层帧头转发。",
       keypoints: [
         {
           label: "① 解封装与提取目的 IP：剥离二层帧头，查看数据包中的网络层目的 IP 地址",
@@ -2101,7 +2101,7 @@ window.SUBJECT_NETWORK = {
       category: "动态路由 (RIP/OSPF/EIGRP)",
       stem: "简述 RIP 协议的工作原理。",
       standardAnswer: "RIP（Routing Information Protocol，路由信息协议）是典型的内部网关**距离矢量（Distance-Vector）**动态路由协议，其工作原理如下：\n1. 度量标准与初始建表：每台路由器维护一张路由表，以**跳数（Hop Count，即途经路由器的数量）**作为唯一度量值（直连网段为 0 跳，每经过一台路由器加 1），并记录到达目的网络的跳数与下一跳地址。\n2. 周期性整表通告：路由器默认每隔 **30 秒**周期性地向所有相邻路由器发送（RIPv1 用广播，RIPv2 用组播 `224.0.0.9`）自己完整的路由表信息。\n3. 距离矢量学习与更新（Bellman-Ford 算法）：相邻路由器收到更新报文后，将跳数加 1 并与本地路由表对比——若发现新目的网络、或新路径跳数更少、或来自原下一跳的跳数变化，则更新本地路由表。\n4. 拓扑收敛与跳数限制：当链路故障或拓扑变化时，通过老化计时器（180s）、水平分割、触发更新等机制使全网重新收敛；RIP 规定**最大有效跳数为 15 跳**（`16 跳`表示目标网络不可达），收敛较慢，仅适用于中小型网络。",
-      partialSample: "RIP 是基于距离矢量的路由协议，使用跳数作为度量值。每台路由器每隔 30 秒周期性地向相邻路由器发送自己的路由表，邻居收到后如果发现跳数更少的新路径就更新路由表。",
+      partialSample: "【速记口诀：按跳数选路，30秒整表，15跳封顶】\n1. 度量标准：RIP 是距离矢量路由协议，以跳数（途经路由器数）为唯一度量值。\n2. 周期通告：默认每隔 30 秒周期性向相邻路由器发送本地完整的路由表。\n3. 选优更新：邻居收到后跳数加 1 并对比，采用跳数更少的最优路径更新路由表。\n4. 跳数限制：最大有效跳数 15 跳（16 跳不可达），收敛速度较慢，适用中小型网络。",
       keypoints: [
         {
           label: "① 协议属性与度量值：基于距离矢量算法，以跳数（经过路由器的数量）作为度量值",
@@ -2135,7 +2135,7 @@ window.SUBJECT_NETWORK = {
       category: "动态路由 (RIP/OSPF/EIGRP)",
       stem: "简述 OSPF 协议的工作原理。",
       standardAnswer: "OSPF（Open Shortest Path First，开放式最短路径优先）是典型的**链路状态（Link-State）**内部网关路由协议，其工作原理分四步：\n1. 发现并建立邻居关系：每台开启 OSPF 的路由器通过接口周期性发送 `Hello` 报文（组播 `224.0.0.5`），发现直连邻居并协商参数建立邻居/邻接关系。\n2. 生成并泛洪 LSA（链路状态通告）：每台路由器生成描述自身接口状态、链路开销（Cost，与带宽成反比）及相连网段的 `LSA`（链路状态通告），并将 LSA 在所属区域（Area）内泛洪扩散。\n3. 同步 LSDB 并运行 SPF 算法生成路由表：同一区域内的所有路由器收集 LSA 构建出完全一致的**链路状态数据库（LSDB，全网拓扑图）**，随后每台路由器以自己为根独立运行 **Dijkstra（迪杰斯特拉 SPF）最短路径优先算法**，计算出无环最短路径树，并将最优路径装入路由表。\n4. 触发增量维护与多区域扩展：运行稳定后仅在网络拓扑变化时立即触发增量 LSA 更新并快速重算 SPF，具有收敛速度快、无自环、支持多区域分层划分、适用于大中型网络的特点。",
-      partialSample: "OSPF 是链路状态路由协议。路由器首先发送 Hello 包发现并建立邻居关系，然后向区域内泛洪 LSA 链路状态通告，同步建立 LSDB 链路状态数据库，最后计算出路由表。",
+      partialSample: "【速记口诀：建邻泛洪同库，SPF算树分区域】\n1. 建立邻居：OSPF 是链路状态协议，发 Hello 报文（224.0.0.5）发现并建立邻居关系。\n2. 泛洪同步：生成链路状态通告 LSA 在区域泛洪，构建一致的链路状态数据库 LSDB。\n3. SPF 算路由：以自身为根运行 Dijkstra（SPF）算法，计算无环最短路径树生成路由表。\n4. 触发与多区域：拓扑变化立即触发更新，收敛快，支持多区域（Area）适用大型网络。",
       keypoints: [
         {
           label: "① 建立邻居：是链路状态路由协议，通过发送 Hello 报文发现并建立邻居关系",
@@ -2169,7 +2169,7 @@ window.SUBJECT_NETWORK = {
       category: "访问控制列表 (ACL)",
       stem: "基本（标准）ACL 与高级（扩展）ACL 的区别是什么？",
       standardAnswer: "基本（标准）ACL 与高级（扩展）ACL 在匹配维度、编号范围及应用场景上的核心区别如下：\n1. 规则匹配的参数内容不同：\n   - 基本（标准）ACL：**仅根据数据包的源 IP 地址**进行匹配过滤（只判断“谁在发起访问”），颗粒度较粗。\n   - 高级（扩展）ACL：可同时基于**源 IP 地址、目的 IP 地址、协议类型（TCP/UDP/ICMP 等）以及源/目的端口号**（如 HTTP `eq 80`、Telnet `eq 23`）进行多维精确过滤（同时控制“谁、访问谁、通过什么协议和端口怎么访问”）。\n2. 编号范围不同：\n   - 华为设备：基本 ACL 编号范围为 `2000 ~ 2999`，高级 ACL 编号范围为 `3000 ~ 3999`；\n   - 思科设备：标准 ACL 编号范围为 `1 ~ 99`（及 `1300 ~ 1999`），扩展 ACL 编号范围为 `100 ~ 199`（及 `2000 ~ 2699`）。\n3. 应用场景与部署位置不同：\n   - 基本（标准）ACL 配置简单，适用于整网段粗粒度访问限制（如限制管理网段或路由过滤），为防误杀其他目标流量，部署时应**尽量靠近目的端**；\n   - 高级（扩展）ACL 适用于复杂精细的企业服务器与业务端口安全访问控制，部署时应**尽量靠近源端**以尽早拦截非法流量。",
-      partialSample: "基本 ACL 只根据数据包的源 IP 地址来进行过滤匹配；而高级 ACL 可以同时根据源 IP 地址、目的 IP 地址、协议类型（如 TCP、UDP）以及端口号进行精细的访问控制。",
+      partialSample: "【速记口诀：标准只看源近目的，扩展多维查近源端】\n1. 标准 ACL：基本（标准）ACL 仅根据数据包的源 IP 地址进行匹配过滤。\n2. 扩展 ACL：同时检查源 IP 地址、目的 IP 地址、协议类型（TCP/UDP）和端口号。\n3. 编号范围：思科 1 ~ 99 与 100 ~ 199；华为 2000 ~ 2999 与 3000 ~ 3999。\n4. 应用场景：标准限网段靠近目的端；扩展做服务器精细访问控制靠近源端。",
       keypoints: [
         {
           label: "① 基本/标准 ACL 匹配依据：仅检查数据包的源 IP 地址",
@@ -2203,7 +2203,7 @@ window.SUBJECT_NETWORK = {
       category: "网络地址转换 (NAT)",
       stem: "简述静态 NAT 和动态 NAT 的工作原理及各自的应用环境。",
       standardAnswer: "1. 静态 NAT：\n   - 工作原理：由管理员手工将内部网络中的**私有 IP 地址**与外部网络中的**公有 IP 地址**建立**一对一的永久固定映射**（例如内网 `192.168.1.10` 始终固定映射为公网 `202.10.10.10`），不会随会话结束而释放，无法节省公网 IP 数量。\n   - 应用环境：适用于需要让外部公网用户能够通过固定公有 IP 地址**主动、持续、稳定地访问内部特定服务器**的场景（如企业对外的 Web 服务器、邮件服务器或 FTP 服务器）。\n2. 动态 NAT：\n   - 工作原理：预先在路由器上定义一个由多个公有 IP 组成的**公有 IP 地址池**；当内部主机发起访问外部网络的请求时，路由器从地址池中动态选取一个当前空闲的公有 IP 建立临时映射，会话超时结束后回收归还地址池（配合端口复用的 PAT/NAPT 更可让多台内网主机共享同一公有 IP）。\n   - 应用环境：适用于企业内网**有大量普通终端主机需要临时、按需主动访问外部互联网**，而公有 IP 地址资源有限、需要动态共享复用的办公上网场景。",
-      partialSample: "静态 NAT 是将内网私有 IP 地址和外网公有 IP 地址进行一对一的固定映射，适合企业内部需要对外提供服务的 Web 服务器或邮件服务器。动态 NAT 则是从公网地址池里动态分配 IP。",
+      partialSample: "【速记口诀：静态一对一映服务器，动态地址池供内网】\n1. 静态 NAT 原理：手工将内网私有 IP 与外网公有 IP 建立一对一永久固定映射。\n2. 静态 NAT 应用：外网通过固定公有 IP 持续访问内网 Web 服务器或邮件服务器。\n3. 动态 NAT 原理：定义公有 IP 地址池，内网访外网时动态分配空闲公有 IP 临时映射。\n4. 动态 NAT 应用：适合大量内部主机临时访问外网，按需动态共享有限公有 IP。",
       keypoints: [
         {
           label: "① 静态 NAT 原理：内部私有 IP 与外部公有 IP 建立手工一对一固定映射",
@@ -2237,7 +2237,7 @@ window.SUBJECT_NETWORK = {
       category: "IP 地址与子网划分",
       stem: "已知某主机的 IP 地址和子网掩码，请完整说明如何计算出所在子网的网络地址、广播地址、可用主机 IP 地址范围及可用主机数量的方法，并举一实例进行演示计算。",
       standardAnswer: "一、标准四步二进制与块大小计算法：\n1. 计算网络地址（按位逻辑“与 AND”）：\n   将 IP 地址与子网掩码均转换为 32 位二进制（掩码连续为 `1` 的部分对应网络位，连续为 `0` 的部分对应主机位，记主机位数为 `h`），对二者执行逐位**逻辑“与（AND）”运算**（全 1 得 1，有 0 得 0，等价于将 IP 地址的主机位全部清 `0`），转回十进制即得**网络地址**。\n2. 计算广播地址（主机位全置 `1`）：\n   保持上述网络地址的前 `32 - h` 位网络位不变，将最后 `h` 位**主机位全部置为 `1`**（或用“下一子网网络地址 - 1”），转回十进制即得该子网的直接**广播地址**。\n3. 计算可用主机 IP 地址范围：\n   扣除全 `0` 网络地址和全 `1` 广播地址，最小可用 IP = **网络地址 + 1**，最大可用 IP = **广播地址 - 1**，区间即为可用主机范围。\n4. 计算子网可用主机数：\n   公式为 **`2^h - 2`**（其中 `h` 为掩码二进制中 `0` 的个数即主机位数，减 `2` 是减去网络地址和广播地址）。\n\n二、速算实例（以 `192.168.100.138/26`，子网掩码 `255.255.255.192` 为例）：\n- 前 3 字节掩码均为 `255`（保持 `192.168.100` 不变），第 4 字节掩码 `192 = 11000000`，即网络位 26 位，主机位数 `h = 6`（子网块大小 `256 - 192 = 64`）；\n- 第 4 字节 `138 = 10001010` 与 `11000000` 按位“与”得 `10000000 = 128` → **网络地址**：`192.168.100.128`；\n- 将后 6 位主机位全置 `1` 得 `10111111 = 191`（或 `128 + 64 - 1 = 191`） → **广播地址**：`192.168.100.191`；\n- **可用主机 IP 范围**：`192.168.100.129 ~ 192.168.100.190`；\n- **可用主机数量**：`2^6 - 2 = 64 - 2 = 62` 台。",
-      partialSample: "先把 IP 地址和子网掩码转换成二进制，两者做按位逻辑与（AND）运算，把主机位全置 0 得到网络地址；再保持网络位不变，把主机位全部置 1 得到广播地址。网络地址加 1 到广播地址减 1 就是可用 IP 范围。",
+      partialSample: "【速记步骤：逻辑与得网络，主机置1得广播，去头尾】\n1. 网络地址：IP 与掩码转二进制做按位逻辑与（AND）运算（主机位全置 0）。\n2. 广播地址：保持网络位不变，将 h 位主机位全部置 1（或下一子网减 1）。\n3. 可用范围与数量：网络地址 + 1 ~ 广播地址 - 1；可用主机数 = 2^h - 2。\n4. 实例：192.168.100.138/26（255.255.255.192），主机位 h=6，块大小 64；\n5. 结果：网络 192.168.100.128，广播 192.168.100.191，可用 .129~.190，62 台。",
       keypoints: [
         {
           label: "① 网络地址算法：IP 与子网掩码转二进制按位逻辑“与（AND）”（主机位全置 0）",
@@ -2271,7 +2271,7 @@ window.SUBJECT_NETWORK = {
       category: "设备基础与 IOS 配置",
       stem: "重点实验综合：请梳理交换机和路由器的基础配置、VLAN 配置、VLAN 间路由配置、OSPF 配置、ACL 配置的核心命令，并写出查看路由表的命令以及路由表中包含的主要字段。",
       standardAnswer: "一、五大核心实验 IOS 命令速查：\n1. 交换机与路由器基础配置：\n   `enable`（进特权模式） → `configure terminal`（进全局配置） → `hostname R1`（改主机名） → `enable secret <密码>`（特权加密口令） → `interface g0/0` + `ip address 192.168.1.1 255.255.255.0` + `no shutdown`（配接口 IP 并开启） → 特权模式下 `write memory`（或 `copy running-config startup-config` 保存配置）。\n2. VLAN 与 Trunk 配置（交换机）：\n   - 创建命名：`vlan 10` → `name Sales`；\n   - 接入端口：`interface f0/1` → `switchport mode access` → `switchport access vlan 10`；\n   - 中继端口：`interface g0/1` → `switchport mode trunk`。\n3. VLAN 间路由配置：\n   - 单臂路由（路由器子接口）：`interface g0/0`（`no shutdown`），`interface g0/0.10` → `encapsulation dot1Q 10` → `ip address 192.168.10.254 255.255.255.0`；\n   - 三层交换机 SVI：全局 `ip routing` → `interface vlan 10` → `ip address 192.168.10.254 255.255.255.0` + `no shutdown`。\n4. OSPF 动态路由配置：\n   `router ospf 1` → `router-id 1.1.1.1` → `network 192.168.10.0 0.0.0.255 area 0`（宣告直连网段与反掩码进骨干区域 0）。\n5. ACL 访问控制列表配置与应用：\n   - 标准 ACL：`access-list 1 permit 192.168.10.0 0.0.0.255`；\n   - 扩展 ACL：`access-list 100 deny tcp host 192.168.10.2 host 192.168.20.10 eq 80` + `access-list 100 permit ip any any`；\n   - 接口绑定：`interface g0/0` → `ip access-group 100 in`。\n\n二、查看路由表的命令及路由表五大核心字段：\n1. 查看路由表命令：思科 IOS 为 **`show ip route`**（华为 VRP 为 `display ip routing-table`）。\n2. 路由表中包含的五大主要字段：\n   ① **路由来源代码（Protocol / Code）**：如 `C`（直连）、`S`（静态）、`R`（RIP）、`O`（OSPF）、`*`（候选默认路由）；\n   ② **目的网络地址与子网掩码（Destination Network / Prefix）**：如 `192.168.20.0/24`；\n   ③ **管理距离与度量值（`[AD/Metric]`）**：如 OSPF `[110/2]`、RIP `[120/1]`（管理距离代表协议优先级，Metric 代表路径开销/跳数）；\n   ④ **下一跳 IP 地址（Next-Hop）**：以 `via x.x.x.x` 标识的数据包转发下一站路由器接口 IP；\n   ⑤ **出接口（Exit Interface）及路由更新时间**：如 `FastEthernet0/0`、`GigabitEthernet0/1`。",
-      partialSample: "基础配置用 enable、configure terminal 和 no shutdown；VLAN 配置用 vlan 10、switchport mode access 和 switchport mode trunk，单臂路由子接口封装 encapsulation dot1Q 10；OSPF 用 router ospf 1 和 network 宣告网段。查看路由表的命令是 show ip route，路由表包含目的网络地址、子网掩码、下一跳 IP 地址和出接口。",
+      partialSample: "【速记步骤：基配VLAN跨网，动态ACL与查表】\n1. 基础：enable -> configure terminal -> hostname R1；\n进接口配 ip address 与 no shutdown，write memory 保存。\n2. VLAN：vlan 10；接入 switchport mode access；\n中继口配 switchport mode trunk。\n3. 跨VLAN：单臂子口 encapsulation dot1Q 10；\n三层交换开 ip routing 并配 interface vlan 10。\n4. OSPF：router ospf 1 -> network 192.168.10.0 0.0.0.255 area 0。\n5. ACL：access-list 100 规则加 permit ip any any，\n进接口绑 ip access-group 100 in。\n6. 查路由表命令：思科 show ip route（华为 display ip routing-table）。\n7. 五字段：路由来源代码(C/S/R/O)、目的网络与掩码、\n管理距离与度量值[AD/Metric]、下一跳 IP、出接口。",
       keypoints: [
         {
           label: "① 基础与 VLAN/VLAN 间路由命令：enable/configure terminal/no shutdown、vlan、switchport mode access/trunk、encapsulation dot1Q 或 SVI（ip routing + interface vlan）",
@@ -7087,7 +7087,7 @@ window.SUBJECT_NETWORK = {
       ],
       "stem": "某实验室网络拓扑及地址规划如上图与上表所示，内部网有 4 个部门，要求通过三层交换机 SW1 实现 IP 互访。请回答并补全以下配置：\n（1）交换机或路由器的首次设置必须通过该设备的什么端口进行连接设置？\n（2）补全 SW1 的 VLAN 划分命令或注释：\n  Switch>enable  // 进入 ①____ 模式\n  Switch#configure terminal  // 进入 ②____ 模式\n  Switch(config)# ③____  // 设置交换机名称为 SW1\n  SW1(config)#vlan 10  // ④____\n  SW1(config-vlan)#vlan 20 / vlan 30 / vlan 40 -> exit\n  SW1(config)#int range f0/1-5  // ⑤____\n  SW1(config-if-range)# ⑥____  // 把 1-5 接口划入 VLAN 10\n（3）补全 SW1 三层路由与 SVI 网关配置命令：\n  SW1(config)#ip routing\n  SW1(config)#int vlan 10\n  SW1(config-if)#ip add ⑦____  // 配置 VLAN 10 网关地址\n  SW1(config-if)#exit\n  SW1(config)#int ⑧____  // 进入 VLAN 20 虚拟接口并配网关 192.168.20.1/24",
       "standardAnswer": "（1）首次本地初始化连接端口：Console（控制台）端口。\n（2）SW1 基础与 VLAN 划分补全：\n① 特权（或特权执行）模式\n② 全局配置模式\n③ hostname SW1\n④ 创建 VLAN 10 并进入 VLAN 配置模式\n⑤ 批量进入 FastEthernet 0/1 至 0/5 接口范围配置模式\n⑥ switchport mode access ； switchport access vlan 10\n（3）SW1 三层 SVI 网关配置补全：\n⑦ 192.168.10.1 255.255.255.0\n⑧ vlan 20",
-      "partialSample": "（1）通过 Console 口连接。（2）①特权模式 ②全局配置模式 ③hostname SW1 ⑥switchport access vlan 10。（漏填三层 SVI 网关 IP 与 vlan 20 接口）",
+      "partialSample": "【速记步骤：连控制台进全局，划VLAN配SVI】\n1. 首次连接：Console（控制台）端口。\n2. 基础与VLAN：①特权模式 ②全局配置模式 ③hostname SW1\n④创建 VLAN 10 ⑤批量进 f0/1-5 接口\n⑥switchport mode access；switchport access vlan 10\n3. SVI网关：⑦192.168.10.1 255.255.255.0 ⑧vlan 20",
       "keypoints": [
         {
           "label": "① 首次连接端口：Console（控制台）端口",
@@ -7148,7 +7148,7 @@ window.SUBJECT_NETWORK = {
       "figureCaption": "题 430 拓扑图：交换机 S1（fa0/1 接 PC1 VLAN10，fa0/11 接 PC2 VLAN20，fa0/24 Trunk）连路由器 R1（fa0/0）",
       "stem": "根据上方拓扑结构完成单臂路由（Router-on-a-Stick）完整配置步骤与 IOS 命令：\n（1）修改交换机 S1 名称，创建 VLAN 10 与 VLAN 20，并将 `fa0/1`（PC1：`172.16.10.1/24`）划入 VLAN 10、将 `fa0/11`（PC2：`172.16.20.2/24`）划入 VLAN 20；\n（2）将 S1 与 R1 直连的 `fa0/24` 端口配置封装为 Trunk；\n（3）在路由器 R1（`fa0/0`）上启用物理接口，创建子接口封装 `dot1Q` 并配置各 VLAN 网关 IP（如 `.254`）；\n（4）说明测试 PC1 与 PC2 跨 VLAN 连通性的方法。",
       "standardAnswer": "1. 交换机 S1 改名、创建 VLAN 与划分接入端口：\nSwitch> enable\nSwitch# configure terminal\nSwitch(config)# hostname S1\nS1(config)# vlan 10\nS1(config-vlan)# vlan 20\nS1(config-vlan)# exit\nS1(config)# interface fa0/1\nS1(config-if)# switchport mode access\nS1(config-if)# switchport access vlan 10\nS1(config-if)# interface fa0/11\nS1(config-if)# switchport mode access\nS1(config-if)# switchport access vlan 20\nS1(config-if)# exit\n\n2. S1 上联端口 fa0/24 配置为 Trunk：\nS1(config)# interface fa0/24\nS1(config-if)# switchport mode trunk\nS1(config-if)# switchport trunk allowed vlan 10,20\n\n3. 路由器 R1 激活物理母接口并配置 dot1Q 子接口网关：\nR1(config)# interface fa0/0\nR1(config-if)# no shutdown\nR1(config-if)# interface fa0/0.10\nR1(config-subif)# encapsulation dot1Q 10\nR1(config-subif)# ip address 172.16.10.254 255.255.255.0\nR1(config-subif)# interface fa0/0.20\nR1(config-subif)# encapsulation dot1Q 20\nR1(config-subif)# ip address 172.16.20.254 255.255.255.0\n\n4. 连通性验证：\n将 PC1 网关设为 172.16.10.254、PC2 网关设为 172.16.20.254，在 PC1 终端执行 `ping 172.16.20.2`，收到应答即跨 VLAN 互通成功。",
-      "partialSample": "S1上执行 hostname S1，创建 vlan 10 和 vlan 20，fa0/1 配 switchport access vlan 10，fa0/11 配 switchport access vlan 20；fa0/24 配 switchport mode trunk。R1 的 fa0/0 执行 no shutdown，进入 fa0/0.10 配 encapsulation dot1Q 10 和网关 172.16.10.254，然后用 ping 测试。",
+      "partialSample": "【速记步骤：划VLAN开中继，启母口配子口网关】\n1. S1 划 VLAN：enable -> configure terminal -> hostname S1；\n创建 vlan 10、vlan 20；\nfa0/1 配 switchport mode access 与 switchport access vlan 10；\nfa0/11 配 switchport access vlan 20。\n2. S1 配中继：interface fa0/24 -> switchport mode trunk。\n3. R1 单臂子口：interface fa0/0 -> no shutdown；\ninterface fa0/0.10 -> encapsulation dot1Q 10\nip address 172.16.10.254 255.255.255.0；\ninterface fa0/0.20 -> encapsulation dot1Q 20\nip address 172.16.20.254 255.255.255.0。\n4. 验证：PC 设对应 .254 网关，PC1 执行 ping 172.16.20.2 验证连通。",
       "keypoints": [
         {
           "label": "① S1 基础与 VLAN 接入：hostname 改名、创建 vlan 10/20，fa0/1 划入 vlan 10、fa0/11 划入 vlan 20",
@@ -7213,7 +7213,7 @@ window.SUBJECT_NETWORK = {
       "figureCaption": "题 431 拓扑图：R1—R2（含 loop 2: 2.2.2.2/24）—R3 多网段互联与 ACL 访问控制",
       "stem": "按照上方网络拓扑（PC1：`10.1.1.0/24`，PC2：`172.16.1.0/24`，R1-R2：`192.168.12.0/24`，R2 Loopback2：`2.2.2.2/24`，R2-R3：`192.168.23.0/24`，PC3：`172.16.3.0/24`），写出满足以下要求的核心配置命令：\n（1）为各路由器接口规划 IP 并任选一种动态路由协议（如 OSPF）实现全网可达；\n（2）利用**标准 ACL** 拒绝 PC2 所在网段（`172.16.1.0/24`）访问路由器 R2，同时只允许主机 PC3（设 IP 为 `172.16.3.1`）访问路由器 R2 的 Telnet 服务；\n（3）利用**扩展 ACL** 拒绝 PC3 所在网段（`172.16.3.0/24`）ping 路由器 R2（保留其他协议通信）。",
       "standardAnswer": "1. 接口 IP 规划与 OSPF 全网互通配置：\n- R1：fa0/0 配 10.1.1.254/24，fa0/1 配 172.16.1.254/24，S0/0/0 配 192.168.12.1/24（均 no shutdown）；\n  R1(config)# router ospf 1\n  R1(config-router)# network 10.1.1.0 0.0.0.255 area 0\n  R1(config-router)# network 172.16.1.0 0.0.0.255 area 0\n  R1(config-router)# network 192.168.12.0 0.0.0.255 area 0\n- R2：S0/0/0 配 192.168.12.2/24，S0/0/1 配 192.168.23.1/24，interface loopback 2 配 2.2.2.2/24；\n  R2(config)# router ospf 1\n  R2(config-router)# network 192.168.12.0 0.0.0.255 area 0\n  R2(config-router)# network 192.168.23.0 0.0.0.255 area 0\n  R2(config-router)# network 2.2.2.0 0.0.0.255 area 0\n- R3：S0/0/1 配 192.168.23.2/24，fa0/1 配 172.16.3.254/24；\n  R3(config)# router ospf 1\n  R3(config-router)# network 192.168.23.0 0.0.0.255 area 0\n  R3(config-router)# network 172.16.3.0 0.0.0.255 area 0\n\n2. 标准 ACL 控制访问与 VTY Telnet 白名单（在 R2 上配置）：\n- 拒绝 PC2 网段访问 R2：\n  R2(config)# access-list 10 deny 172.16.1.0 0.0.0.255\n  R2(config)# access-list 10 permit any\n  R2(config)# interface s0/0/0\n  R2(config-if)# ip access-group 10 in\n- 仅允许主机 PC3（172.16.3.1）Telnet 登录 R2：\n  R2(config)# enable secret cisco\n  R2(config)# access-list 20 permit host 172.16.3.1\n  R2(config)# line vty 0 4\n  R2(config-line)# password cisco\n  R2(config-line)# login\n  R2(config-line)# access-class 20 in\n\n3. 扩展 ACL 拒绝 PC3 网段（172.16.3.0/24）ping R2（不影响 Telnet 等其他流量）：\n  R3(config)# access-list 100 deny icmp 172.16.3.0 0.0.0.255 192.168.23.0 0.0.0.255 echo\n  R3(config)# access-list 100 deny icmp 172.16.3.0 0.0.0.255 2.2.2.0 0.0.0.255 echo\n  R3(config)# access-list 100 deny icmp 172.16.3.0 0.0.0.255 192.168.12.0 0.0.0.255 echo\n  R3(config)# access-list 100 permit ip any any\n  R3(config)# interface fa0/1\n  R3(config-if)# ip access-group 100 in",
-      "partialSample": "在 R1/R2/R3 上配置接口 IP 并启用 router ospf 1（或 router rip version 2）宣告各网段。在 R2 配置标准 ACL：access-list 10 deny 172.16.1.0 0.0.0.255 和 permit any 应用在 s0/0/0 in；用 access-list 20 permit host 172.16.3.1 在 line vty 0 4 下配 access-class 20 in。再配扩展 ACL 100 deny icmp 172.16.3.0 0.0.0.255 ... echo 和 permit ip any any。",
+      "partialSample": "【速记步骤：宣告路由互通，标准锁远程，扩展禁回显】\n1. OSPF 互通：各接口配 IP 并 no shutdown，R1/R2/R3 启 router ospf 1，\n用 network 网段 0.0.0.255 area 0 宣告全部直连网段。\n2. 标准 ACL 拒 PC2 网段访 R2（R2 s0/0/0 入向）：\naccess-list 10 deny 172.16.1.0 0.0.0.255\naccess-list 10 permit any -> ip access-group 10 in\n3. 标准 ACL 限 PC3 Telnet R2：\naccess-list 20 permit host 172.16.3.1\nline vty 0 4 -> password cisco -> login -> access-class 20 in\n4. 扩展 ACL 禁 PC3 网段 ping R2（R3 fa0/1 入向）：\naccess-list 100 deny icmp 172.16.3.0 0.0.0.255 2.2.2.0 0.0.0.255 echo\naccess-list 100 permit ip any any -> ip access-group 100 in",
       "keypoints": [
         {
           "label": "① 全网动态路由配置：配置各接口 IP，使用 OSPF（router ospf + network ... area 0）或 RIPv2/EIGRP 实现全网可达",
@@ -7269,7 +7269,7 @@ window.SUBJECT_NETWORK = {
       "figureCaption": "题 432（图 31-1）单臂路由拓扑：R1（f0/0.10、f0/0.20）— S1（f0/24 Trunk，VLAN 10/20）",
       "stem": "交换机 S1 与路由器 R1 通过 `f0/24` 相连，采用单臂路由实现 VLAN 间通信（拓扑如上图：VLAN 10 为 `f0/1~f0/2`、`192.168.0.0/24`、网关 `.254`；VLAN 20 为 `f0/3~f0/4`、`192.168.1.0/24`、网关 `.254`）。请回答问题（1）~（4）：\n（1）写出 S1 创建 VLAN 10/20 并批量划入端口时各行的 CLI 模式提示符（`S1____#`）：\n  `vlan 10` -> `name vlan10` -> `vlan 20` -> `name vlan20` -> `exit` -> `interface range f0/1-2` -> `switchport mode access` -> `switchport access vlan 10`\n（2）写出 S1 将 `f0/24` 配置为 Trunk 并放行 VLAN 10,20 时的提示符与命令（`interface f0/24` -> `switchport mode trunk` -> `switchport trunk allowed vlan 10,20`）；\n（3）写出在 R1 上配置物理接口 `f0/0` 及两个子接口（**写出子接口名**）时的 CLI 模式提示符（`R1____#`）：`interface f0/0` / `no shutdown` / `interface f0/0.10` / `encapsulation dot1Q 10` / `ip address ...`；\n（4）配置完成后若 PC1 无法 ping 通 PC2，请至少列出两项关键排查内容。",
       "standardAnswer": "（1）S1 创建 VLAN 与批量划分端口的 CLI 提示符：\n- `S1(config)#` vlan 10\n- `S1(config-vlan)#` name vlan10 / vlan 20 / name vlan20 / exit\n- `S1(config)#` interface range f0/1-2\n- `S1(config-if-range)#` switchport mode access / switchport access vlan 10（随后 `interface range f0/3-4` 同样进入 `S1(config-if-range)#` 划入 vlan 20）\n\n（2）S1 配置 f0/24 Trunk 的 CLI 提示符与命令：\n- `S1(config)#` interface f0/24\n- `S1(config-if)#` switchport mode trunk\n- `S1(config-if)#` switchport trunk allowed vlan 10,20\n\n（3）R1 两个子接口名称及 CLI 提示符：\n- 两个子接口名称为：`f0/0.10`、`f0/0.20`\n- `R1(config)#` interface f0/0\n- `R1(config-if)#` no shutdown\n- `R1(config)#`（或 `R1(config-if)#`）interface f0/0.10\n- `R1(config-subif)#` encapsulation dot1Q 10\n- `R1(config-subif)#` ip address 192.168.0.254 255.255.255.0（`f0/0.20` 同为 `R1(config-subif)#`）\n\n（4）PC1 无法 ping 通 PC2 的排查内容（任列两项及以上）：\n① 检查终端侧：PC1、PC2 的 IP 地址、子网掩码及**默认网关**（`192.168.0.254` / `192.168.1.254`）是否配置正确，主机防火墙是否禁用了 ICMP 回显；\n② 检查交换机侧：S1 的 `f0/1~f0/2`、`f0/3~f0/4` 是否正确划入对应 VLAN，`f0/24` 是否已开启 `trunk` 模式且 `allowed vlan` 放行了 VLAN 10 和 20；\n③ 检查路由器侧：R1 物理母接口 `f0/0` 是否已执行 `no shutdown` 处于 UP 状态，子接口 `f0/0.10` / `f0/0.20` 的 `encapsulation dot1Q` VLAN ID 与网关 IP 是否对应无误。",
-      "partialSample": "（1）S1提示符依次为 (config)、(config-vlan)、(config-if-range)。（2）(config) 进 f0/24，(config-if) 配 switchport mode trunk。（3）两个子接口为 f0/0.10 和 f0/0.20，子接口提示符 (config-subif)。",
+      "partialSample": "【速记步骤：认准五级模式提示符，端交路三段查不通】\n1. S1 建 VLAN 与批量口：S1(config)# 进 vlan 10 为 S1(config-vlan)#；\n进 interface range f0/1-2 为 S1(config-if-range)# 配 access vlan 10。\n2. S1 Trunk 提示符：S1(config)# interface f0/24 ->\nS1(config-if)# switchport mode trunk 及 allowed vlan 10,20。\n3. R1 子口（f0/0.10、f0/0.20）提示符：R1(config-if)# no shutdown；\n子接口为 R1(config-subif)# 配 encapsulation dot1Q 10 与网关 IP。\n4. 排障：①查 PC 掩码、默认网关与防火墙；②查 S1 VLAN 与 trunk 放行；\n③查 R1 母口 f0/0 是否 no shutdown 及子口 dot1Q 封装。",
       "keypoints": [
         {
           "label": "① S1 VLAN 与批量端口提示符：(config)、(config-vlan) 与 (config-if-range)",
@@ -7357,7 +7357,7 @@ window.SUBJECT_NETWORK = {
       ],
       "stem": "某公司使用三层交换机 S1 实现两个 VLAN 间路由（拓扑与规划如上图与上表）。请补全以下问题（1）~（3）：\n（1）新交换机首次上电、尚未配置任何 IP 地址时，最适合采用什么配置方式？\n（2）补全 S1 配置中 ①~⑥ 处的内容：\n  Switch> enable  // 进入 ①____ 模式\n  Switch# configure terminal  // 进入 ②____ 模式\n  Switch(config)# hostname S1\n  S1(config)# ③____  // 创建 VLAN 10（随后 name office -> exit）\n  S1(config)# interface range f0/1-4 -> switchport mode access\n  S1(config-if-range)# ④____  // 将 f0/1~f0/4 划入 VLAN 10\n  S1(config)# ⑤____  // 开启三层交换机的路由功能\n  S1(config)# ⑥____  // 创建并进入 VLAN 10 的虚拟接口（SVI），配置 192.168.0.254/24 并 no shutdown\n（3）补全 VLAN 20 网关配置及查看路由表命令：\n  S1(config)# interface vlan 20\n  S1(config-if)# ⑦____  // 配置 VLAN 20 的网关地址\n  S1(config-if)# no shutdown\n  S1# ⑧____  // 查看路由表，确认直连路由",
       "standardAnswer": "（1）首次上电配置方式：通过 Console 口（控制台端口）本地连接配置。\n（2）S1 基础、VLAN 与 SVI 配置补全：\n① 特权（或特权执行）模式\n② 全局配置模式\n③ vlan 10\n④ switchport access vlan 10\n⑤ ip routing\n⑥ interface vlan 10\n（3）VLAN 20 网关与路由表核验命令补全：\n⑦ ip address 192.168.1.254 255.255.255.0\n⑧ show ip route",
-      "partialSample": "（1）通过 Console 口本地配置。（2）①特权模式 ②全局配置模式 ③vlan 10 ④switchport access vlan 10 ⑤ip routing ⑥interface vlan 10。",
+      "partialSample": "【速记步骤：连控制台建VLAN，开路由配SVI】\n1. 首次上电：通过 Console 口（控制台）本地连接配置。\n2. 基础与SVI：①特权模式 ②全局配置模式 ③vlan 10\n④switchport access vlan 10 ⑤ip routing ⑥interface vlan 10\n3. 网关查表：⑦ip address 192.168.1.254 255.255.255.0\n⑧show ip route",
       "keypoints": [
         {
           "label": "① 首次上电方式与模式识别：通过 Console 口本地配置；特权模式与全局配置模式",
@@ -7409,7 +7409,7 @@ window.SUBJECT_NETWORK = {
       "category": "路由原理与管理距离综合论述",
       "stem": "简述静态路由与动态路由的主要区别，并说明管理距离（AD）的作用；写出直连路由、静态路由、RIP、EIGRP（内部）和 OSPF 的默认管理距离。",
       "standardAnswer": "1. 静态路由与动态路由的主要区别：\n- 静态路由由网络管理员手工逐条配置，优点是配置简单直观、不发送路由更新报文、占用链路带宽与设备 CPU/内存开销极小、路径可控且安全性高；缺点是不能自动感知和适应网络拓扑变化，适合小型、稳定或末节网络。\n- 动态路由通过路由器运行路由协议自动交互拓扑/路由信息并计算维护路由表，优点是在链路故障或拓扑变化时能够自动重算收敛、可扩展性强，适合中大型及拓扑变化频繁的网络；缺点是配置较复杂且需消耗一定的网络带宽、内存与 CPU 资源。\n\n2. 管理距离（Administrative Distance，AD）的作用：\n管理距离（取值 0~255）用于衡量**不同路由信息来源（不同路由协议）的可信度/优先级**，数值越小表示可信度越高、越优先。当路由器从多种不同路由来源学到去往同一目标前缀（相同掩码长度）的多条路由时，优先选择管理距离最小的路由装入路由表。\n\n3. 常见路由来源的默认管理距离（Cisco IOS）：\n- 直连路由（Connected）：`0`\n- 静态路由（Static）：`1`\n- EIGRP（内部路由）：`90`\n- OSPF：`110`\n- RIP：`120`",
-      "partialSample": "静态路由由管理员手工配置，简单省带宽但不能自动适应拓扑变化，适合小型网络；动态路由通过路由协议自动学习和收敛，适合中大型网络。管理距离 AD 用于衡量不同路由来源的可信度，越小越优先；直连路由默认 AD 为 0，静态路由为 1。",
+      "partialSample": "【速记口诀：静手配动收敛，AD越小越优记五数】\n1. 静态路由：管理员手工配置，省资源安全可控，不能自动适应拓扑，适小型稳定网。\n2. 动态路由：运行协议自动学习与自动收敛，扩展性强适中大型网，但耗带宽与 CPU。\n3. 管理距离 AD：衡量不同路由来源的可信度与优先级，数值越小越优先装入路由表。\n4. 默认 AD：直连路由为 0，静态路由为 1，EIGRP 为 90，OSPF 为 110，RIP 为 120。",
       "keypoints": [
         {
           "label": "① 静态与动态路由对比：手工配置/省资源/不自动收敛(小型稳定网) vs 协议自动学习收敛/耗资源(中大型网)",
@@ -7461,7 +7461,7 @@ window.SUBJECT_NETWORK = {
       "category": "OSPF 链路状态机制深度论述",
       "stem": "简述 OSPF 协议的基本工作原理（请从邻居建立、链路状态数据库同步、路由计算和区域划分四个方面展开说明）。",
       "standardAnswer": "OSPF（开放式最短路径优先）是基于链路状态的内部网关协议，其核心工作原理可分为以下四个方面：\n\n1. 邻居发现与建立：\n运行 OSPF 的路由器在激活接口上周期性发送 `Hello` 报文（组播 `224.0.0.5`）以发现和维护直连邻居，协商区域 ID、认证及 Hello/Dead 计时器等参数（达到 `2-Way` 状态）；在广播多路访问网络中还会根据接口优先级与 Router ID 选举指定路由器（`DR`）和备份指定路由器（`BDR`），减少邻接关系数量。\n\n2. 链路状态数据库（LSDB）同步：\n建立邻接关系的路由器之间依次交换数据库描述报文（`DBD/DD`）、链路状态请求（`LSR`）、链路状态更新（`LSU`，携带各类 `LSA` 链路状态通告）和确认报文（`LSAck`），将链路状态信息在区域内泛洪，直至同一区域内所有路由器的 `LSDB` 完全一致，邻接状态达到 `Full`。\n\n3. 最短路径树与路由计算：\n每台路由器以自己为根节点，基于本地同步完成的 `LSDB` 独立运行 **Dijkstra（SPF，最短路径优先）算法**，以接口带宽累计开销（Cost）为度量值计算出一棵到达各目标网络的无环最短路径树，并将最优路径装入 IP 路由表；当拓扑变化时立即触发增量 LSA 更新与重算。\n\n4. 分层多区域划分（Area）：\n为适应中大型网络，OSPF 将自治系统划分为骨干区域（`Area 0`）和多个非骨干区域，非骨干区域通过区域边界路由器（`ABR`）与 `Area 0` 相连。详细拓扑 LSA 泛洪被严格限制在单个区域内部，从而显著减小了单台路由器的 `LSDB` 规模、降低了内存与 SPF 计算开销并加快了全网收敛速度。",
-      "partialSample": "1. 邻居建立：通过发送 Hello 报文发现邻居并建立邻居关系，广播网选举 DR/BDR。2. 数据库同步：通过泛洪 LSA 同步链路状态数据库 LSDB 至 Full 状态。3. 路由计算：对 LSDB 运行 Dijkstra（SPF）最短路径算法计算无环路由表。",
+      "partialSample": "【速记口诀：握手选DR，泛洪同库，算SPF树分区】\n1. 邻居建立：发 Hello 报文达 2-Way 建邻居；广播网选举 DR 和 BDR 减少邻接。\n2. 数据库同步：交换 DBD/LSR/LSU/LSAck 泛洪 LSA，同步链路状态数据库 LSDB 达 Full。\n3. 路由计算：对 LSDB 运行 Dijkstra（SPF）算法，按 Cost 开销算无环最短路径树入路由表。\n4. 区域划分：骨干区域 Area 0 与非骨干区域经 ABR 互联，限制 LSA 泛洪、缩小 LSDB 规模。",
       "keypoints": [
         {
           "label": "① 邻居建立：发送 Hello 报文发现/维护邻居（广播多路访问网选举 DR/BDR）",
@@ -7514,7 +7514,7 @@ window.SUBJECT_NETWORK = {
       "category": "VLAN 间路由三种方案综合对比",
       "stem": "实现不同 VLAN 之间的通信有哪些常用方案？请比较传统多物理接口方式、单臂路由和三层交换机 SVI 方式的原理与特点。",
       "standardAnswer": "实现不同 VLAN 之间三层互通的常用方案主要有三种：**传统路由器多物理接口方式**、**单臂路由（Router-on-a-Stick）方式**和**三层交换机 SVI（交换虚拟接口）方式**。三者原理与特点对比如下：\n\n1. 传统多物理接口路由方式：\n- **原理**：路由器为每个 VLAN 分配一个独立的物理接口作为该 VLAN 的默认网关，分别连接交换机上归属对应 VLAN 的 Access 端口。\n- **特点**：配置简单直观、无需 802.1Q 标签封装；但每增加一个 VLAN 就必须消耗路由器和交换机各一个物理端口及一条网线，**物理接口消耗极大、扩展性极差**，仅适用于 VLAN 极少的早期极小型网络。\n\n2. 单臂路由（Router-on-a-Stick）方式：\n- **原理**：交换机与路由器之间仅用**一条物理链路**相连并配置为 `Trunk` 中继模式；在路由器单个物理接口下划分多个逻辑**子接口**（如 `f0/0.10`），分别封装对应 VLAN 的 `IEEE 802.1Q` 标签并配置网关 IP，跨 VLAN 流量经 Trunk 进入路由器完成软件路由后再从原链路返回。\n- **特点**：**显著节省了路由器与交换机的物理端口**；但所有跨 VLAN 流量均往返共享同一条物理链路并依赖路由器 CPU 软件转发，容易成为**带宽瓶颈**且存在单链路单点故障风险，适合中小型网络。\n\n3. 三层交换机 SVI（交换虚拟接口）方式：\n- **原理**：在三层交换机上启用 `ip routing`，为每个 VLAN 在设备内部创建逻辑虚拟接口 **SVI（`interface vlan <id>`）** 作为各 VLAN 网关，利用三层交换机专用 ASIC 硬件交换芯片（CEF“一次路由、多次交换”）直接在背板内部完成跨 VLAN 路由转发。\n- **特点**：无需外部路由器中转、不额外占用外部物理端口，具备**高背板带宽、微秒级低延迟的硬件线速转发能力**，扩展性与可靠性极高，是现代中大型企业与园区网的标准主流方案。",
-      "partialSample": "常用方案有传统多物理接口、单臂路由和三层交换机三种。1. 传统多物理接口方式：每个 VLAN 占路由器一个物理端口接交换机 Access 口，浪费端口且扩展性差。2. 单臂路由：用一条 Trunk 链路，路由器配置逻辑子接口封装 dot1Q 作网关，节省端口但单链路易成带宽瓶颈。",
+      "partialSample": "【速记口诀：多口耗端口，单臂有瓶颈，三层线速】\n1. 三种常用方案：传统路由器多物理接口方式、单臂路由方式、三层交换机 SVI（交换虚拟接口）方式。\n2. 传统多物理接口：每 VLAN 分配独立物理接口接交换机 Access 端口；\n简单直观无需 802.1Q 封装，但消耗物理端口极大、扩展性差。\n3. 单臂路由：单条物理链路配 Trunk 中继，路由器划逻辑子接口封装 dot1Q 配网关；\n显著节省物理端口，但单链路易成带宽瓶颈且有单点故障。\n4. 三层交换机 SVI：启用 ip routing 创建虚拟接口 interface vlan（SVI）作网关，\n靠专用 ASIC 硬件芯片背板线速转发，高带宽低延迟适合中大型企业网。",
       "keypoints": [
         {
           "label": "① 列出三种常用方案：传统多物理接口路由、单臂路由、三层交换机 SVI 方式",
@@ -7602,7 +7602,7 @@ window.SUBJECT_NETWORK = {
       ],
       "stem": "已知某主机的 IP 地址为 `172.16.96.100`，子网掩码为 `255.255.248.0`（如上表所示）。请完整计算并写出该主机所在子网的：① 网络地址、② 主机位数、③ 广播地址、④ 第一个可用 IP 地址、⑤ 最后一个可用 IP 地址。",
       "standardAnswer": "1. 掩码二进制与位数分析：\n子网掩码 `255.255.248.0` 中，第 3 字节 `248 = 11111000₂`（含 5 个连续的 1），第 4 字节为 `00000000₂`，因此网络前缀长度为 `8 + 8 + 5 = 21` 位（`/21`），第 3 字节的子网块步长为 `256 - 248 = 8`。\n\n2. 五项计算结果：\n① 网络地址：`172.16.96.0`（第 3 字节 `96 ÷ 8 = 12` 整除，`96 & 248 = 96`，主机位全置 0）\n② 主机位数：`11`（`32 - 21 = 11` 位，可用主机数为 `2^11 - 2 = 2046` 台）\n③ 广播地址：`172.16.103.255`（下一子网为 `172.16.104.0`，主机位全置 1 得第 3 字节 `96 + 8 - 1 = 103`，第 4 字节 `255`）\n④ 第一个可用 IP 地址：`172.16.96.1`（网络地址加 1）\n⑤ 最后一个可用 IP 地址：`172.16.103.254`（广播地址减 1）",
-      "partialSample": "网络地址：172.16.96.0；主机位数：11；广播地址：172.16.103.255；第一个可用IP地址：172.16.96.1",
+      "partialSample": "【速记步骤：减掩码算步长，整除定网络，头尾定可用】\n1. 步长分析：255.255.248.0 前缀 /21，第3字节步长 256 - 248 = 8。\n2. 五项计算结果：\n① 网络地址：172.16.96.0（96 ÷ 8 = 12 整除，主机位全置 0）\n② 主机位数：11（32 - 21 = 11 位，可用 2^11 - 2 = 2046 台）\n③ 广播地址：172.16.103.255（96 + 8 - 1 = 103，主机位全置 1）\n④ 第一个可用 IP 地址：172.16.96.1（网络地址加 1）\n⑤ 最后一个可用 IP 地址：172.16.103.254（广播地址减 1）",
       "keypoints": [
         {
           "label": "① 网络地址：172.16.96.0",
