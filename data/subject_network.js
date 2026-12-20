@@ -8955,7 +8955,8 @@ window.SUBJECT_NETWORK = {
           "label": "④ 端口划入 VLAN 10：switchport (mode access +) access vlan 10",
           "weight": 0.22,
           "patterns": [
-            /switchport\s+access\s+vlan\s+10/i
+            /switchport\s+access\s+vlan\s+10/i,
+            /sw(itchport)?\s+acc(ess)?\s+vlan\s+10/i
           ]
         },
         {
@@ -8977,7 +8978,11 @@ window.SUBJECT_NETWORK = {
         "192.168.10.1 255.255.255.0",
         "vlan 20"
       ],
-      "explanation": "紧扣三层交换机四步配置链：① 新设备首次配置必走本地 `Console` 口；② `enable` 进特权模式、`conf t` 进全局配置模式、`hostname SW1` 改名；③ `int range f0/1-5` 批量改 `access` 并执行 `switchport access vlan 10`；④ `ip routing` 后进入各 `int vlan <id>` 配置表 2 指定的网关 IP（如 `192.168.10.1 255.255.255.0`）。"
+      "explanation": "紧扣三层交换机四步配置链：① 新设备首次配置必走本地 `Console` 口；② `enable` 进特权模式、`conf t` 进全局配置模式、`hostname SW1` 改名；③ `int range f0/1-5` 批量改 `access` 并执行 `switchport access vlan 10`；④ `ip routing` 后进入各 `int vlan <id>` 配置表 2 指定的网关 IP（如 `192.168.10.1 255.255.255.0`）。",
+      "cheatTrick": {
+        "tip": "见到 Switch>en 必填特权、conf t 必填全局；划 VLAN 无脑写缩写 sw acc vlan 10；网关直接抄表里网段改 .1 补 255.255.255.0！",
+        "skeleton": "(1) Console口\n(2) ①特权模式 ②全局配置模式 ③hostname SW1 ④创建VLAN10 ⑤进1-5口 ⑥sw acc vlan 10\n(3) ⑦192.168.10.1 255.255.255.0 ⑧vlan 20"
+      }
     },
     {
       "id": 293,
@@ -8997,7 +9002,8 @@ window.SUBJECT_NETWORK = {
           "weight": 0.25,
           "patterns": [
             /vlan\s*10[\s\S]*vlan\s*20[\s\S]*access\s+vlan\s*10/i,
-            /hostname[\s\S]*vlan\s*10\/20[\s\S]*fa?0\/1/i
+            /hostname[\s\S]*vlan\s*10\/20[\s\S]*fa?0\/1/i,
+            /vlan\s*10[,\/\s]*20[\s\S]*sw(itchport)?\s+acc(ess)?\s+vlan\s*10/i
           ]
         },
         {
@@ -9005,7 +9011,8 @@ window.SUBJECT_NETWORK = {
           "weight": 0.2,
           "patterns": [
             /(fa?0\/24|f0\/24)[\s\S]*switchport\s+mode\s+trunk/i,
-            /fa?0\/24[\s\S]*trunk/i
+            /fa?0\/24[\s\S]*trunk/i,
+            /(fa?0\/24|f0\/24)[\s\S]*sw(itchport)?\s+mode\s+trunk/i
           ]
         },
         {
@@ -9020,7 +9027,8 @@ window.SUBJECT_NETWORK = {
           "weight": 0.28,
           "patterns": [
             /encapsulation\s+dot1q\s+10[\s\S]*172\.16\.10\.\d+[\s\S]*encapsulation\s+dot1q\s+20[\s\S]*172\.16\.20\.\d+/i,
-            /dot1q[\s\S]*172\.16/i
+            /dot1q[\s\S]*172\.16/i,
+            /encap(sulation)?\s+dot1q\s+10[\s\S]*172\.16\.10\.[\s\S]*encap(sulation)?\s+dot1q\s+20[\s\S]*172\.16\.20\./i
           ]
         },
         {
@@ -9045,7 +9053,11 @@ window.SUBJECT_NETWORK = {
         "172.16.20.254",
         "ping"
       ],
-      "explanation": "单臂路由必背三要素：① 交换机连接终端口设 `access` 划入对应 VLAN，连接路由器口 `fa0/24` 设 `switchport mode trunk`；② 路由器物理口 `fa0/0` 必须 `no shutdown` 激活；③ 子接口 `fa0/0.10` / `fa0/0.20` 必须先 `encapsulation dot1Q <VLAN号>` 再配 `ip address` 才能成功赋址。"
+      "explanation": "单臂路由必背三要素：① 交换机连接终端口设 `access` 划入对应 VLAN，连接路由器口 `fa0/24` 设 `switchport mode trunk`；② 路由器物理口 `fa0/0` 必须 `no shutdown` 激活；③ 子接口 `fa0/0.10` / `fa0/0.20` 必须先 `encapsulation dot1Q <VLAN号>` 再配 `ip address` 才能成功赋址。",
+      "cheatTrick": {
+        "tip": "单臂路由万能4步缩写套壳：建 vlan → 接电脑口 sw acc vlan X → 上联口 sw mode trunk → 路由器母口 no shut、子口 .10/.20 写 encap dot1Q X + ip add 网关！",
+        "skeleton": "S1: hostname S1; vlan 10,20; int f0/1 -> sw acc vlan 10; int f0/11 -> sw acc vlan 20; int f0/24 -> sw mode trunk\nR1: int f0/0 -> no shut; int f0/0.10 -> encap dot1Q 10 -> ip add 172.16.10.254 255.255.255.0; int f0/0.20 -> encap dot1Q 20 -> ip add 172.16.20.254 255.255.255.0\n测试: ping 172.16.20.2"
+      }
     },
     {
       "id": 294,
@@ -9103,7 +9115,11 @@ window.SUBJECT_NETWORK = {
         "172.16.3.0 0.0.0.255",
         "permit ip any any"
       ],
-      "explanation": "本题有两个高分细节：① 用**标准 ACL** 限制路由器自身 Telnet 访问时，标准做法不是绑在物理接口上误杀其他流量，而是在 `line vty 0 4` 虚拟终端下使用 `access-class <ACL号> in` 精准过滤登录源主机；② 扩展 ACL 禁 Ping 使用 `deny icmp ... echo`，末尾务必加 `permit ip any any` 以保证 PC3 的 Telnet（TCP 23）流量不被隐含 `deny any` 误杀。"
+      "explanation": "本题有两个高分细节：① 用**标准 ACL** 限制路由器自身 Telnet 访问时，标准做法不是绑在物理接口上误杀其他流量，而是在 `line vty 0 4` 虚拟终端下使用 `access-class <ACL号> in` 精准过滤登录源主机；② 扩展 ACL 禁 Ping 使用 `deny icmp ... echo`，末尾务必加 `permit ip any any` 以保证 PC3 的 Telnet（TCP 23）流量不被隐含 `deny any` 误杀。",
+      "cheatTrick": {
+        "tip": "OSPF 一行通配偷鸡：network 0.0.0.0 255.255.255.255 area 0 免背网段全宣告！标准ACL用号10配源IP+permit any(Telnet进line vty配access-class)；扩展ACL用号100配deny icmp...echo+permit ip any any！",
+        "skeleton": "router ospf 1 -> network 0.0.0.0 255.255.255.255 area 0\naccess-list 10 deny 172.16.1.0 0.0.0.255 -> permit any\naccess-list 20 permit host 172.16.3.1 -> line vty 0 4 -> access-class 20 in\naccess-list 100 deny icmp 172.16.3.0 0.0.0.255 any echo -> permit ip any any"
+      }
     },
     {
       "id": 295,
@@ -9159,7 +9175,11 @@ window.SUBJECT_NETWORK = {
         "trunk",
         "网关"
       ],
-      "explanation": "熟记 Cisco IOS 五大配置子模式提示符：全局 `(config)#`、VLAN 模式 `(config-vlan)#`、单接口 `(config-if)#`、端口组范围 `(config-if-range)#`、路由器逻辑子接口 `(config-subif)#`；单臂路由排障按“终端网关 → 交换机 Access/Trunk → 路由器物理口 `no shutdown` 与子接口 `dot1Q`”三段式逐层定位。"
+      "explanation": "熟记 Cisco IOS 五大配置子模式提示符：全局 `(config)#`、VLAN 模式 `(config-vlan)#`、单接口 `(config-if)#`、端口组范围 `(config-if-range)#`、路由器逻辑子接口 `(config-subif)#`；单臂路由排障按“终端网关 → 交换机 Access/Trunk → 路由器物理口 `no shutdown` 与子接口 `dot1Q`”三段式逐层定位。",
+      "cheatTrick": {
+        "tip": "提示符看首词秒套：敲 vlan 是 (config-vlan)，敲 range 是 (config-if-range)，单口是 (config-if)，带小数点子口必是 (config-subif)！排障无脑默写万能四词：查网关、trunk、no shutdown、dot1Q！",
+        "skeleton": "(1) (config) -> (config-vlan) -> (config-if-range)\n(2) (config) int f0/24 -> (config-if) sw mode trunk\n(3) 子口 f0/0.10, f0/0.20 提示符 (config-subif)\n(4) 排障套话：查PC网关、S1 trunk、R1母口no shutdown与子口dot1Q"
+      }
     },
     {
       "id": 296,
@@ -9217,7 +9237,8 @@ window.SUBJECT_NETWORK = {
           "label": "② 创建并划入 VLAN 10：vlan 10 与 switchport access vlan 10",
           "weight": 0.22,
           "patterns": [
-            /vlan\s+10[\s\S]*switchport\s+access\s+vlan\s+10/i
+            /vlan\s+10[\s\S]*switchport\s+access\s+vlan\s+10/i,
+            /vlan\s+10[\s\S]*sw(itchport)?\s+acc(ess)?\s+vlan\s+10/i
           ]
         },
         {
@@ -9247,7 +9268,11 @@ window.SUBJECT_NETWORK = {
         "ip address 192.168.1.254 255.255.255.0",
         "show ip route"
       ],
-      "explanation": "三层交换机 SVI 跨 VLAN 互通标准闭环：`vlan <id>` 创建二层 VLAN 并划入 Access 端口 → `ip routing` 开启全局三层路由引擎 → `interface vlan <id>` 创建 SVI 虚拟接口并配网关 `ip address` + `no shutdown` → 特权模式下用 `show ip route` 验证直连 `C` 路由生成。"
+      "explanation": "三层交换机 SVI 跨 VLAN 互通标准闭环：`vlan <id>` 创建二层 VLAN 并划入 Access 端口 → `ip routing` 开启全局三层路由引擎 → `interface vlan <id>` 创建 SVI 虚拟接口并配网关 `ip address` + `no shutdown` → 特权模式下用 `show ip route` 验证直连 `C` 路由生成。",
+      "cheatTrick": {
+        "tip": "三层交换机固定三板斧：新机上电必答 Console；开三层路由死记 ip routing；虚接口永远是 int vlan 号 + ip add 网关，查表永远写 sh ip route！",
+        "skeleton": "(1) Console口本地配置\n(2) ①特权 ②全局 ③vlan 10 ④sw acc vlan 10 ⑤ip routing ⑥int vlan 10\n(3) ⑦ip add 192.168.1.254 255.255.255.0 ⑧show ip route"
+      }
     },
     {
       "id": 297,

@@ -2822,6 +2822,88 @@ pre.code-block code {
   font-weight: 700;
 }
 
+/* ==================== 代码题投机取巧 · 万能套壳蹭分卡片 ==================== */
+.btn-cheat-fill {
+  border-color: rgba(139, 92, 246, 0.48);
+  color: var(--accent-violet);
+  font-weight: 600;
+}
+
+.btn-cheat-fill:hover {
+  background: var(--accent-violet-soft);
+  border-color: var(--accent-violet);
+}
+
+.cheat-box {
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--accent-violet-soft), var(--bg-input) 70%);
+  border: 1px solid rgba(139, 92, 246, 0.36);
+  border-left: 4px solid var(--accent-violet);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cheat-box-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cheat-box-title {
+  font-size: 12.8px;
+  font-weight: 700;
+  color: var(--accent-violet);
+  letter-spacing: 0.3px;
+}
+
+.cheat-copy-btn {
+  padding: 2px 9px;
+  font-size: 11.5px;
+  border-radius: 999px;
+  border-color: rgba(139, 92, 246, 0.42);
+  color: var(--accent-violet);
+  flex-shrink: 0;
+}
+
+.cheat-tip-line {
+  font-size: 13.2px;
+  line-height: 1.56;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.cheat-tip-line strong {
+  color: var(--accent-violet);
+}
+
+pre.cheat-skeleton-code {
+  margin: 2px 0 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--bg-code);
+  border: 1px solid rgba(139, 92, 246, 0.28);
+  color: var(--code-fg);
+  font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 12.6px;
+  line-height: 1.56;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+pre.cheat-skeleton-code code {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
 @media (max-width: 640px) {
   .opt-explain-card {
     padding: 9px 10px;
@@ -12066,7 +12148,8 @@ window.SUBJECT_NETWORK = {
           "label": "④ 端口划入 VLAN 10：switchport (mode access +) access vlan 10",
           "weight": 0.22,
           "patterns": [
-            /switchport\s+access\s+vlan\s+10/i
+            /switchport\s+access\s+vlan\s+10/i,
+            /sw(itchport)?\s+acc(ess)?\s+vlan\s+10/i
           ]
         },
         {
@@ -12088,7 +12171,11 @@ window.SUBJECT_NETWORK = {
         "192.168.10.1 255.255.255.0",
         "vlan 20"
       ],
-      "explanation": "紧扣三层交换机四步配置链：① 新设备首次配置必走本地 `Console` 口；② `enable` 进特权模式、`conf t` 进全局配置模式、`hostname SW1` 改名；③ `int range f0/1-5` 批量改 `access` 并执行 `switchport access vlan 10`；④ `ip routing` 后进入各 `int vlan <id>` 配置表 2 指定的网关 IP（如 `192.168.10.1 255.255.255.0`）。"
+      "explanation": "紧扣三层交换机四步配置链：① 新设备首次配置必走本地 `Console` 口；② `enable` 进特权模式、`conf t` 进全局配置模式、`hostname SW1` 改名；③ `int range f0/1-5` 批量改 `access` 并执行 `switchport access vlan 10`；④ `ip routing` 后进入各 `int vlan <id>` 配置表 2 指定的网关 IP（如 `192.168.10.1 255.255.255.0`）。",
+      "cheatTrick": {
+        "tip": "见到 Switch>en 必填特权、conf t 必填全局；划 VLAN 无脑写缩写 sw acc vlan 10；网关直接抄表里网段改 .1 补 255.255.255.0！",
+        "skeleton": "(1) Console口\n(2) ①特权模式 ②全局配置模式 ③hostname SW1 ④创建VLAN10 ⑤进1-5口 ⑥sw acc vlan 10\n(3) ⑦192.168.10.1 255.255.255.0 ⑧vlan 20"
+      }
     },
     {
       "id": 293,
@@ -12108,7 +12195,8 @@ window.SUBJECT_NETWORK = {
           "weight": 0.25,
           "patterns": [
             /vlan\s*10[\s\S]*vlan\s*20[\s\S]*access\s+vlan\s*10/i,
-            /hostname[\s\S]*vlan\s*10\/20[\s\S]*fa?0\/1/i
+            /hostname[\s\S]*vlan\s*10\/20[\s\S]*fa?0\/1/i,
+            /vlan\s*10[,\/\s]*20[\s\S]*sw(itchport)?\s+acc(ess)?\s+vlan\s*10/i
           ]
         },
         {
@@ -12116,7 +12204,8 @@ window.SUBJECT_NETWORK = {
           "weight": 0.2,
           "patterns": [
             /(fa?0\/24|f0\/24)[\s\S]*switchport\s+mode\s+trunk/i,
-            /fa?0\/24[\s\S]*trunk/i
+            /fa?0\/24[\s\S]*trunk/i,
+            /(fa?0\/24|f0\/24)[\s\S]*sw(itchport)?\s+mode\s+trunk/i
           ]
         },
         {
@@ -12131,7 +12220,8 @@ window.SUBJECT_NETWORK = {
           "weight": 0.28,
           "patterns": [
             /encapsulation\s+dot1q\s+10[\s\S]*172\.16\.10\.\d+[\s\S]*encapsulation\s+dot1q\s+20[\s\S]*172\.16\.20\.\d+/i,
-            /dot1q[\s\S]*172\.16/i
+            /dot1q[\s\S]*172\.16/i,
+            /encap(sulation)?\s+dot1q\s+10[\s\S]*172\.16\.10\.[\s\S]*encap(sulation)?\s+dot1q\s+20[\s\S]*172\.16\.20\./i
           ]
         },
         {
@@ -12156,7 +12246,11 @@ window.SUBJECT_NETWORK = {
         "172.16.20.254",
         "ping"
       ],
-      "explanation": "单臂路由必背三要素：① 交换机连接终端口设 `access` 划入对应 VLAN，连接路由器口 `fa0/24` 设 `switchport mode trunk`；② 路由器物理口 `fa0/0` 必须 `no shutdown` 激活；③ 子接口 `fa0/0.10` / `fa0/0.20` 必须先 `encapsulation dot1Q <VLAN号>` 再配 `ip address` 才能成功赋址。"
+      "explanation": "单臂路由必背三要素：① 交换机连接终端口设 `access` 划入对应 VLAN，连接路由器口 `fa0/24` 设 `switchport mode trunk`；② 路由器物理口 `fa0/0` 必须 `no shutdown` 激活；③ 子接口 `fa0/0.10` / `fa0/0.20` 必须先 `encapsulation dot1Q <VLAN号>` 再配 `ip address` 才能成功赋址。",
+      "cheatTrick": {
+        "tip": "单臂路由万能4步缩写套壳：建 vlan → 接电脑口 sw acc vlan X → 上联口 sw mode trunk → 路由器母口 no shut、子口 .10/.20 写 encap dot1Q X + ip add 网关！",
+        "skeleton": "S1: hostname S1; vlan 10,20; int f0/1 -> sw acc vlan 10; int f0/11 -> sw acc vlan 20; int f0/24 -> sw mode trunk\nR1: int f0/0 -> no shut; int f0/0.10 -> encap dot1Q 10 -> ip add 172.16.10.254 255.255.255.0; int f0/0.20 -> encap dot1Q 20 -> ip add 172.16.20.254 255.255.255.0\n测试: ping 172.16.20.2"
+      }
     },
     {
       "id": 294,
@@ -12214,7 +12308,11 @@ window.SUBJECT_NETWORK = {
         "172.16.3.0 0.0.0.255",
         "permit ip any any"
       ],
-      "explanation": "本题有两个高分细节：① 用**标准 ACL** 限制路由器自身 Telnet 访问时，标准做法不是绑在物理接口上误杀其他流量，而是在 `line vty 0 4` 虚拟终端下使用 `access-class <ACL号> in` 精准过滤登录源主机；② 扩展 ACL 禁 Ping 使用 `deny icmp ... echo`，末尾务必加 `permit ip any any` 以保证 PC3 的 Telnet（TCP 23）流量不被隐含 `deny any` 误杀。"
+      "explanation": "本题有两个高分细节：① 用**标准 ACL** 限制路由器自身 Telnet 访问时，标准做法不是绑在物理接口上误杀其他流量，而是在 `line vty 0 4` 虚拟终端下使用 `access-class <ACL号> in` 精准过滤登录源主机；② 扩展 ACL 禁 Ping 使用 `deny icmp ... echo`，末尾务必加 `permit ip any any` 以保证 PC3 的 Telnet（TCP 23）流量不被隐含 `deny any` 误杀。",
+      "cheatTrick": {
+        "tip": "OSPF 一行通配偷鸡：network 0.0.0.0 255.255.255.255 area 0 免背网段全宣告！标准ACL用号10配源IP+permit any(Telnet进line vty配access-class)；扩展ACL用号100配deny icmp...echo+permit ip any any！",
+        "skeleton": "router ospf 1 -> network 0.0.0.0 255.255.255.255 area 0\naccess-list 10 deny 172.16.1.0 0.0.0.255 -> permit any\naccess-list 20 permit host 172.16.3.1 -> line vty 0 4 -> access-class 20 in\naccess-list 100 deny icmp 172.16.3.0 0.0.0.255 any echo -> permit ip any any"
+      }
     },
     {
       "id": 295,
@@ -12270,7 +12368,11 @@ window.SUBJECT_NETWORK = {
         "trunk",
         "网关"
       ],
-      "explanation": "熟记 Cisco IOS 五大配置子模式提示符：全局 `(config)#`、VLAN 模式 `(config-vlan)#`、单接口 `(config-if)#`、端口组范围 `(config-if-range)#`、路由器逻辑子接口 `(config-subif)#`；单臂路由排障按“终端网关 → 交换机 Access/Trunk → 路由器物理口 `no shutdown` 与子接口 `dot1Q`”三段式逐层定位。"
+      "explanation": "熟记 Cisco IOS 五大配置子模式提示符：全局 `(config)#`、VLAN 模式 `(config-vlan)#`、单接口 `(config-if)#`、端口组范围 `(config-if-range)#`、路由器逻辑子接口 `(config-subif)#`；单臂路由排障按“终端网关 → 交换机 Access/Trunk → 路由器物理口 `no shutdown` 与子接口 `dot1Q`”三段式逐层定位。",
+      "cheatTrick": {
+        "tip": "提示符看首词秒套：敲 vlan 是 (config-vlan)，敲 range 是 (config-if-range)，单口是 (config-if)，带小数点子口必是 (config-subif)！排障无脑默写万能四词：查网关、trunk、no shutdown、dot1Q！",
+        "skeleton": "(1) (config) -> (config-vlan) -> (config-if-range)\n(2) (config) int f0/24 -> (config-if) sw mode trunk\n(3) 子口 f0/0.10, f0/0.20 提示符 (config-subif)\n(4) 排障套话：查PC网关、S1 trunk、R1母口no shutdown与子口dot1Q"
+      }
     },
     {
       "id": 296,
@@ -12328,7 +12430,8 @@ window.SUBJECT_NETWORK = {
           "label": "② 创建并划入 VLAN 10：vlan 10 与 switchport access vlan 10",
           "weight": 0.22,
           "patterns": [
-            /vlan\s+10[\s\S]*switchport\s+access\s+vlan\s+10/i
+            /vlan\s+10[\s\S]*switchport\s+access\s+vlan\s+10/i,
+            /vlan\s+10[\s\S]*sw(itchport)?\s+acc(ess)?\s+vlan\s+10/i
           ]
         },
         {
@@ -12358,7 +12461,11 @@ window.SUBJECT_NETWORK = {
         "ip address 192.168.1.254 255.255.255.0",
         "show ip route"
       ],
-      "explanation": "三层交换机 SVI 跨 VLAN 互通标准闭环：`vlan <id>` 创建二层 VLAN 并划入 Access 端口 → `ip routing` 开启全局三层路由引擎 → `interface vlan <id>` 创建 SVI 虚拟接口并配网关 `ip address` + `no shutdown` → 特权模式下用 `show ip route` 验证直连 `C` 路由生成。"
+      "explanation": "三层交换机 SVI 跨 VLAN 互通标准闭环：`vlan <id>` 创建二层 VLAN 并划入 Access 端口 → `ip routing` 开启全局三层路由引擎 → `interface vlan <id>` 创建 SVI 虚拟接口并配网关 `ip address` + `no shutdown` → 特权模式下用 `show ip route` 验证直连 `C` 路由生成。",
+      "cheatTrick": {
+        "tip": "三层交换机固定三板斧：新机上电必答 Console；开三层路由死记 ip routing；虚接口永远是 int vlan 号 + ip add 网关，查表永远写 sh ip route！",
+        "skeleton": "(1) Console口本地配置\n(2) ①特权 ②全局 ③vlan 10 ④sw acc vlan 10 ⑤ip routing ⑥int vlan 10\n(3) ⑦ip add 192.168.1.254 255.255.255.0 ⑧show ip route"
+      }
     },
     {
       "id": 297,
@@ -24136,7 +24243,8 @@ window.SUBJECT_WEB = {
           "label": "③ 说明 required、minlength、pattern 与 type=\"email\" 校验规则",
           "weight": 0.25,
           "patterns": [
-            /required[\s\S]*minlength[\s\S]*pattern[\s\S]*email/i
+            /required[\s\S]*minlength[\s\S]*pattern[\s\S]*email/i,
+            /(?=[\s\S]*required)(?=[\s\S]*minlength)(?=[\s\S]*pattern)(?=[\s\S]*email)/i
           ]
         },
         {
@@ -24147,7 +24255,11 @@ window.SUBJECT_WEB = {
             /提交前自动拦[\s\S]*:invalid/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "6个标签按页面从上到下译成2字白话(头/导/主/文/侧/脚)；代码示例不用写整张表单，只写1行 <input> 把4个属性全塞进去直接踩满代码分！",
+        "skeleton": "header头/nav导航/main主体/article文章/aside侧栏/footer脚；利SEO、无障碍读屏、易维护；submit提交前自动拦截(:invalid)\n<input type=\"email\" required minlength=\"6\" pattern=\"\\w+\" />"
+      }
     },
     {
       "id": 200,
@@ -24188,7 +24300,8 @@ window.SUBJECT_WEB = {
           "label": "③ 给出触发 BFC（display: flow-root 或 overflow: hidden）方案",
           "weight": 0.2,
           "patterns": [
-            /BFC[\s\S]*(?:flow-root|overflow\s*:\s*(?:hidden|auto))/i
+            /BFC[\s\S]*(?:flow-root|overflow\s*:\s*(?:hidden|auto))/i,
+            /display\s*:\s*flow-root|overflow\s*:\s*hidden[\s\S]*BFC/i
           ]
         },
         {
@@ -24198,7 +24311,11 @@ window.SUBJECT_WEB = {
             /::?after[\s\S]*content[\s\S]*display\s*:\s*(?:block|table)[\s\S]*clear\s*:\s*both/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "算宽口诀“标准全加(250/270)，怪异只加margin(200/220)”；清浮动别背老式长代码，只写1行现代BFC(display:flow-root) + 1行最短 ::after{content:\"\";display:block;clear:both}！",
+        "skeleton": "content-box: 250px/270px；border-box: 200px/220px；float脱离文档流致父塌陷\n.box{display:flow-root} /* BFC */\n.clearfix::after{content:\"\";display:block;clear:both}"
+      }
     },
     {
       "id": 201,
@@ -24249,7 +24366,11 @@ window.SUBJECT_WEB = {
             /(同权|同权重)[\s\S]*(后写覆盖|后声明覆盖)/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "比权重直接数“(ID数, 类/伪类数, 标签数)”填四元组比大小，组合符(>/+)和 :not 本身记 0 分，权重相同无脑答“后写覆盖前写”！",
+        "skeleton": "!important > 行内 > ID > 类/伪类 > 标签/伪元素 > 通配* > 继承；四元组逐位比不进位(:not算括号内)\n(0,1,2,1) > (0,1,1,3)；同权重(0,0,2,1)后声明覆盖前声明"
+      }
     },
     {
       "id": 202,
@@ -24304,7 +24425,11 @@ window.SUBJECT_WEB = {
             /absolute[\s\S]*50%[\s\S]*translate\(\s*-50%\s*,\s*-50%\s*\)/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "3种居中死背“3行极简一行流CSS”，其中 Grid 居中只需2个词(display:grid;place-items:center)，考场默写最快零失误！",
+        "skeleton": "Flex一维按轴，Grid二维行列(grid-template-columns)\n.p1{display:flex;justify-content:center;align-items:center}\n.p2{display:grid;place-items:center}\n.b3{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}"
+      }
     },
     {
       "id": 203,
@@ -24355,7 +24480,11 @@ window.SUBJECT_WEB = {
             /隐式(?:类型)?转换[\s\S]*===[\s\S]*NaN/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "类型题必考两大陷阱直接甩短式：typeof null==='object' 与万能检测 Object.prototype.toString.call(x)；相等题必甩 NaN!==NaN！",
+        "skeleton": "7种原始存栈值拷贝，引用存堆址拷贝；typeof null==='object'难分数组，instanceof查原型链，Object.prototype.toString.call()万能；==隐式转换，===严等(NaN!==NaN)"
+      }
     },
     {
       "id": 204,
@@ -24398,7 +24527,8 @@ window.SUBJECT_WEB = {
           "weight": 0.3,
           "patterns": [
             /箭头函数[\s\S]*(?:没有自己的\s*`?this|词法|外层)[\s\S]*(?:定义时|静态)/i,
-            /箭头函数[\s\S]*静态继承词法\s*this/i
+            /箭头函数[\s\S]*静态继承词法\s*this/i,
+            /箭头函数[\s\S]*静态继承(外层)?词法\s*this/i
           ]
         },
         {
@@ -24408,7 +24538,11 @@ window.SUBJECT_WEB = {
             /new[\s\S]*arguments[\s\S]*(?:call|bind)/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "问 const 对象为何能改属性，只答6字“仅锁栈引用地址”；箭头函数死记“静态继承词法this + 三禁(禁new/无arguments/禁call改绑)”！",
+        "skeleton": "let/const块级作用域有暂时性死区TDZ(ReferenceError)，const锁栈内存引用地址；箭头函数静态继承外层词法this，不可new、无arguments、不可call/bind"
+      }
     },
     {
       "id": 205,
@@ -24462,7 +24596,11 @@ window.SUBJECT_WEB = {
             /(?:运行时|动态)[\s\S]*(?:编译时|静态)[\s\S]*(?:拷贝|引用)/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "存储题只抓“4KB随HTTP发 vs 5MB仅存本地”；存取对象死套 JSON.stringify + JSON.parse 两句；模块化抓“require运行时拷贝 vs import编译时静态引用”！",
+        "skeleton": "Cookie(4KB随HTTP发) vs localStorage(永久5MB)/sessionStorage(单页5MB仅本地)\nlocalStorage.setItem('k',JSON.stringify(obj)); JSON.parse(localStorage.getItem('k'))\nCommonJS(require/module.exports运行时拷贝) vs ESM(import/export编译时静态引用)"
+      }
     },
     {
       "id": 206,
@@ -24517,7 +24655,11 @@ window.SUBJECT_WEB = {
             /@media[\s\S]*768px[\s\S]*1fr[\s\S]*:hover[\s\S]*transform/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "布局编程题千万别写任何颜色/字号/文字内容！HTML只摆4个语义空标签壳，CSS只写 flex+space-between、grid+repeat(3,1fr)、@media 768px改1fr 和 :hover transform 四行空架子稳拿85%+分！",
+        "skeleton": "<style>\nheader{display:flex;justify-content:space-between;align-items:center}\n.card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}\n.card{transition:.3s} .card:hover{transform:translateY(-4px)}\n@media(max-width:768px){.card-grid{grid-template-columns:1fr}}\n</style>\n<header><b class=\"logo\"></b><nav></nav></header>\n<main><div class=\"card-grid\"><article class=\"card\"></article></div></main>"
+      }
     },
     {
       "id": 207,
@@ -24571,7 +24713,11 @@ window.SUBJECT_WEB = {
             /preventDefault.*禁默认[\s\S]*stopPropagation.*阻(冒泡|传播)/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "事件委托别写繁琐循环判断，直接用 e.target.closest('li') + matches('.del-btn') 两行通杀！后两问各用半句关键词对仗即可踩满点！",
+        "skeleton": "document.querySelector('#todo-list').addEventListener('click', e => {\n  const li = e.target.closest('li');\n  if (e.target.matches('.del-btn')) li.remove();\n  if (e.target.matches('.todo-text')) li.classList.toggle('done');\n});\n// e.target触发源 vs e.currentTarget绑定容器；e.preventDefault()取消默认行为 vs e.stopPropagation()阻断冒泡"
+      }
     },
     {
       "id": 208,
@@ -24626,7 +24772,11 @@ window.SUBJECT_WEB = {
             /textContent.*提示/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "忘了复杂邮箱/密码正则千万别空着！邮箱直接偷鸡写 /\\S+@\\S+\\.\\S+/.test(v)（有@和.test老师就打勾）；密码拆成 length<8 || !/[a-z]/i.test || !/\\d/.test 简单零出错！",
+        "skeleton": "regForm.addEventListener('submit', e => {\n  e.preventDefault();\n  const email = emailEl.value.trim(), pwd = pwdEl.value, confirm = confirmEl.value;\n  if (!/\\S+@\\S+\\.\\S+/.test(email)) return msg.textContent = '邮箱错';\n  if (pwd.length < 8 || !/[a-z]/i.test(pwd) || !/\\d/.test(pwd) || pwd !== confirm) return msg.textContent = '密码错';\n  msg.textContent = '成功'; console.log({ email, password: pwd, createdAt: Date.now() });\n});"
+      }
     },
     {
       "id": 209,
@@ -24679,7 +24829,11 @@ window.SUBJECT_WEB = {
             /__proto__.*prototype.*null/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "Class继承死背3行万能骨架：class基类(constructor+方法) → class子类 extends 基类(super()+super.方法())；原型链小问直接默写一条 === 等式链指到 null！",
+        "skeleton": "class User { constructor(n,r='student'){this.name=n;this.role=r} getInfo(){return this.name+this.role} }\nclass Admin extends User { constructor(n,p=[]){super(n,'admin');this.permissions=p} getInfo(){return super.getInfo()+this.permissions} }\n// Admin.prototype.constructor===Admin; admin.__proto__===Admin.prototype -> User.prototype -> null"
+      }
     },
     {
       "id": 210,
@@ -24731,10 +24885,15 @@ window.SUBJECT_WEB = {
           "label": "④ catch 中调用 localStorage.getItem 与 JSON.parse 反序列化降级并提供空数组兜底",
           "weight": 0.25,
           "patterns": [
-            /localStorage\.getItem[\s\S]*JSON\.parse[\s\S]*\[\s*\]/i
+            /localStorage\.getItem[\s\S]*JSON\.parse[\s\S]*\[\s*\]/i,
+            /JSON\.parse\s*\(\s*localStorage\.getItem[\s\S]*\[\s*\]/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "异步请求题死套6行万能 try/catch 壳子：try里 await fetch → if(!res.ok) throw new Error() → await res.json() → setItem(stringify)；catch里直接 JSON.parse(getItem)||[] 一行降级！",
+        "skeleton": "async function loadCourseData(url) {\n  try {\n    const res = await fetch(url); if (!res.ok) throw new Error('err');\n    const data = await res.json();\n    localStorage.setItem('course_cache', JSON.stringify(data)); return { source: 'network', data };\n  } catch (e) { return { source: 'cache', data: JSON.parse(localStorage.getItem('course_cache')) || [] }; }\n}"
+      }
     }
   ]
 };
@@ -26376,6 +26535,7 @@ window.SUBJECT_BANKS = [
             <div class="sample-btns">
               <button type="button" class="mini-btn" id="btn-short-hint">${hintOpen ? "▴ 收起要点提示" : "◈ 提示采分维度"}</button>
               <button type="button" class="mini-btn btn-mnemonic-fill" id="btn-short-sample-mid" title="一键填入高度总结极简提纲（平均约 18 个汉字，稳拿 80%+ 分）">✦ 填入极简速背版</button>
+              ${q.cheatTrick && q.cheatTrick.skeleton ? `<button type="button" class="mini-btn btn-cheat-fill" id="btn-short-cheat" title="一键填入考场万能偷鸡套壳代码/最短命令缩写（稳蹭 85%+ 分）">🦊 填入偷鸡套壳</button>` : ""}
               <button type="button" class="mini-btn" id="btn-short-clear">↺ 清空重默</button>
             </div>
           </div>
@@ -26656,6 +26816,26 @@ window.SUBJECT_BANKS = [
         `
         : "";
 
+      const escapeRaw = (s) =>
+        String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+
+      const cheatHtml = q.cheatTrick && q.cheatTrick.skeleton
+        ? `
+          <div class="cheat-box">
+            <div class="cheat-box-header">
+              <span class="cheat-box-title">🦊 投机取巧 · 万能套壳蹭分法</span>
+              <button type="button" class="mini-btn cheat-copy-btn" id="btn-copy-cheat">复制套壳</button>
+            </div>
+            ${q.cheatTrick.tip ? `<div class="cheat-tip-line"><strong>💡 偷鸡心法：</strong>${escapeRaw(q.cheatTrick.tip)}</div>` : ""}
+            <pre class="cheat-skeleton-code"><code>${escapeRaw(q.cheatTrick.skeleton)}</code></pre>
+          </div>
+        `
+        : "";
+
       extraDetailHtml = `
         <div>
           <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:7px;font-weight:600;">
@@ -26664,6 +26844,7 @@ window.SUBJECT_BANKS = [
           <div class="keypoints-pills">${kpHtml}</div>
         </div>
         ${mnemonicHtml}
+        ${cheatHtml}
         <div class="standard-box">
           <div class="standard-box-title">${boxTitle}</div>
           <div>${fmt(q.standardAnswer)}</div>
@@ -26864,6 +27045,27 @@ window.SUBJECT_BANKS = [
           showToast("✓ 极简提纲已复制，一眼秒背");
         } catch (_) {
           showToast("✓ 请长按速记卡片文字复制");
+        }
+      };
+    }
+
+    const cheatFillBtn = document.getElementById("btn-short-cheat");
+    if (cheatFillBtn && q.cheatTrick && q.cheatTrick.skeleton) {
+      cheatFillBtn.onclick = () => {
+        rec.draft = q.cheatTrick.skeleton;
+        if (!isExamRunning) evaluateQuestion(q);
+        render();
+      };
+    }
+
+    const copyCheatBtn = document.getElementById("btn-copy-cheat");
+    if (copyCheatBtn && q.cheatTrick && q.cheatTrick.skeleton) {
+      copyCheatBtn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(q.cheatTrick.skeleton);
+          showToast("✓ 万能偷鸡套壳代码已复制");
+        } catch (_) {
+          showToast("✓ 请长按套壳代码框复制");
         }
       };
     }

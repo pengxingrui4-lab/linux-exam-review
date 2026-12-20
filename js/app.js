@@ -923,6 +923,7 @@
             <div class="sample-btns">
               <button type="button" class="mini-btn" id="btn-short-hint">${hintOpen ? "▴ 收起要点提示" : "◈ 提示采分维度"}</button>
               <button type="button" class="mini-btn btn-mnemonic-fill" id="btn-short-sample-mid" title="一键填入高度总结极简提纲（平均约 18 个汉字，稳拿 80%+ 分）">✦ 填入极简速背版</button>
+              ${q.cheatTrick && q.cheatTrick.skeleton ? `<button type="button" class="mini-btn btn-cheat-fill" id="btn-short-cheat" title="一键填入考场万能偷鸡套壳代码/最短命令缩写（稳蹭 85%+ 分）">🦊 填入偷鸡套壳</button>` : ""}
               <button type="button" class="mini-btn" id="btn-short-clear">↺ 清空重默</button>
             </div>
           </div>
@@ -1203,6 +1204,26 @@
         `
         : "";
 
+      const escapeRaw = (s) =>
+        String(s || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+
+      const cheatHtml = q.cheatTrick && q.cheatTrick.skeleton
+        ? `
+          <div class="cheat-box">
+            <div class="cheat-box-header">
+              <span class="cheat-box-title">🦊 投机取巧 · 万能套壳蹭分法</span>
+              <button type="button" class="mini-btn cheat-copy-btn" id="btn-copy-cheat">复制套壳</button>
+            </div>
+            ${q.cheatTrick.tip ? `<div class="cheat-tip-line"><strong>💡 偷鸡心法：</strong>${escapeRaw(q.cheatTrick.tip)}</div>` : ""}
+            <pre class="cheat-skeleton-code"><code>${escapeRaw(q.cheatTrick.skeleton)}</code></pre>
+          </div>
+        `
+        : "";
+
       extraDetailHtml = `
         <div>
           <div style="font-size:12.5px;color:var(--text-secondary);margin-bottom:7px;font-weight:600;">
@@ -1211,6 +1232,7 @@
           <div class="keypoints-pills">${kpHtml}</div>
         </div>
         ${mnemonicHtml}
+        ${cheatHtml}
         <div class="standard-box">
           <div class="standard-box-title">${boxTitle}</div>
           <div>${fmt(q.standardAnswer)}</div>
@@ -1411,6 +1433,27 @@
           showToast("✓ 极简提纲已复制，一眼秒背");
         } catch (_) {
           showToast("✓ 请长按速记卡片文字复制");
+        }
+      };
+    }
+
+    const cheatFillBtn = document.getElementById("btn-short-cheat");
+    if (cheatFillBtn && q.cheatTrick && q.cheatTrick.skeleton) {
+      cheatFillBtn.onclick = () => {
+        rec.draft = q.cheatTrick.skeleton;
+        if (!isExamRunning) evaluateQuestion(q);
+        render();
+      };
+    }
+
+    const copyCheatBtn = document.getElementById("btn-copy-cheat");
+    if (copyCheatBtn && q.cheatTrick && q.cheatTrick.skeleton) {
+      copyCheatBtn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(q.cheatTrick.skeleton);
+          showToast("✓ 万能偷鸡套壳代码已复制");
+        } catch (_) {
+          showToast("✓ 请长按套壳代码框复制");
         }
       };
     }

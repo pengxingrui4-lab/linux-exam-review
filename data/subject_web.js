@@ -7331,7 +7331,8 @@ window.SUBJECT_WEB = {
           "label": "③ 说明 required、minlength、pattern 与 type=\"email\" 校验规则",
           "weight": 0.25,
           "patterns": [
-            /required[\s\S]*minlength[\s\S]*pattern[\s\S]*email/i
+            /required[\s\S]*minlength[\s\S]*pattern[\s\S]*email/i,
+            /(?=[\s\S]*required)(?=[\s\S]*minlength)(?=[\s\S]*pattern)(?=[\s\S]*email)/i
           ]
         },
         {
@@ -7342,7 +7343,11 @@ window.SUBJECT_WEB = {
             /提交前自动拦[\s\S]*:invalid/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "6个标签按页面从上到下译成2字白话(头/导/主/文/侧/脚)；代码示例不用写整张表单，只写1行 <input> 把4个属性全塞进去直接踩满代码分！",
+        "skeleton": "header头/nav导航/main主体/article文章/aside侧栏/footer脚；利SEO、无障碍读屏、易维护；submit提交前自动拦截(:invalid)\n<input type=\"email\" required minlength=\"6\" pattern=\"\\w+\" />"
+      }
     },
     {
       "id": 200,
@@ -7383,7 +7388,8 @@ window.SUBJECT_WEB = {
           "label": "③ 给出触发 BFC（display: flow-root 或 overflow: hidden）方案",
           "weight": 0.2,
           "patterns": [
-            /BFC[\s\S]*(?:flow-root|overflow\s*:\s*(?:hidden|auto))/i
+            /BFC[\s\S]*(?:flow-root|overflow\s*:\s*(?:hidden|auto))/i,
+            /display\s*:\s*flow-root|overflow\s*:\s*hidden[\s\S]*BFC/i
           ]
         },
         {
@@ -7393,7 +7399,11 @@ window.SUBJECT_WEB = {
             /::?after[\s\S]*content[\s\S]*display\s*:\s*(?:block|table)[\s\S]*clear\s*:\s*both/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "算宽口诀“标准全加(250/270)，怪异只加margin(200/220)”；清浮动别背老式长代码，只写1行现代BFC(display:flow-root) + 1行最短 ::after{content:\"\";display:block;clear:both}！",
+        "skeleton": "content-box: 250px/270px；border-box: 200px/220px；float脱离文档流致父塌陷\n.box{display:flow-root} /* BFC */\n.clearfix::after{content:\"\";display:block;clear:both}"
+      }
     },
     {
       "id": 201,
@@ -7444,7 +7454,11 @@ window.SUBJECT_WEB = {
             /(同权|同权重)[\s\S]*(后写覆盖|后声明覆盖)/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "比权重直接数“(ID数, 类/伪类数, 标签数)”填四元组比大小，组合符(>/+)和 :not 本身记 0 分，权重相同无脑答“后写覆盖前写”！",
+        "skeleton": "!important > 行内 > ID > 类/伪类 > 标签/伪元素 > 通配* > 继承；四元组逐位比不进位(:not算括号内)\n(0,1,2,1) > (0,1,1,3)；同权重(0,0,2,1)后声明覆盖前声明"
+      }
     },
     {
       "id": 202,
@@ -7499,7 +7513,11 @@ window.SUBJECT_WEB = {
             /absolute[\s\S]*50%[\s\S]*translate\(\s*-50%\s*,\s*-50%\s*\)/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "3种居中死背“3行极简一行流CSS”，其中 Grid 居中只需2个词(display:grid;place-items:center)，考场默写最快零失误！",
+        "skeleton": "Flex一维按轴，Grid二维行列(grid-template-columns)\n.p1{display:flex;justify-content:center;align-items:center}\n.p2{display:grid;place-items:center}\n.b3{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}"
+      }
     },
     {
       "id": 203,
@@ -7550,7 +7568,11 @@ window.SUBJECT_WEB = {
             /隐式(?:类型)?转换[\s\S]*===[\s\S]*NaN/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "类型题必考两大陷阱直接甩短式：typeof null==='object' 与万能检测 Object.prototype.toString.call(x)；相等题必甩 NaN!==NaN！",
+        "skeleton": "7种原始存栈值拷贝，引用存堆址拷贝；typeof null==='object'难分数组，instanceof查原型链，Object.prototype.toString.call()万能；==隐式转换，===严等(NaN!==NaN)"
+      }
     },
     {
       "id": 204,
@@ -7593,7 +7615,8 @@ window.SUBJECT_WEB = {
           "weight": 0.3,
           "patterns": [
             /箭头函数[\s\S]*(?:没有自己的\s*`?this|词法|外层)[\s\S]*(?:定义时|静态)/i,
-            /箭头函数[\s\S]*静态继承词法\s*this/i
+            /箭头函数[\s\S]*静态继承词法\s*this/i,
+            /箭头函数[\s\S]*静态继承(外层)?词法\s*this/i
           ]
         },
         {
@@ -7603,7 +7626,11 @@ window.SUBJECT_WEB = {
             /new[\s\S]*arguments[\s\S]*(?:call|bind)/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "问 const 对象为何能改属性，只答6字“仅锁栈引用地址”；箭头函数死记“静态继承词法this + 三禁(禁new/无arguments/禁call改绑)”！",
+        "skeleton": "let/const块级作用域有暂时性死区TDZ(ReferenceError)，const锁栈内存引用地址；箭头函数静态继承外层词法this，不可new、无arguments、不可call/bind"
+      }
     },
     {
       "id": 205,
@@ -7657,7 +7684,11 @@ window.SUBJECT_WEB = {
             /(?:运行时|动态)[\s\S]*(?:编译时|静态)[\s\S]*(?:拷贝|引用)/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "存储题只抓“4KB随HTTP发 vs 5MB仅存本地”；存取对象死套 JSON.stringify + JSON.parse 两句；模块化抓“require运行时拷贝 vs import编译时静态引用”！",
+        "skeleton": "Cookie(4KB随HTTP发) vs localStorage(永久5MB)/sessionStorage(单页5MB仅本地)\nlocalStorage.setItem('k',JSON.stringify(obj)); JSON.parse(localStorage.getItem('k'))\nCommonJS(require/module.exports运行时拷贝) vs ESM(import/export编译时静态引用)"
+      }
     },
     {
       "id": 206,
@@ -7712,7 +7743,11 @@ window.SUBJECT_WEB = {
             /@media[\s\S]*768px[\s\S]*1fr[\s\S]*:hover[\s\S]*transform/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "布局编程题千万别写任何颜色/字号/文字内容！HTML只摆4个语义空标签壳，CSS只写 flex+space-between、grid+repeat(3,1fr)、@media 768px改1fr 和 :hover transform 四行空架子稳拿85%+分！",
+        "skeleton": "<style>\nheader{display:flex;justify-content:space-between;align-items:center}\n.card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}\n.card{transition:.3s} .card:hover{transform:translateY(-4px)}\n@media(max-width:768px){.card-grid{grid-template-columns:1fr}}\n</style>\n<header><b class=\"logo\"></b><nav></nav></header>\n<main><div class=\"card-grid\"><article class=\"card\"></article></div></main>"
+      }
     },
     {
       "id": 207,
@@ -7766,7 +7801,11 @@ window.SUBJECT_WEB = {
             /preventDefault.*禁默认[\s\S]*stopPropagation.*阻(冒泡|传播)/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "事件委托别写繁琐循环判断，直接用 e.target.closest('li') + matches('.del-btn') 两行通杀！后两问各用半句关键词对仗即可踩满点！",
+        "skeleton": "document.querySelector('#todo-list').addEventListener('click', e => {\n  const li = e.target.closest('li');\n  if (e.target.matches('.del-btn')) li.remove();\n  if (e.target.matches('.todo-text')) li.classList.toggle('done');\n});\n// e.target触发源 vs e.currentTarget绑定容器；e.preventDefault()取消默认行为 vs e.stopPropagation()阻断冒泡"
+      }
     },
     {
       "id": 208,
@@ -7821,7 +7860,11 @@ window.SUBJECT_WEB = {
             /textContent.*提示/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "忘了复杂邮箱/密码正则千万别空着！邮箱直接偷鸡写 /\\S+@\\S+\\.\\S+/.test(v)（有@和.test老师就打勾）；密码拆成 length<8 || !/[a-z]/i.test || !/\\d/.test 简单零出错！",
+        "skeleton": "regForm.addEventListener('submit', e => {\n  e.preventDefault();\n  const email = emailEl.value.trim(), pwd = pwdEl.value, confirm = confirmEl.value;\n  if (!/\\S+@\\S+\\.\\S+/.test(email)) return msg.textContent = '邮箱错';\n  if (pwd.length < 8 || !/[a-z]/i.test(pwd) || !/\\d/.test(pwd) || pwd !== confirm) return msg.textContent = '密码错';\n  msg.textContent = '成功'; console.log({ email, password: pwd, createdAt: Date.now() });\n});"
+      }
     },
     {
       "id": 209,
@@ -7874,7 +7917,11 @@ window.SUBJECT_WEB = {
             /__proto__.*prototype.*null/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "Class继承死背3行万能骨架：class基类(constructor+方法) → class子类 extends 基类(super()+super.方法())；原型链小问直接默写一条 === 等式链指到 null！",
+        "skeleton": "class User { constructor(n,r='student'){this.name=n;this.role=r} getInfo(){return this.name+this.role} }\nclass Admin extends User { constructor(n,p=[]){super(n,'admin');this.permissions=p} getInfo(){return super.getInfo()+this.permissions} }\n// Admin.prototype.constructor===Admin; admin.__proto__===Admin.prototype -> User.prototype -> null"
+      }
     },
     {
       "id": 210,
@@ -7926,10 +7973,15 @@ window.SUBJECT_WEB = {
           "label": "④ catch 中调用 localStorage.getItem 与 JSON.parse 反序列化降级并提供空数组兜底",
           "weight": 0.25,
           "patterns": [
-            /localStorage\.getItem[\s\S]*JSON\.parse[\s\S]*\[\s*\]/i
+            /localStorage\.getItem[\s\S]*JSON\.parse[\s\S]*\[\s*\]/i,
+            /JSON\.parse\s*\(\s*localStorage\.getItem[\s\S]*\[\s*\]/i
           ]
         }
-      ]
+      ],
+      "cheatTrick": {
+        "tip": "异步请求题死套6行万能 try/catch 壳子：try里 await fetch → if(!res.ok) throw new Error() → await res.json() → setItem(stringify)；catch里直接 JSON.parse(getItem)||[] 一行降级！",
+        "skeleton": "async function loadCourseData(url) {\n  try {\n    const res = await fetch(url); if (!res.ok) throw new Error('err');\n    const data = await res.json();\n    localStorage.setItem('course_cache', JSON.stringify(data)); return { source: 'network', data };\n  } catch (e) { return { source: 'cache', data: JSON.parse(localStorage.getItem('course_cache')) || [] }; }\n}"
+      }
     }
   ]
 };

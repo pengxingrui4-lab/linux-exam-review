@@ -2807,6 +2807,88 @@ pre.code-block code {
   font-weight: 700;
 }
 
+/* ==================== 代码题投机取巧 · 万能套壳蹭分卡片 ==================== */
+.btn-cheat-fill {
+  border-color: rgba(139, 92, 246, 0.48);
+  color: var(--accent-violet);
+  font-weight: 600;
+}
+
+.btn-cheat-fill:hover {
+  background: var(--accent-violet-soft);
+  border-color: var(--accent-violet);
+}
+
+.cheat-box {
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: linear-gradient(135deg, var(--accent-violet-soft), var(--bg-input) 70%);
+  border: 1px solid rgba(139, 92, 246, 0.36);
+  border-left: 4px solid var(--accent-violet);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cheat-box-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cheat-box-title {
+  font-size: 12.8px;
+  font-weight: 700;
+  color: var(--accent-violet);
+  letter-spacing: 0.3px;
+}
+
+.cheat-copy-btn {
+  padding: 2px 9px;
+  font-size: 11.5px;
+  border-radius: 999px;
+  border-color: rgba(139, 92, 246, 0.42);
+  color: var(--accent-violet);
+  flex-shrink: 0;
+}
+
+.cheat-tip-line {
+  font-size: 13.2px;
+  line-height: 1.56;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.cheat-tip-line strong {
+  color: var(--accent-violet);
+}
+
+pre.cheat-skeleton-code {
+  margin: 2px 0 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: var(--bg-code);
+  border: 1px solid rgba(139, 92, 246, 0.28);
+  color: var(--code-fg);
+  font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 12.6px;
+  line-height: 1.56;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-variant-ligatures: none;
+  font-feature-settings: "liga" 0, "calt" 0;
+}
+
+pre.cheat-skeleton-code code {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
 @media (max-width: 640px) {
   .opt-explain-card {
     padding: 9px 10px;
