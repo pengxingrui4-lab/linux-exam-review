@@ -609,6 +609,7 @@ body {
 .blank-input {
   flex: 1;
   min-width: 240px;
+  min-height: 46px;
   padding: 11px 14px;
   border-radius: 10px;
   border: 1.5px solid var(--border-strong);
@@ -616,6 +617,12 @@ body {
   color: var(--text-primary);
   font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
   font-size: 15px;
+  line-height: 1.48;
+  display: block;
+  resize: none;
+  overflow-y: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   outline: none;
   transition: border-color 0.15s ease;
 }
@@ -632,7 +639,7 @@ body {
 
 .short-textarea {
   width: 100%;
-  min-height: 138px;
+  min-height: 180px;
   padding: 14px 16px;
   border-radius: 12px;
   border: 1.5px solid var(--border-strong);
@@ -641,7 +648,11 @@ body {
   font-family: "JetBrains Mono", "PingFang SC", "Microsoft YaHei UI", monospace;
   font-size: 14.5px;
   line-height: 1.65;
+  display: block;
   resize: vertical;
+  overflow-y: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   outline: none;
   transition: border-color 0.15s ease;
 }
@@ -2191,9 +2202,12 @@ body {
   }
 
   .blank-input {
+    flex: none;
     min-width: 0;
     width: 100%;
+    min-height: 46px;
     font-size: 16px !important;
+    line-height: 1.5;
     padding: 11px 13px;
   }
 
@@ -2204,8 +2218,10 @@ body {
   }
 
   .short-textarea {
-    min-height: 126px;
-    padding: 12px 13px;
+    min-height: 188px;
+    line-height: 1.66;
+    padding: 13px 14px;
+    resize: none;
   }
 
   .mini-btn {

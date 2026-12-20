@@ -844,7 +844,12 @@
       const inputs = Array.isArray(rec.draft) ? rec.draft : q.blanks.map(() => "");
       const blanksHtml = q.blanks
         .map((b, idx) => {
-          const val = String(inputs[idx] || "").replace(/"/g, "&quot;");
+          const rawVal = String(inputs[idx] || "");
+          const displayVal = isStudy && !rawVal ? String(b.standard || "") : rawVal;
+          const escapedVal = displayVal
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;");
           let borderStyle = "";
           if (showFeedback && !isStudy && rec.blankDetails && rec.blankDetails[idx]) {
             borderStyle = rec.blankDetails[idx].matched
@@ -854,18 +859,17 @@
           return `
             <div class="blank-item">
               <span class="blank-label">${b.label}</span>
-              <input
-                type="text"
+              <textarea
+                rows="1"
                 class="blank-input"
                 data-blank-idx="${idx}"
-                value="${isStudy && !val ? b.standard : val}"
                 placeholder="输入 ${b.label} 答案..."
                 style="${borderStyle}"
                 autocomplete="off"
                 autocapitalize="none"
                 autocorrect="off"
                 spellcheck="false"
-              />
+              >${escapedVal}</textarea>
             </div>
           `;
         })
@@ -990,6 +994,41 @@
     `;
 
     bindQuestionCardEvents(q, rec, isStudy, isExamRunning);
+    syncAllAnswerFieldHeights();
+    requestAnimationFrame(syncAllAnswerFieldHeights);
+  }
+
+  /**
+   * 自适应撑高主观题与填空题文本框（零内部滚动截断、100% 展示答案全貌，并保护移动端软键盘打字零跳屏）
+   */
+  function autoResizeTextarea(el) {
+    if (!el || el.tagName !== "TEXTAREA") return;
+    const wrap = el.closest(".short-editor-wrap, .blank-item");
+    const prevScrollX = window.scrollX;
+    const prevScrollY = window.scrollY;
+    if (wrap) {
+      wrap.style.minHeight = `${wrap.offsetHeight}px`;
+    }
+    el.style.height = "auto";
+    const cs = window.getComputedStyle(el);
+    const borderV = cs.boxSizing === "border-box"
+      ? (parseFloat(cs.borderTopWidth) || 0) + (parseFloat(cs.borderBottomWidth) || 0)
+      : 0;
+    const minH = parseFloat(cs.minHeight) || 0;
+    const targetH = Math.max(minH, Math.ceil(el.scrollHeight + borderV));
+    el.style.height = `${targetH}px`;
+    if (wrap) {
+      wrap.style.minHeight = "";
+    }
+    if (window.scrollY !== prevScrollY || window.scrollX !== prevScrollX) {
+      window.scrollTo(prevScrollX, prevScrollY);
+    }
+  }
+
+  function syncAllAnswerFieldHeights() {
+    document.querySelectorAll("textarea.blank-input, #short-answer-input").forEach((el) => {
+      autoResizeTextarea(el);
+    });
   }
 
   /** 将纯文本考场高分速记范本格式化为带口诀徽标与锚点高亮的易背诵 HTML */
@@ -1279,10 +1318,19 @@
     const allInputs = Array.from(document.querySelectorAll("[data-blank-idx], #short-answer-input"));
     state.lastFocusedInput = allInputs[0] || null;
 
-    document.querySelectorAll("[data-blank-idx]").forEach((inp) => {
+    const blankInputs = Array.from(document.querySelectorAll("[data-blank-idx]"));
+    blankInputs.forEach((inp, listPos) => {
       const idx = Number(inp.getAttribute("data-blank-idx"));
       inp.onfocus = () => { state.lastFocusedInput = inp; };
       inp.oninput = () => {
+        if (/[\r\n]/.test(inp.value)) {
+          const pos = typeof inp.selectionStart === "number" ? inp.selectionStart : inp.value.length;
+          const before = inp.value.slice(0, pos).replace(/[\r\n]+/g, " ");
+          const after = inp.value.slice(pos).replace(/[\r\n]+/g, " ");
+          inp.value = before + after;
+          if (inp.setSelectionRange) inp.setSelectionRange(before.length, before.length);
+        }
+        autoResizeTextarea(inp);
         if (!Array.isArray(rec.draft)) rec.draft = q.blanks.map(() => "");
         rec.draft[idx] = inp.value;
         saveState();
@@ -1294,11 +1342,17 @@
         }
       };
       inp.onkeydown = (e) => {
-        if (e.key === "Enter" && !isStudy && !isExamRunning) {
+        if (e.key === "Enter") {
           e.preventDefault();
-          inp.blur();
-          evaluateQuestion(q);
-          render();
+          if (!isStudy && !isExamRunning) {
+            inp.blur();
+            evaluateQuestion(q);
+            render();
+          } else if (blankInputs[listPos + 1]) {
+            blankInputs[listPos + 1].focus();
+          } else {
+            inp.blur();
+          }
         }
       };
     });
@@ -1307,6 +1361,7 @@
     if (shortArea) {
       shortArea.onfocus = () => { state.lastFocusedInput = shortArea; };
       shortArea.oninput = () => {
+        autoResizeTextarea(shortArea);
         rec.draft = shortArea.value;
         const cntEl = document.getElementById("short-char-count");
         if (cntEl) cntEl.textContent = shortArea.value.trim().length;
@@ -1338,7 +1393,7 @@
         const end = typeof target.selectionEnd === "number" ? target.selectionEnd : target.value.length;
         target.value = target.value.slice(0, start) + sym + target.value.slice(end);
         const nextPos = start + sym.length;
-        target.focus();
+        target.focus({ preventScroll: true });
         if (target.setSelectionRange) target.setSelectionRange(nextPos, nextPos);
         if (typeof target.oninput === "function") target.oninput();
       });
@@ -2098,6 +2153,17 @@
         }
       }
     });
+
+    let resizeRaf = 0;
+    const scheduleAnswerResize = () => {
+      if (resizeRaf) cancelAnimationFrame(resizeRaf);
+      resizeRaf = requestAnimationFrame(() => {
+        resizeRaf = 0;
+        syncAllAnswerFieldHeights();
+      });
+    };
+    window.addEventListener("resize", scheduleAnswerResize, { passive: true });
+    window.addEventListener("orientationchange", scheduleAnswerResize, { passive: true });
   }
 
   document.addEventListener("DOMContentLoaded", async () => {
@@ -2108,6 +2174,7 @@
           new Promise((resolve) => setTimeout(resolve, 800))
         ]);
       } catch (_) {}
+      document.fonts.ready.then(() => syncAllAnswerFieldHeights()).catch(() => {});
     }
     loadState();
     const detailsEl = document.getElementById("stats-breakdown-details");
