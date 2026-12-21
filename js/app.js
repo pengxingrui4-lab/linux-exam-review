@@ -1,6 +1,6 @@
 /**
- * 三科考点通关台 - 多科目独立状态机、随机洗牌、逐项精析与智能评分前端主控制器
- * 支持科目：《路由与交换技术》(300题) ⇄ 《密码学与网络安全》(123题) ⇄ 《Web程序设计》(210题)
+ * 双科考点通关台 - 多科目独立状态机、随机洗牌、逐项精析与大题0基础速成主控制器
+ * 支持科目（已摘除路由交换与Web多选）：《Web程序设计》(144题 + 12关速成) ⇄ 《密码学与网络安全》(123题 + 18关速成 & 25题词卡)
  */
 (function () {
   "use strict";
@@ -11,24 +11,68 @@
   const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"];
   const CHOICE_TYPES = new Set(["single", "multiple", "judge"]);
   const SUBJECTIVE_TYPES = new Set(["short", "config", "calc", "essay", "code"]);
-  const TUTORIAL = window.WEB_TUTORIAL_DATA || { stages: [], blankCheatSheet: { groups: [] } };
-  const TUT_STAGES = Array.isArray(TUTORIAL.stages) ? TUTORIAL.stages : [];
-  const TUT_STAGE_BY_NO = new Map(TUT_STAGES.map((st) => [Number(st.stageNo), st]));
-  const TUT_STAGE_BY_QID = new Map(TUT_STAGES.map((st) => [Number(st.questionId), st]));
   const CIRCLED_NUMS = ["①", "②", "③", "④", "⑤", "⑥"];
 
-  // 全局与按科目隔离状态
-  const state = {
-    theme: "dark",
-    activeSubjectId: SUBJECTS[0] ? SUBJECTS[0].id : "web",
-    activeView: "tutorial", // 'web' (210题刷题台) | 'tutorial' (12关Web大题0基础速成页)
-    mode: "practice", // 'practice' | 'study' | 'exam'
-    sheetOpen: false,
-    lastFocusedInput: null,
-    examTimerId: null,
-    rawSavedBySubject: {},
-    bySubject: {},
-    tutorial: {
+  const DEFAULT_WEB_LABELS = {
+    allTab: "◈ 全部大题",
+    codeTab: "🔥 代码编程",
+    shortTab: "⚡ 简答口诀",
+    todoTab: "○ 待攻克",
+    headerModeMobile: "0基础闯关",
+    headerModeDesktop: "0基础喂饭闯关教学",
+    headerSub: "Web大题0基础速成 · 12 关喂饭拆解 · 含49题填空词卡",
+    headerSplitFmt: "编程 {codeDone}/{codeTotal} · 简答 {shortDone}/{shortTotal}",
+    drawerTitle: "Web大题速成 · 闯关目录",
+    drawerSub: "前5关代码编程 · 后7关简答口诀 · 点击直达",
+    drawerCodeTag: "🔥 代码编程",
+    drawerShortTag: "⚡ 简答口诀",
+    legCode: "编程",
+    legShort: "简答",
+    qaCheatOpen: "📑 收起49题填空词卡",
+    qaCheatClosed: "📑 展开49题填空词卡",
+    qaCodeOnly: "🔥 专练 5 道代码编程题",
+    qaShortOnly: "⚡ 专背 7 道简答口诀题",
+    qaReset: "✕ 清空 Web 12 关速成记录重练",
+    statLineCode: "综合编程大题 (5关 · 22.5分)",
+    statLineShort: "简答口诀大题 (7关 · 21.0分)",
+    statLineCheat: "填空英文词速查 (49题)",
+    statLineCheatVal: "32 组必考词可翻牌",
+    skeletonTitle: "🦴 保分偷鸡骨架 & 人话拆解",
+    copyCodeBtn: "📋 复制保分代码",
+    cheatTipPrefix: "💡 0基础偷鸡省词秘籍：",
+    vocabTitle: "🧠 本关唯一要背的真生词（30 秒拆词记牢）",
+    cheatMaskPrompt: "🔒 轻点翻看英文答案"
+  };
+
+  function buildTutorialPack(subjectId, rawData) {
+    const data = rawData || { stages: [], blankCheatSheet: { groups: [] } };
+    const stages = Array.isArray(data.stages) ? data.stages : [];
+    const byNo = new Map(stages.map((st) => [Number(st.stageNo), st]));
+    const byQid = new Map(stages.map((st) => [Number(st.questionId), st]));
+    const cheatByQid = new Map();
+    const groups = (data.blankCheatSheet && Array.isArray(data.blankCheatSheet.groups)) ? data.blankCheatSheet.groups : [];
+    groups.forEach((g) => {
+      (g.items || []).forEach((it, idx) => {
+        if (it && it.questionId != null) {
+          cheatByQid.set(Number(it.questionId), {
+            groupKey: g.key,
+            rId: `${g.key}-${idx}`,
+            item: it
+          });
+        }
+      });
+    });
+    const labels = Object.assign({}, DEFAULT_WEB_LABELS, data.uiLabels || {});
+    return { subjectId, data, stages, byNo, byQid, cheatByQid, labels };
+  }
+
+  const TUTORIAL_PACKS = {
+    web: buildTutorialPack("web", window.WEB_TUTORIAL_DATA),
+    crypto: buildTutorialPack("crypto", window.CRYPTO_TUTORIAL_DATA)
+  };
+
+  function makeTutorialBucket() {
+    return {
       stageNo: 1,
       filter: "all", // 'all' | 'code' | 'short' | 'todo'
       inputMode: "tap", // 'tap' | 'type'
@@ -40,8 +84,47 @@
       cheatGroup: "all",
       cheatMasked: true,
       cheatRevealed: {}
+    };
+  }
+
+  // 全局与按科目隔离状态
+  const state = {
+    theme: "dark",
+    activeSubjectId: SUBJECTS[0] ? SUBJECTS[0].id : "web",
+    activeView: "web_tutorial", // 'web' | 'web_tutorial' | 'crypto' | 'crypto_tutorial'
+    mode: "practice", // 'practice' | 'study' | 'exam'
+    sheetOpen: false,
+    lastFocusedInput: null,
+    examTimerId: null,
+    rawSavedBySubject: {},
+    bySubject: {},
+    tutorials: {
+      web: makeTutorialBucket(),
+      crypto: makeTutorialBucket()
     }
   };
+
+  function isTutorialView(v) {
+    const cur = v || state.activeView;
+    return cur === "web_tutorial" || cur === "crypto_tutorial" || cur === "tutorial";
+  }
+
+  function getActiveTutorialKey() {
+    if (state.activeView === "crypto_tutorial" || state.activeView === "crypto") return "crypto";
+    if (state.activeView === "web_tutorial" || state.activeView === "web" || state.activeView === "tutorial") return "web";
+    return state.activeSubjectId === "crypto" ? "crypto" : "web";
+  }
+
+  function getTutorialPack(key) {
+    const k = key === "crypto" ? "crypto" : (key === "web" ? "web" : getActiveTutorialKey());
+    return TUTORIAL_PACKS[k] || TUTORIAL_PACKS.web;
+  }
+
+  Object.defineProperty(state, "tutorial", {
+    get() {
+      return state.tutorials[getActiveTutorialKey()];
+    }
+  });
 
   function escapeHtml(str) {
     return String(str == null ? "" : str)
@@ -52,34 +135,43 @@
       .replace(/'/g, "&#39;");
   }
 
-  function getFilteredTutorialStages() {
-    const f = state.tutorial.filter;
-    if (f === "code") return TUT_STAGES.filter((s) => s.kind === "code");
-    if (f === "short") return TUT_STAGES.filter((s) => s.kind === "short");
-    if (f === "todo") return TUT_STAGES.filter((s) => !state.tutorial.mastered[s.stageNo]);
-    return TUT_STAGES;
+  function getFilteredTutorialStages(key) {
+    const k = key || getActiveTutorialKey();
+    const pack = getTutorialPack(k);
+    const tState = state.tutorials[k];
+    const f = tState.filter;
+    if (f === "code") return pack.stages.filter((s) => s.kind === "code");
+    if (f === "short") return pack.stages.filter((s) => s.kind === "short");
+    if (f === "todo") return pack.stages.filter((s) => !tState.mastered[s.stageNo]);
+    return pack.stages;
   }
 
-  function getCurrentTutorialStage() {
-    const list = getFilteredTutorialStages();
-    const exact = list.find((s) => s.stageNo === Number(state.tutorial.stageNo));
+  function getCurrentTutorialStage(key) {
+    const k = key || getActiveTutorialKey();
+    const pack = getTutorialPack(k);
+    const tState = state.tutorials[k];
+    const list = getFilteredTutorialStages(k);
+    const exact = list.find((s) => s.stageNo === Number(tState.stageNo));
     if (exact) return exact;
     if (list.length > 0) {
-      state.tutorial.stageNo = list[0].stageNo;
+      tState.stageNo = list[0].stageNo;
       return list[0];
     }
-    return TUT_STAGE_BY_NO.get(Number(state.tutorial.stageNo)) || TUT_STAGES[0] || null;
+    return pack.byNo.get(Number(tState.stageNo)) || pack.stages[0] || null;
   }
 
-  function computeTutorialStats() {
-    let total = TUT_STAGES.length;
+  function computeTutorialStats(key) {
+    const k = key || getActiveTutorialKey();
+    const pack = getTutorialPack(k);
+    const tState = state.tutorials[k];
+    let total = pack.stages.length;
     let done = 0;
     let codeTotal = 0;
     let codeDone = 0;
     let shortTotal = 0;
     let shortDone = 0;
-    TUT_STAGES.forEach((s) => {
-      const ok = Boolean(state.tutorial.mastered[s.stageNo]);
+    pack.stages.forEach((s) => {
+      const ok = Boolean(tState.mastered[s.stageNo]);
       if (ok) done += 1;
       if (s.kind === "code") {
         codeTotal += 1;
@@ -123,14 +215,16 @@
     return state.tutorial.quizState[key];
   }
 
-  function jumpToTutorialStage(stageNo) {
+  function jumpToTutorialStage(stageNo, subjKey) {
     if (state.mode === "exam") {
       stopExamTimer();
       state.mode = "practice";
     }
-    state.activeView = "tutorial";
-    state.tutorial.filter = "all";
-    state.tutorial.stageNo = Number(stageNo) || 1;
+    const tKey = subjKey === "crypto" ? "crypto" : (subjKey === "web" ? "web" : getActiveTutorialKey());
+    state.activeSubjectId = tKey;
+    state.activeView = tKey === "crypto" ? "crypto_tutorial" : "web_tutorial";
+    state.tutorials[tKey].filter = "all";
+    state.tutorials[tKey].stageNo = Number(stageNo) || 1;
     setSheetOpen(false);
     document.body.classList.remove("header-compact");
     saveState();
@@ -138,11 +232,32 @@
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  function jumpToWebQuestion(questionId) {
-    const subj = SUBJECT_MAP.get("web") || SUBJECTS[0];
+  function jumpToTutorialCheatCard(subjKey, groupKey, rId) {
+    if (state.mode === "exam") {
+      stopExamTimer();
+      state.mode = "practice";
+    }
+    const tKey = subjKey === "crypto" ? "crypto" : "web";
+    state.activeSubjectId = tKey;
+    state.activeView = tKey === "crypto" ? "crypto_tutorial" : "web_tutorial";
+    const tb = state.tutorials[tKey];
+    tb.cheatOpen = true;
+    tb.cheatGroup = groupKey || "all";
+    if (rId) tb.cheatRevealed[rId] = true;
+    setSheetOpen(false);
+    document.body.classList.remove("header-compact");
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    showToast("已展开对应简答口诀翻牌速查卡");
+  }
+
+  function jumpToSubjectQuestion(subjId, questionId) {
+    const targetId = SUBJECT_MAP.has(subjId) ? subjId : getActiveTutorialKey();
+    const subj = SUBJECT_MAP.get(targetId) || SUBJECTS[0];
     if (!subj) return;
     state.activeSubjectId = subj.id;
-    state.activeView = "web";
+    state.activeView = subj.id === "crypto" ? "crypto" : "web";
     const bucket = getBucket(subj.id);
     let idx = bucket.deckIds.indexOf(Number(questionId));
     if (idx === -1) {
@@ -155,7 +270,11 @@
     saveState();
     render();
     window.scrollTo({ top: 0, behavior: "smooth" });
-    showToast(`已定位至题库 #${questionId}，可直接在下方默写并智能评分`);
+    showToast(`已定位至《${subj.shortName}》#${questionId}，可直接在下方默写并智能评分`);
+  }
+
+  function jumpToWebQuestion(questionId) {
+    jumpToSubjectQuestion(getActiveTutorialKey(), questionId);
   }
 
   /** 初始化单个科目的隔离状态桶 */
@@ -361,17 +480,25 @@
         } else if (SUBJECTS[0]) {
           state.activeSubjectId = SUBJECTS[0].id;
         }
-        if (parsed.activeView === "web" || parsed.activeView === "tutorial") {
+        if (parsed.activeView === "tutorial") {
+          state.activeView = "web_tutorial";
+        } else if (["web", "web_tutorial", "crypto", "crypto_tutorial"].includes(parsed.activeView)) {
           state.activeView = parsed.activeView;
         }
-        if (parsed.webTutorial && typeof parsed.webTutorial === "object") {
-          const wt = parsed.webTutorial;
-          if (wt.mastered && typeof wt.mastered === "object") state.tutorial.mastered = wt.mastered;
-          if (Number(wt.stageNo) >= 1 && Number(wt.stageNo) <= TUT_STAGES.length) {
-            state.tutorial.stageNo = Number(wt.stageNo);
+        state.activeSubjectId = (state.activeView === "crypto" || state.activeView === "crypto_tutorial") ? "crypto" : "web";
+
+        const restoreTutBucket = (savedTut, tKey) => {
+          if (!savedTut || typeof savedTut !== "object") return;
+          const pack = getTutorialPack(tKey);
+          const tb = state.tutorials[tKey];
+          if (savedTut.mastered && typeof savedTut.mastered === "object") tb.mastered = savedTut.mastered;
+          if (Number(savedTut.stageNo) >= 1 && Number(savedTut.stageNo) <= pack.stages.length) {
+            tb.stageNo = Number(savedTut.stageNo);
           }
-          if (wt.inputMode === "tap" || wt.inputMode === "type") state.tutorial.inputMode = wt.inputMode;
-        }
+          if (savedTut.inputMode === "tap" || savedTut.inputMode === "type") tb.inputMode = savedTut.inputMode;
+        };
+        restoreTutBucket(parsed.webTutorial, "web");
+        restoreTutBucket(parsed.cryptoTutorial, "crypto");
         if (parsed.bySubject && typeof parsed.bySubject === "object") {
           state.rawSavedBySubject = parsed.bySubject;
           SUBJECTS.forEach((subj) => {
@@ -418,9 +545,14 @@
           activeView: state.activeView,
           bySubject: serializedBuckets,
           webTutorial: {
-            stageNo: state.tutorial.stageNo,
-            inputMode: state.tutorial.inputMode,
-            mastered: state.tutorial.mastered
+            stageNo: state.tutorials.web.stageNo,
+            inputMode: state.tutorials.web.inputMode,
+            mastered: state.tutorials.web.mastered
+          },
+          cryptoTutorial: {
+            stageNo: state.tutorials.crypto.stageNo,
+            inputMode: state.tutorials.crypto.inputMode,
+            mastered: state.tutorials.crypto.mastered
           }
         })
       );
@@ -697,39 +829,86 @@
     document.querySelectorAll(".mode-tabs, .scope-filters, .status-pills, .matrix-jump-bar, .ios-symbol-bar").forEach(attachScrollFadeMask);
   }
 
-  /** 渲染顶栏 Web 专场双栏切换器（「💻 Web刷题 210」 ⇄ 「🎓 Web大题0基础速成 12」） */
+  /** 渲染顶栏双科四模式分段切换器（移动端 2×2 等宽网格 / 桌面端 1×4 并排） */
   function renderSubjectSwitcher() {
     const box = document.getElementById("subject-switcher");
     if (!box) return;
-    const isNarrow = window.innerWidth <= 460;
+    const isNarrow = window.innerWidth <= 768;
     const webSubj = SUBJECT_MAP.get("web") || SUBJECTS[0];
-    const webProg = webSubj ? computeSubjectGlobalProgress(webSubj.id) : { done: 0, total: 210 };
-    const tutStats = computeTutorialStats();
+    const crySubj = SUBJECT_MAP.get("crypto");
+    const webProg = webSubj ? computeSubjectGlobalProgress(webSubj.id) : { done: 0, total: 144 };
+    const cryProg = crySubj ? computeSubjectGlobalProgress(crySubj.id) : { done: 0, total: 123 };
+    const webTut = computeTutorialStats("web");
+    const cryTut = computeTutorialStats("crypto");
 
-    const isWebActive = state.activeView === "web";
-    const isTutActive = state.activeView === "tutorial";
+    const curView = state.activeView === "tutorial" ? "web_tutorial" : state.activeView;
 
-    const webTitle = isNarrow ? "Web刷题" : "Web程序设计刷题";
-    const tutTitle = isNarrow ? "Web大题速成" : "Web大题 · 0基础速成教学";
+    const tabs = [
+      {
+        view: "web",
+        subjId: "web",
+        icon: "💻",
+        label: isNarrow ? "Web刷题" : "Web程序设计刷题",
+        meta: `${webProg.done}/${webProg.total}`,
+        accentCls: "accent-emerald",
+        title: `《Web程序设计》${webProg.total} 题刷题与模拟考场（已完成 ${webProg.done} / ${webProg.total} 题）`,
+        toast: `已切至：《Web程序设计》${webProg.total} 题刷题台`
+      },
+      {
+        view: "web_tutorial",
+        subjId: "web",
+        icon: "🎓",
+        label: isNarrow ? "Web大题速成" : "Web大题 · 0基础速成",
+        meta: `${webTut.done}/${webTut.total}`,
+        accentCls: "accent-tutorial",
+        title: `Web 大题与代码题 0 基础速成教学页（已掌握 ${webTut.done} / ${webTut.total} 关）`,
+        toast: "已进入：Web 大题 0 基础速成教学页（12关 + 49题词卡）"
+      },
+      {
+        view: "crypto",
+        subjId: "crypto",
+        icon: "🔐",
+        label: isNarrow ? "网安刷题" : "密码学与网安刷题",
+        meta: `${cryProg.done}/${cryProg.total}`,
+        accentCls: "accent-violet",
+        title: `《密码学与网络安全》123 题刷题与模拟考场（已完成 ${cryProg.done} / ${cryProg.total} 题）`,
+        toast: "已切至：《密码学与网络安全》123 题刷题台"
+      },
+      {
+        view: "crypto_tutorial",
+        subjId: "crypto",
+        icon: "🧮",
+        label: isNarrow ? "网安大题速成" : "网安计算·论述速成",
+        meta: `${cryTut.done}/${cryTut.total}`,
+        accentCls: "accent-crypto-tut",
+        title: `密码学与网络安全计算分析、综合论述与25道简答 0 基础速成页（已掌握 ${cryTut.done} / ${cryTut.total} 关）`,
+        toast: "已进入：密码与网安大题 0 基础速成专页（18关 + 25题词卡）"
+      }
+    ];
 
-    box.innerHTML = `
-      <button type="button" role="tab" aria-selected="${isWebActive}" class="subj-tab-btn ${isWebActive ? "active accent-emerald" : ""}" data-view-tab="web" title="《Web程序设计》210 题刷题与模拟考场（已完成 ${webProg.done} / ${webProg.total} 题）">
-        <span class="subj-tab-main">💻 ${webTitle}</span>
-        <span class="subj-tab-meta">${webProg.done}/${webProg.total}</span>
-      </button>
-      <button type="button" role="tab" aria-selected="${isTutActive}" class="subj-tab-btn ${isTutActive ? "active accent-tutorial" : ""}" data-view-tab="tutorial" title="Web 大题与代码题 0 基础喂饭级速成教学页（已掌握 ${tutStats.done} / ${tutStats.total} 关）">
-        <span class="subj-tab-main">🎓 ${tutTitle}</span>
-        <span class="subj-tab-meta">${tutStats.done}/${tutStats.total}</span>
-      </button>
-    `;
+    box.innerHTML = tabs
+      .map((t) => {
+        const isActive = curView === t.view;
+        return `
+          <button type="button" role="tab" aria-selected="${isActive}" class="subj-tab-btn ${isActive ? `active ${t.accentCls}` : ""}" data-view-tab="${t.view}" data-subj-id="${t.subjId}" title="${t.title}">
+            <span class="subj-tab-main">${t.icon} ${t.label}</span>
+            <span class="subj-tab-meta">${t.meta}</span>
+          </button>
+        `;
+      })
+      .join("");
 
     box.querySelectorAll("[data-view-tab]").forEach((btn) => {
       btn.onclick = () => {
         const nextView = btn.getAttribute("data-view-tab");
-        if (!nextView || nextView === state.activeView) return;
+        const nextSubj = btn.getAttribute("data-subj-id");
+        if (!nextView || nextView === curView) return;
         if (state.mode === "exam") {
           stopExamTimer();
           state.mode = "practice";
+        }
+        if (nextSubj && SUBJECT_MAP.has(nextSubj)) {
+          state.activeSubjectId = nextSubj;
         }
         state.activeView = nextView;
         setSheetOpen(false);
@@ -737,17 +916,18 @@
         saveState();
         render();
         window.scrollTo({ top: 0, behavior: "instant" });
-        showToast(nextView === "tutorial" ? "已进入：Web 大题 0 基础速成教学页" : "已切回：《Web程序设计》210 题刷题台");
+        const hit = tabs.find((x) => x.view === nextView);
+        if (hit) showToast(hit.toast);
       };
     });
   }
 
-  /** 渲染顶栏（100% 耦合当前激活视图：刷题台 vs 0 基础速成页） */
+  /** 渲染顶栏（100% 耦合当前激活视图：双科刷题台 vs 双科大题 0 基础速成页） */
   function renderHeader(stats) {
     const subj = getActiveSubject();
     const bucket = getBucket();
     const isMobile = window.innerWidth <= 480;
-    const isTut = state.activeView === "tutorial";
+    const isTut = isTutorialView();
 
     const emblemEl = document.getElementById("brand-emblem");
     const subEl = document.getElementById("brand-sub");
@@ -755,13 +935,20 @@
     const timerWrap = document.getElementById("pill-timer-wrap");
 
     if (isTut) {
-      const tStats = computeTutorialStats();
-      if (emblemEl) emblemEl.textContent = "🎓";
-      if (subEl) subEl.textContent = "大题0基础速成 · 12 关喂饭拆解 · 含49题填空词卡";
-      document.getElementById("pill-mode-text").textContent = isMobile ? "0基础闯关" : "0基础喂饭闯关教学";
+      const tKey = getActiveTutorialKey();
+      const pack = getTutorialPack(tKey);
+      const tStats = computeTutorialStats(tKey);
+      const L = pack.labels;
+      if (emblemEl) emblemEl.textContent = tKey === "crypto" ? "🧮" : "🎓";
+      if (subEl) subEl.textContent = L.headerSub;
+      document.getElementById("pill-mode-text").textContent = isMobile ? L.headerModeMobile : L.headerModeDesktop;
       if (shuffleWrap) {
         shuffleWrap.style.display = "";
-        document.getElementById("pill-shuffle-text").textContent = `编程 ${tStats.codeDone}/${tStats.codeTotal} · 简答 ${tStats.shortDone}/${tStats.shortTotal}`;
+        document.getElementById("pill-shuffle-text").textContent = L.headerSplitFmt
+          .replace("{codeDone}", tStats.codeDone)
+          .replace("{codeTotal}", tStats.codeTotal)
+          .replace("{shortDone}", tStats.shortDone)
+          .replace("{shortTotal}", tStats.shortTotal);
       }
       document.getElementById("pill-progress-text").textContent = isMobile
         ? `关卡 ${state.tutorial.stageNo}/${tStats.total}`
@@ -772,7 +959,7 @@
       if (timerWrap) timerWrap.style.display = "none";
     } else {
       if (emblemEl) emblemEl.textContent = subj.badgeText || "</>";
-      if (subEl) subEl.textContent = `${subj.shortName} · ${subj.subtitle || "210 题全集"}`;
+      if (subEl) subEl.textContent = `${subj.shortName} · ${subj.subtitle || "144 题精校"}`;
       if (shuffleWrap) shuffleWrap.style.display = "";
 
       const modeNames = isMobile
@@ -837,16 +1024,18 @@
       modeTabsEl.parentNode.insertBefore(tutTabsEl, modeTabsEl);
     }
 
-    if (state.activeView === "tutorial") {
+    if (isTutorialView()) {
+      const pack = getTutorialPack();
+      const L = pack.labels;
       if (modeTabsEl) modeTabsEl.style.display = "none";
       if (tutTabsEl) {
         tutTabsEl.style.display = "";
         const tStats = computeTutorialStats();
         const fList = [
-          { key: "all", text: `◈ 全部大题 (${tStats.total})` },
-          { key: "code", text: `🔥 代码编程 (${tStats.codeTotal})` },
-          { key: "short", text: `⚡ 简答口诀 (${tStats.shortTotal})` },
-          { key: "todo", text: `○ 待攻克 (${tStats.todo})` }
+          { key: "all", text: `${L.allTab} (${tStats.total})` },
+          { key: "code", text: `${L.codeTab} (${tStats.codeTotal})` },
+          { key: "short", text: `${L.shortTab} (${tStats.shortTotal})` },
+          { key: "todo", text: `${L.todoTab} (${tStats.todo})` }
         ];
         tutTabsEl.innerHTML = fList
           .map((item) => `<button type="button" class="tab-btn ${state.tutorial.filter === item.key ? "active" : ""}" data-tut-filter="${item.key}">${item.text}</button>`)
@@ -865,7 +1054,7 @@
 
       const visibleStages = getFilteredTutorialStages();
       const curStage = getCurrentTutorialStage();
-      scopeContainer.innerHTML = (visibleStages.length ? visibleStages : TUT_STAGES)
+      scopeContainer.innerHTML = (visibleStages.length ? visibleStages : pack.stages)
         .map((st) => {
           const isCur = curStage && st.stageNo === curStage.stageNo;
           const isDone = Boolean(state.tutorial.mastered[st.stageNo]);
@@ -949,7 +1138,7 @@
     const bucket = getBucket();
     const subj = getActiveSubject();
     const container = document.getElementById("exam-report-slot");
-    if (state.activeView === "tutorial" || state.mode !== "exam" || !bucket.examSubmitted) {
+    if (isTutorialView() || state.mode !== "exam" || !bucket.examSubmitted) {
       container.innerHTML = "";
       return;
     }
@@ -1037,7 +1226,9 @@
   }
 
   function buildBlankCheatDrawerHtml() {
-    const sheet = TUTORIAL.blankCheatSheet;
+    const pack = getTutorialPack();
+    const L = pack.labels;
+    const sheet = pack.data.blankCheatSheet;
     if (!sheet || !Array.isArray(sheet.groups)) return "";
     const isOpen = Boolean(state.tutorial.cheatOpen);
     const curGroup = state.tutorial.cheatGroup || "all";
@@ -1066,13 +1257,17 @@
           const isRev = Boolean(state.tutorial.cheatRevealed[rId]);
           const ansHtml = (!isMasked || isRev)
             ? `<code class="tut-blank-ans" data-cheat-rev="${rId}" style="${isMasked ? "cursor:pointer;" : ""}" title="${isMasked ? "点击重新遮住" : ""}">${escapeHtml(item.ans)}</code>`
-            : `<button type="button" class="tut-blank-mask-btn" data-cheat-rev="${rId}">🔒 轻点翻看英文答案</button>`;
+            : `<button type="button" class="tut-blank-mask-btn" data-cheat-rev="${rId}">${escapeHtml(L.cheatMaskPrompt)}</button>`;
+          const jumpHtml = item.questionId != null
+            ? `<button type="button" class="tut-blank-jump-btn" data-cheat-jump-q="${item.questionId}" title="跳转到题库 #${item.questionId} 实战默写">↗ #${item.questionId} 默写</button>`
+            : "";
           return `
             <div class="tut-blank-item">
               <div class="tut-blank-cue">${escapeHtml(item.cue)}</div>
               <div class="tut-blank-ans-row">
                 ${ansHtml}
                 <span class="tut-blank-note">${escapeHtml(item.note || "")}</span>
+                ${jumpHtml}
               </div>
             </div>
           `;
@@ -1153,19 +1348,23 @@
 
   function renderTutorialView() {
     const container = document.getElementById("question-card-slot");
-    const list = getFilteredTutorialStages();
+    const tKey = getActiveTutorialKey();
+    const pack = getTutorialPack(tKey);
+    const L = pack.labels;
+    const list = getFilteredTutorialStages(tKey);
     const blankDrawerHtml = buildBlankCheatDrawerHtml();
 
     if (state.tutorial.filter === "todo" && list.length === 0) {
+      const isCry = tKey === "crypto";
       container.innerHTML = `
         <div class="tut-wrap">
           ${blankDrawerHtml}
           <article class="tut-stage-card" style="text-align:center;padding:42px 20px;">
-            <div style="font-size:22px;font-weight:700;color:var(--accent-emerald);margin-bottom:8px;">🎉 恭喜！全部 12 道 Web 主观大题已通关！</div>
-            <p style="color:var(--text-secondary);margin:0 auto 18px;max-width:460px;">5 道综合编程偷鸡骨架与 7 道极简大白话简答题已全部点亮，现在可切回「💻 Web刷题」进行全真默写检验，或复盘任意关卡。</p>
+            <div style="font-size:22px;font-weight:700;color:var(--accent-emerald);margin-bottom:8px;">🎉 恭喜！全部 ${pack.stages.length} 道${isCry ? "网安计算与论述" : " Web 主观"}大题已通关！</div>
+            <p style="color:var(--text-secondary);margin:0 auto 18px;max-width:460px;">${isCry ? "11 道密码计算套公式与 7 道高分综合论述已全部点亮，现在可切回「🔐 网安刷题」进行全真默写检验！" : "5 道综合编程偷鸡骨架与 7 道极简大白话简答题已全部点亮，现在可切回「💻 Web刷题」进行全真默写检验！"}</p>
             <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
-              <button type="button" class="btn-primary" id="btn-tut-show-all">📚 查看全部 12 关</button>
-              <button type="button" class="btn-secondary" id="btn-tut-go-practice">💻 去 Web 题库刷题</button>
+              <button type="button" class="btn-primary" id="btn-tut-show-all">📚 查看全部 ${pack.stages.length} 关</button>
+              <button type="button" class="btn-secondary" id="btn-tut-go-practice">${isCry ? "🔐 去网安题库刷题" : "💻 去 Web 题库刷题"}</button>
             </div>
           </article>
         </div>
@@ -1181,7 +1380,8 @@
       const goPracBtn = document.getElementById("btn-tut-go-practice");
       if (goPracBtn) {
         goPracBtn.onclick = () => {
-          state.activeView = "web";
+          state.activeSubjectId = isCry ? "crypto" : "web";
+          state.activeView = isCry ? "crypto" : "web";
           saveState();
           render();
         };
@@ -1208,6 +1408,23 @@
       .map((c) => `<div class="tut-token-chip"><code>${escapeHtml(c.token)}</code><span>${escapeHtml(c.meaning)}</span></div>`)
       .join("");
 
+    let stageTableHtml = "";
+    if (Array.isArray(stage.table) && stage.table.length > 1) {
+      const ths = stage.table[0].map((c) => `<th>${escapeHtml(c)}</th>`).join("");
+      const trs = stage.table
+        .slice(1)
+        .map((row) => `<tr>${row.map((c) => `<td><code>${escapeHtml(c)}</code></td>`).join("")}</tr>`)
+        .join("");
+      stageTableHtml = `
+        <div class="q-table-scroll tut-table-wrap">
+          <table class="q-rule-table">
+            <thead><tr>${ths}</tr></thead>
+            <tbody>${trs}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
     let coreTeachHtml = "";
     if (stage.kind === "code") {
       const segsHtml = (stage.codeBlocks || [])
@@ -1232,15 +1449,15 @@
       coreTeachHtml = `
         <section class="tut-skeleton-section">
           <div class="tut-section-head">
-            <span class="tut-sec-title">🦴 保分偷鸡骨架 &amp; 人话拆解</span>
-            <button type="button" class="tut-mini-pill" id="btn-tut-copy-skeleton">📋 复制保分代码</button>
+            <span class="tut-sec-title">${escapeHtml(L.skeletonTitle)}</span>
+            <button type="button" class="tut-mini-pill" id="btn-tut-copy-skeleton">${escapeHtml(L.copyCodeBtn)}</button>
           </div>
-          <div class="tut-cheat-tip"><strong>💡 0基础偷鸡省词秘籍：</strong>${escapeHtml(stage.cheatTip)}</div>
+          <div class="tut-cheat-tip"><strong>${escapeHtml(L.cheatTipPrefix)}</strong>${escapeHtml(stage.cheatTip)}</div>
           <div class="tut-code-stack">${segsHtml}</div>
         </section>
         <section class="tut-skeleton-section">
           <div class="tut-section-head">
-            <span class="tut-sec-title">🧠 本关唯一要背的真生词（30 秒拆词记牢）</span>
+            <span class="tut-sec-title">${escapeHtml(L.vocabTitle)}</span>
           </div>
           <div class="tut-word-cards">${vocabHtml}</div>
         </section>
@@ -1334,6 +1551,8 @@
             <strong>🎯 0基础人话目标：</strong>${escapeHtml(stage.plainGoal)}
           </div>
 
+          ${stageTableHtml}
+
           <section class="tut-radar-box">
             <div class="tut-section-head">
               <span class="tut-badge-amber">✂️ 卷面可直抄</span>
@@ -1408,6 +1627,12 @@
         const rId = el.getAttribute("data-cheat-rev");
         state.tutorial.cheatRevealed[rId] = !state.tutorial.cheatRevealed[rId];
         render();
+      };
+    });
+    document.querySelectorAll("[data-cheat-jump-q]").forEach((btn) => {
+      btn.onclick = () => {
+        const qid = Number(btn.getAttribute("data-cheat-jump-q"));
+        jumpToSubjectQuestion(getActiveTutorialKey(), qid);
       };
     });
   }
@@ -1595,7 +1820,7 @@
   }
 
   function renderQuestionCard() {
-    if (state.activeView === "tutorial") {
+    if (isTutorialView()) {
       renderTutorialView();
       return;
     }
@@ -1801,13 +2026,19 @@
 
     const attachmentsHtml = buildQuestionAttachmentsHtml(q);
     const placeAttachmentsAboveStem = Boolean(
-      q.figureDirect || (subj.id === "network" && q.type === "calc" && Array.isArray(q.table))
+      q.figureDirect || ((subj.id === "network" || subj.id === "crypto") && q.type === "calc" && Array.isArray(q.table))
     );
     const feedbackHtml = showFeedback ? buildFeedbackHtml(q, rec, optOrder, isStudy) : "";
-    const linkedStage = TUT_STAGE_BY_QID.get(Number(q.id));
-    const tutJumpChipHtml = linkedStage
-      ? `<button type="button" class="q-tut-jump-btn" id="btn-jump-tut-stage" data-target-stage="${linkedStage.stageNo}">🎓 第${linkedStage.stageNo}关·0基础喂饭拆解</button>`
-      : "";
+    const subjTutPack = getTutorialPack(subj.id);
+    const linkedStage = subjTutPack.byQid.get(Number(q.id));
+    const linkedCheat = !linkedStage ? subjTutPack.cheatByQid.get(Number(q.id)) : null;
+    const tutIcon = subj.id === "crypto" ? "🧮" : "🎓";
+    let tutJumpChipHtml = "";
+    if (linkedStage) {
+      tutJumpChipHtml = `<button type="button" class="q-tut-jump-btn" id="btn-jump-tut-stage" data-target-subj="${subj.id}" data-target-stage="${linkedStage.stageNo}">${tutIcon} 第${linkedStage.stageNo}关·0基础喂饭拆解</button>`;
+    } else if (linkedCheat) {
+      tutJumpChipHtml = `<button type="button" class="q-tut-jump-btn" id="btn-jump-tut-cheat" data-target-subj="${subj.id}" data-target-group="${linkedCheat.groupKey}" data-target-rid="${linkedCheat.rId}">📑 0基础口诀翻牌速背</button>`;
+    }
 
     container.innerHTML = `
       <article class="question-card">
@@ -2176,7 +2407,20 @@
     const tutJumpBtn = document.getElementById("btn-jump-tut-stage");
     if (tutJumpBtn) {
       tutJumpBtn.onclick = () => {
-        jumpToTutorialStage(Number(tutJumpBtn.getAttribute("data-target-stage")));
+        jumpToTutorialStage(
+          Number(tutJumpBtn.getAttribute("data-target-stage")),
+          tutJumpBtn.getAttribute("data-target-subj")
+        );
+      };
+    }
+    const tutCheatJumpBtn = document.getElementById("btn-jump-tut-cheat");
+    if (tutCheatJumpBtn) {
+      tutCheatJumpBtn.onclick = () => {
+        jumpToTutorialCheatCard(
+          tutCheatJumpBtn.getAttribute("data-target-subj"),
+          tutCheatJumpBtn.getAttribute("data-target-group"),
+          tutCheatJumpBtn.getAttribute("data-target-rid")
+        );
       };
     }
 
@@ -2441,14 +2685,17 @@
     const qaReshuffle = document.getElementById("qa-reshuffle");
     const qaReset = document.getElementById("qa-reset-records");
 
-    if (state.activeView === "tutorial") {
-      const tStats = computeTutorialStats();
-      const curStage = getCurrentTutorialStage();
-      document.getElementById("sidebar-matrix-title").textContent = `Web大题速成 · 闯关目录 (${tStats.total} 关)`;
-      if (subHintEl) subHintEl.textContent = "前5关代码编程 · 后7关简答口诀 · 点击直达";
+    if (isTutorialView()) {
+      const tKey = getActiveTutorialKey();
+      const pack = getTutorialPack(tKey);
+      const L = pack.labels;
+      const tStats = computeTutorialStats(tKey);
+      const curStage = getCurrentTutorialStage(tKey);
+      document.getElementById("sidebar-matrix-title").textContent = `${L.drawerTitle} (${tStats.total} 关)`;
+      if (subHintEl) subHintEl.textContent = L.drawerSub;
       document.getElementById("leg-correct").textContent = `已掌握 ${tStats.done}`;
-      document.getElementById("leg-partial").textContent = `编程 ${tStats.codeDone}/${tStats.codeTotal}`;
-      document.getElementById("leg-wrong").textContent = `简答 ${tStats.shortDone}/${tStats.shortTotal}`;
+      document.getElementById("leg-partial").textContent = `${L.legCode} ${tStats.codeDone}/${tStats.codeTotal}`;
+      document.getElementById("leg-wrong").textContent = `${L.legShort} ${tStats.shortDone}/${tStats.shortTotal}`;
       document.getElementById("leg-unans").textContent = `待攻克 ${tStats.todo}`;
 
       if (jumpBarEl) {
@@ -2457,14 +2704,14 @@
       }
 
       matrixEl.classList.add("is-tutorial-list");
-      matrixEl.innerHTML = TUT_STAGES.map((st) => {
+      matrixEl.innerHTML = pack.stages.map((st) => {
         const isCur = curStage && st.stageNo === curStage.stageNo;
         const isDone = Boolean(state.tutorial.mastered[st.stageNo]);
         return `
           <button type="button" class="tut-dir-item ${isCur ? "is-current" : ""} ${isDone ? "is-done" : ""}" data-tut-dir="${st.stageNo}">
             <div class="tut-dir-left">
               <span class="tut-dir-title">第${st.stageNo}关 · ${escapeHtml(st.title)}</span>
-              <span class="tut-dir-sub">${st.kind === "code" ? "🔥 代码编程" : "⚡ 简答口诀"} · 对应题库 #${st.questionId}（${st.score.toFixed(1)} 分）</span>
+              <span class="tut-dir-sub">${st.kind === "code" ? L.drawerCodeTag : L.drawerShortTag} · 对应题库 #${st.questionId}（${st.score.toFixed(1)} 分）</span>
             </div>
             <span class="tut-dir-status">${isDone ? "✓ 已掌握" : "○ 待闯关"}</span>
           </button>
@@ -2473,21 +2720,21 @@
 
       matrixEl.querySelectorAll("[data-tut-dir]").forEach((btn) => {
         btn.onclick = () => {
-          jumpToTutorialStage(Number(btn.getAttribute("data-tut-dir")));
+          jumpToTutorialStage(Number(btn.getAttribute("data-tut-dir")), tKey);
         };
       });
 
-      if (qaRandom) qaRandom.textContent = state.tutorial.cheatOpen ? "📑 收起49题填空词卡" : "📑 展开49题填空词卡";
-      if (qaWrong) qaWrong.textContent = "🔥 专练 5 道代码编程题";
-      if (qaShort) qaShort.textContent = "⚡ 专背 7 道简答口诀题";
+      if (qaRandom) qaRandom.textContent = state.tutorial.cheatOpen ? L.qaCheatOpen : L.qaCheatClosed;
+      if (qaWrong) qaWrong.textContent = L.qaCodeOnly;
+      if (qaShort) qaShort.textContent = L.qaShortOnly;
       if (qaReshuffle) qaReshuffle.textContent = state.tutorial.inputMode === "tap" ? "⌨️ 切换为手打默写" : "👆 切换为点词填空";
-      if (qaReset) qaReset.textContent = "✕ 清空 12 关速成通关记录重练";
+      if (qaReset) qaReset.textContent = L.qaReset;
 
       if (breakdownEl) {
         breakdownEl.innerHTML = `
-          <div class="stat-line"><span>综合编程大题 (5关 · 22.5分)</span><strong>已通 ${tStats.codeDone} / ${tStats.codeTotal} 关</strong></div>
-          <div class="stat-line"><span>简答口诀大题 (7关 · 21.0分)</span><strong>已通 ${tStats.shortDone} / ${tStats.shortTotal} 关</strong></div>
-          <div class="stat-line"><span>填空英文词速查 (49题)</span><strong>32 组必考词可翻牌</strong></div>
+          <div class="stat-line"><span>${escapeHtml(L.statLineCode)}</span><strong>已通 ${tStats.codeDone} / ${tStats.codeTotal} 关</strong></div>
+          <div class="stat-line"><span>${escapeHtml(L.statLineShort)}</span><strong>已通 ${tStats.shortDone} / ${tStats.shortTotal} 关</strong></div>
+          <div class="stat-line"><span>${escapeHtml(L.statLineCheat)}</span><strong>${escapeHtml(L.statLineCheatVal)}</strong></div>
         `;
       }
       return;
@@ -2637,7 +2884,8 @@
     const prevTextEl = prevBtn.querySelector("span:last-child");
     const nextTextEl = nextBtn.querySelector("span:first-child");
 
-    if (state.activeView === "tutorial") {
+    if (isTutorialView()) {
+      const pack = getTutorialPack();
       if (prevTextEl) prevTextEl.textContent = "上一关";
       if (nextTextEl) nextTextEl.textContent = "下一关";
       const list = getFilteredTutorialStages();
@@ -2645,12 +2893,12 @@
       const pos = stage ? list.findIndex((s) => s.stageNo === stage.stageNo) : -1;
       prevBtn.disabled = pos <= 0;
       nextBtn.disabled = pos === -1 || pos >= list.length - 1;
-      sheetLabel.textContent = stage ? `目录 ${stage.stageNo}/${TUT_STAGES.length}` : "闯关目录";
+      sheetLabel.textContent = stage ? `目录 ${stage.stageNo}/${pack.stages.length}` : "闯关目录";
 
       actionBtn.className = "thumb-btn thumb-action-main";
       actionBtn.disabled = !stage;
       if (!stage) {
-        actionLabel.textContent = "全部12关";
+        actionLabel.textContent = `全部${pack.stages.length}关`;
         actionBtn.onclick = () => {
           state.tutorial.filter = "all";
           render();
@@ -2793,9 +3041,9 @@
 
     async function refreshServerEndpoints() {
       const channels = [
-        { label: "☁️ 永久云端 Web 专场版（关机可用）", url: PERMANENT_CLOUD_URL }
+        { label: "☁️ 永久云端双科四模式版（关机可用）", url: PERMANENT_CLOUD_URL }
       ];
-      let statusMsg = "✓ 7×24 小时永久云端 Web 专场版已就绪！电脑关机后 iPhone 扫码或点原书签即可随时切换 Web 刷题与大题速成。";
+      let statusMsg = "✓ 7×24 小时永久云端版已就绪！电脑关机后 iPhone 扫码或点原书签即可随时切换 Web 与密码网安（刷题 + 大题速成）。";
 
       if (location.protocol.startsWith("http") && !location.hostname.endsWith("github.io")) {
         try {
@@ -2858,7 +3106,7 @@
       copyBtn.onclick = async () => {
         try {
           await navigator.clipboard.writeText(urlInput.value.trim());
-          showToast("✓ Web 专场网页链接已复制");
+          showToast("✓ 双科通关台网页链接已复制");
         } catch (_) {
           urlInput.select();
           document.execCommand("copy");
@@ -2891,14 +3139,15 @@
           t: state.theme,
           a: state.activeSubjectId,
           av: state.activeView,
-          wt: state.tutorial.mastered,
+          wt: state.tutorials.web.mastered,
+          ct: state.tutorials.crypto.mastered,
           d: subjectsData
         };
         const code = "DSSYNC2:" + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
         syncArea.value = code;
         try {
           await navigator.clipboard.writeText(code);
-          if (syncFb) syncFb.textContent = "✓ Web 刷题与速成闯关同步码已生成并复制到剪贴板！";
+          if (syncFb) syncFb.textContent = "✓ Web 与密码网安（刷题 + 大题速成）同步码已生成并复制到剪贴板！";
         } catch (_) {
           syncArea.select();
           if (syncFb) syncFb.textContent = "✓ 进度同步码已生成，请全选复制下方文本框。";
@@ -2918,9 +3167,14 @@
           const data = JSON.parse(jsonStr);
           if (data.t === "light" || data.t === "dark") state.theme = data.t;
           if (data.a && SUBJECT_MAP.has(data.a)) state.activeSubjectId = data.a;
-          if (data.av === "web" || data.av === "tutorial") state.activeView = data.av;
+          if (data.av === "tutorial") state.activeView = "web_tutorial";
+          else if (["web", "web_tutorial", "crypto", "crypto_tutorial"].includes(data.av)) state.activeView = data.av;
+          state.activeSubjectId = (state.activeView === "crypto" || state.activeView === "crypto_tutorial") ? "crypto" : (SUBJECT_MAP.has(state.activeSubjectId) ? state.activeSubjectId : "web");
           if (data.wt && typeof data.wt === "object") {
-            Object.assign(state.tutorial.mastered, data.wt);
+            Object.assign(state.tutorials.web.mastered, data.wt);
+          }
+          if (data.ct && typeof data.ct === "object") {
+            Object.assign(state.tutorials.crypto.mastered, data.ct);
           }
           if (data.d && typeof data.d === "object") {
             SUBJECTS.forEach((s) => {
@@ -2936,7 +3190,7 @@
           }
           saveState();
           render();
-          if (syncFb) syncFb.textContent = "✓ Web 刷题得分、错题本、收藏与 12 关速成进度已同步到本机！";
+          if (syncFb) syncFb.textContent = "✓ Web 与密码网安刷题得分、错题本、收藏及大题速成进度已同步到本机！";
           showToast("✓ 进度同步成功");
         } catch (_) {
           if (syncFb) syncFb.textContent = "✕ 同步码解析失败，请检查是否复制完整。";
@@ -3009,7 +3263,7 @@
 
     if (mPrev) {
       mPrev.onclick = () => {
-        if (state.activeView === "tutorial") {
+        if (isTutorialView()) {
           const list = getFilteredTutorialStages();
           const st = getCurrentTutorialStage();
           const pos = st ? list.findIndex((s) => s.stageNo === st.stageNo) : -1;
@@ -3031,7 +3285,7 @@
     }
     if (mNext) {
       mNext.onclick = () => {
-        if (state.activeView === "tutorial") {
+        if (isTutorialView()) {
           const list = getFilteredTutorialStages();
           const st = getCurrentTutorialStage();
           const pos = st ? list.findIndex((s) => s.stageNo === st.stageNo) : -1;
@@ -3132,7 +3386,7 @@
         const dx = e.changedTouches[0].clientX - touchX;
         const dy = e.changedTouches[0].clientY - touchY;
         if (Math.abs(dx) >= 64 && Math.abs(dx) > Math.abs(dy) * 1.8) {
-          if (state.activeView === "tutorial") {
+          if (isTutorialView()) {
             const list = getFilteredTutorialStages();
             const st = getCurrentTutorialStage();
             const pos = st ? list.findIndex((s) => s.stageNo === st.stageNo) : -1;
@@ -3168,7 +3422,7 @@
 
     // 抽屉快捷抽题/速成按钮
     document.getElementById("qa-random20").onclick = () => {
-      if (state.activeView === "tutorial") {
+      if (isTutorialView()) {
         state.tutorial.cheatOpen = !state.tutorial.cheatOpen;
         setSheetOpen(false);
         render();
@@ -3182,9 +3436,10 @@
     };
 
     document.getElementById("qa-wrong").onclick = () => {
-      if (state.activeView === "tutorial") {
+      if (isTutorialView()) {
         state.tutorial.filter = "code";
-        state.tutorial.stageNo = 1;
+        const firstCode = getTutorialPack().stages.find((s) => s.kind === "code");
+        state.tutorial.stageNo = firstCode ? firstCode.stageNo : 1;
         setSheetOpen(false);
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3197,9 +3452,10 @@
     };
 
     document.getElementById("qa-short").onclick = () => {
-      if (state.activeView === "tutorial") {
+      if (isTutorialView()) {
         state.tutorial.filter = "short";
-        state.tutorial.stageNo = 6;
+        const firstShort = getTutorialPack().stages.find((s) => s.kind === "short");
+        state.tutorial.stageNo = firstShort ? firstShort.stageNo : 1;
         setSheetOpen(false);
         render();
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -3212,7 +3468,7 @@
     };
 
     document.getElementById("qa-reshuffle").onclick = () => {
-      if (state.activeView === "tutorial") {
+      if (isTutorialView()) {
         state.tutorial.inputMode = state.tutorial.inputMode === "tap" ? "type" : "tap";
         saveState();
         setSheetOpen(false);
@@ -3229,7 +3485,8 @@
     };
 
     document.getElementById("qa-reset-records").onclick = () => {
-      if (state.activeView === "tutorial") {
+      if (isTutorialView()) {
+        const pack = getTutorialPack();
         state.tutorial.mastered = {};
         state.tutorial.quizState = {};
         state.tutorial.stageNo = 1;
@@ -3237,7 +3494,7 @@
         saveState();
         setSheetOpen(false);
         render();
-        showToast("已重置 12 关速成通关记录");
+        showToast(`已重置 ${pack.stages.length} 关速成通关记录`);
         return;
       }
       const b = getBucket();
@@ -3259,7 +3516,7 @@
     document.addEventListener("keydown", (e) => {
       const tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "TEXTAREA") return;
-      if (state.activeView === "tutorial") {
+      if (isTutorialView()) {
         const list = getFilteredTutorialStages();
         const st = getCurrentTutorialStage();
         const pos = st ? list.findIndex((s) => s.stageNo === st.stageNo) : -1;

@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="Web通关台" />
+  <meta name="apple-mobile-web-app-title" content="双科通关台" />
   <meta name="format-detection" content="telephone=no" />
-  <title>Web考点通关台 · Web程序设计 210题刷题 &amp; 大题0基础速成</title>
+  <title>双科考点通关台 · Web程序设计 &amp; 密码学与网络安全（刷题 + 大题0基础速成）</title>
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -24,8 +24,8 @@
     <div class="header-inner">
       <div class="brand-area">
         <div class="brand-emblem" id="brand-emblem">&lt;/&gt;</div>
-        <h1 class="brand-title">Web考点通关台</h1>
-        <span class="brand-sub" id="brand-sub">Web程序设计 · 210 题全集 · 满分 200</span>
+        <h1 class="brand-title">双科考点通关台</h1>
+        <span class="brand-sub" id="brand-sub">Web程序设计 &amp; 密码学与网络安全 · 刷题与大题0基础速成</span>
       </div>
 
       <div class="status-pills" id="header-status-pills">
@@ -42,16 +42,16 @@
           <span id="pill-shuffle-text">选项随机洗牌 #1</span>
         </span>
         <span class="status-pill">
-          <span id="pill-progress-text"><span class="label-desktop">总进度 0 / 300</span><span class="label-mobile">进度 0/300</span></span>
+          <span id="pill-progress-text"><span class="label-desktop">总进度 0 / 144</span><span class="label-mobile">进度 0/144</span></span>
         </span>
         <span class="status-pill pill-score">
           <span class="dot-indicator"></span>
-          <span id="pill-score-text"><span class="label-desktop">当前得分 0.0 / 200.0</span><span class="label-mobile">得分 0.0/200.0</span></span>
+          <span id="pill-score-text"><span class="label-desktop">当前得分 0.0 / 134.0</span><span class="label-mobile">得分 0.0/134.0</span></span>
         </span>
       </div>
 
       <div class="header-actions">
-        <button type="button" class="icon-btn ios-entry-btn" id="btn-open-ios-modal" title="iPhone 扫码直连 / 添加主屏幕离线 App / Web刷题与速成进度互传">
+        <button type="button" class="icon-btn ios-entry-btn" id="btn-open-ios-modal" title="iPhone 扫码直连 / 添加主屏幕离线 App / Web与网安刷题及速成进度互传">
           <span>📱</span>
           <span class="label-desktop">iOS 手机端</span>
           <span class="label-mobile">App</span>
@@ -70,7 +70,7 @@
       <div class="mode-tabs" id="practice-mode-tabs" role="tablist" aria-label="复习模式切换">
         <button type="button" class="tab-btn active" data-mode="practice">◈ 随机刷题即时判分</button>
         <button type="button" class="tab-btn" data-mode="study">▤ 背题透视速览</button>
-        <button type="button" class="tab-btn" data-mode="exam">◷ 全真模拟考场 (200分)</button>
+        <button type="button" class="tab-btn" data-mode="exam">◷ 全真模拟考场 (134分)</button>
       </div>
 
       <div class="scope-filters" id="scope-filters" aria-label="题库抽取范围"></div>
@@ -80,7 +80,7 @@
   <!-- iOS Safari 首次打开时的紧凑单行安装提示条 -->
   <div class="ios-install-banner" id="ios-install-banner" style="display:none;">
     <div class="ios-banner-text">
-      <strong>📲 添加主屏幕</strong> · Web 210题 + 12关大题速成离线可学
+      <strong>📲 添加主屏幕</strong> · Web + 密码与网安（刷题 &amp; 大题速成）离线可学
     </div>
     <div class="ios-banner-btns">
       <button type="button" class="mini-btn banner-guide-btn" id="btn-banner-guide">步骤</button>
@@ -165,8 +165,8 @@
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <h3 class="modal-title" id="ios-modal-title">📱 iOS 手机版 · Web考点扫码与离线中心</h3>
-          <p class="modal-sub">Web程序设计 (210题精析) + 大题0基础速成 (12关闯关 &amp; 49题填空词卡) · 支持关机云端直连与离线 App</p>
+          <h3 class="modal-title" id="ios-modal-title">📱 iOS 手机版 · 双科考点扫码与离线中心</h3>
+          <p class="modal-sub">Web程序设计 (144题精校 + 12关速成) &amp; 密码学与网络安全 (123题精校 + 18关计算论述速成 &amp; 25题简答词卡) · 关机云端直连与离线 App</p>
         </div>
         <button type="button" class="modal-close-btn" id="btn-close-ios-modal" aria-label="关闭弹窗">✕</button>
       </div>
@@ -191,14 +191,14 @@
               <button type="button" class="btn-secondary btn-compact" id="btn-copy-ios-url">复制链接</button>
             </div>
             <div class="server-hint-line" id="ios-server-status-hint">
-              提示：iPhone 打开相机对准左侧二维码即可直接进入 Web 专场手机版。
+              提示：iPhone 打开相机对准左侧二维码即可直接进入 Web + 网安双科四模式手机版。
             </div>
 
             <div class="ios-pwa-steps">
               <div class="pwa-steps-title">🍏 iPhone (iOS Safari) 变身原生全屏离线 App 三步法</div>
               <div class="pwa-step-item">
                 <span class="step-num">1</span>
-                <span>用 iPhone <strong>相机扫码</strong>（若已装旧版，打开刷新一次即自动热更新为最新 Web 专场）</span>
+                <span>用 iPhone <strong>相机扫码</strong>（若已装旧版，打开刷新一次即自动热更新为最新 Web + 网安双科四模式版）</span>
               </div>
               <div class="pwa-step-item">
                 <span class="step-num">2</span>
@@ -216,7 +216,7 @@
       <!-- Tab 2: 电脑 ↔ iPhone 刷题与速成进度互传 -->
       <div class="modal-pane" id="ios-pane-sync" style="display:none;">
         <p class="sync-desc">
-          无需注册账号：一键打包导出<strong>《Web程序设计》210 题作答得分、错题本、收藏以及 12 关大题 0 基础速成通关记录</strong>，发到手机粘贴导入即可无缝接力。
+          无需注册账号：一键打包导出<strong>《Web程序设计》(144题 + 12关速成) 与《密码学与网络安全》(123题 + 18关速成) 的作答得分、错题本、收藏及大题通关记录</strong>，发到手机粘贴导入即可无缝接力。
         </p>
         <div class="sync-actions-row">
           <button type="button" class="btn-primary btn-compact" id="btn-export-sync">⇄ 生成并复制进度码</button>
@@ -236,13 +236,13 @@
       <!-- Tab 3: 单文件便携离线包 -->
       <div class="modal-pane" id="ios-pane-portable" style="display:none;">
         <div class="portable-card">
-          <div class="portable-title">📦 零网络依赖 · Web 210题 + 12关大题速成单文件离线版</div>
+          <div class="portable-title">📦 零网络依赖 · Web + 密码与网安（刷题 &amp; 大题0基础速成）单文件离线版</div>
           <p class="sync-desc">
-            已将《Web程序设计》(210题全集精析 + 智能评分) 与「Web大题0基础速成教学页」(12关喂饭拆解 + 49题填空词卡) 全量打包进单个轻量 <code>.html</code> 文件。支持 <strong>AirDrop 隔空投送</strong>、<strong>iCloud「文件」App</strong> 或任意浏览器离线秒开。
+            已将《Web程序设计》(144题精校 + 12关速成 + 49题填空词卡) 与《密码学与网络安全》(123题精校 + 18关计算论述速成 + 25题简答词卡) 全量打包进单个轻量 <code>.html</code> 文件。支持 <strong>AirDrop 隔空投送</strong>、<strong>iCloud「文件」App</strong> 或任意浏览器离线秒开。
           </p>
           <div class="portable-btns">
-            <a class="btn-primary btn-compact link-btn" href="./linux-review-portable.html" download="Web考点通关台-210题刷题+大题0基础速成-离线版.html" id="btn-download-portable">
-              ⬇ 下载 Web 专场单文件离线版 (.html)
+            <a class="btn-primary btn-compact link-btn" href="./linux-review-portable.html" download="双科考点通关台-Web与网安刷题+大题0基础速成-离线版.html" id="btn-download-portable">
+              ⬇ 下载 Web + 网安双科单文件离线版 (.html)
             </a>
           </div>
         </div>
@@ -271,7 +271,9 @@
   <div class="mobile-toast" id="mobile-toast" aria-live="polite"></div>
 
   <script src="./data/subject_web.js"></script>
+  <script src="./data/subject_crypto.js"></script>
   <script src="./data/web_tutorial.js"></script>
+  <script src="./data/crypto_tutorial.js"></script>
   <script src="./data/questions.js"></script>
   <script src="./js/grader.js"></script>
   <script src="./js/qrcode-svg.js"></script>
