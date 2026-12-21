@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="三科通关台" />
+  <meta name="apple-mobile-web-app-title" content="Web通关台" />
   <meta name="format-detection" content="telephone=no" />
-  <title>三科考点通关台 · 路由交换 &amp; 密码网安 &amp; Web程序设计智能评分复习系统</title>
+  <title>Web考点通关台 · Web程序设计 210题刷题 &amp; 大题0基础速成</title>
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -19,13 +19,13 @@
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
-  <!-- 顶部状态与三科切换导航栏 -->
+  <!-- 顶部状态与 Web 专场双栏切换导航栏 -->
   <header class="top-header">
     <div class="header-inner">
       <div class="brand-area">
-        <div class="brand-emblem" id="brand-emblem">⇄</div>
-        <h1 class="brand-title">三科考点通关台</h1>
-        <span class="brand-sub" id="brand-sub">路由与交换 · 300 题全集 · 满分 200</span>
+        <div class="brand-emblem" id="brand-emblem">&lt;/&gt;</div>
+        <h1 class="brand-title">Web考点通关台</h1>
+        <span class="brand-sub" id="brand-sub">Web程序设计 · 210 题全集 · 满分 200</span>
       </div>
 
       <div class="status-pills" id="header-status-pills">
@@ -51,7 +51,7 @@
       </div>
 
       <div class="header-actions">
-        <button type="button" class="icon-btn ios-entry-btn" id="btn-open-ios-modal" title="iPhone 扫码直连 / 添加主屏幕离线 App / 三科刷题进度互传">
+        <button type="button" class="icon-btn ios-entry-btn" id="btn-open-ios-modal" title="iPhone 扫码直连 / 添加主屏幕离线 App / Web刷题与速成进度互传">
           <span>📱</span>
           <span class="label-desktop">iOS 手机端</span>
           <span class="label-mobile">App</span>
@@ -67,7 +67,7 @@
   <!-- 模式切换与动态题型抽题过滤器 -->
   <div class="control-bar-wrap">
     <div class="control-bar">
-      <div class="mode-tabs" role="tablist" aria-label="复习模式切换">
+      <div class="mode-tabs" id="practice-mode-tabs" role="tablist" aria-label="复习模式切换">
         <button type="button" class="tab-btn active" data-mode="practice">◈ 随机刷题即时判分</button>
         <button type="button" class="tab-btn" data-mode="study">▤ 背题透视速览</button>
         <button type="button" class="tab-btn" data-mode="exam">◷ 全真模拟考场 (200分)</button>
@@ -80,7 +80,7 @@
   <!-- iOS Safari 首次打开时的紧凑单行安装提示条 -->
   <div class="ios-install-banner" id="ios-install-banner" style="display:none;">
     <div class="ios-banner-text">
-      <strong>📲 添加主屏幕</strong> · 三科 633 题断网离线可刷
+      <strong>📲 添加主屏幕</strong> · Web 210题 + 12关大题速成离线可学
     </div>
     <div class="ios-banner-btns">
       <button type="button" class="mini-btn banner-guide-btn" id="btn-banner-guide">步骤</button>
@@ -160,20 +160,20 @@
     </button>
   </nav>
 
-  <!-- iOS 手机端扫码直连 / 主屏幕安装 / 三科进度互传模态框 -->
+  <!-- iOS 手机端扫码直连 / 主屏幕安装 / Web 专场进度互传模态框 -->
   <div class="modal-backdrop" id="ios-modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="ios-modal-title">
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <h3 class="modal-title" id="ios-modal-title">📱 iOS 手机版 · 三科扫码与离线中心</h3>
-          <p class="modal-sub">路由交换 (300题) + 密码网安 (123题) + Web程序设计 (210题) · 支持关机云端直连与离线 App</p>
+          <h3 class="modal-title" id="ios-modal-title">📱 iOS 手机版 · Web考点扫码与离线中心</h3>
+          <p class="modal-sub">Web程序设计 (210题精析) + 大题0基础速成 (12关闯关 &amp; 49题填空词卡) · 支持关机云端直连与离线 App</p>
         </div>
         <button type="button" class="modal-close-btn" id="btn-close-ios-modal" aria-label="关闭弹窗">✕</button>
       </div>
 
       <div class="modal-tabs" role="tablist">
         <button type="button" class="modal-tab active" data-ios-tab="connect">① 扫码装桌面</button>
-        <button type="button" class="modal-tab" data-ios-tab="sync">② 三科进度互传</button>
+        <button type="button" class="modal-tab" data-ios-tab="sync">② 进度互传</button>
         <button type="button" class="modal-tab" data-ios-tab="portable">③ 离线单文件</button>
       </div>
 
@@ -191,14 +191,14 @@
               <button type="button" class="btn-secondary btn-compact" id="btn-copy-ios-url">复制链接</button>
             </div>
             <div class="server-hint-line" id="ios-server-status-hint">
-              提示：iPhone 打开相机对准左侧二维码即可直接进入三科手机版。
+              提示：iPhone 打开相机对准左侧二维码即可直接进入 Web 专场手机版。
             </div>
 
             <div class="ios-pwa-steps">
               <div class="pwa-steps-title">🍏 iPhone (iOS Safari) 变身原生全屏离线 App 三步法</div>
               <div class="pwa-step-item">
                 <span class="step-num">1</span>
-                <span>用 iPhone <strong>相机扫码</strong>（若已装旧版，打开刷新一次即自动热更新为最新三科）</span>
+                <span>用 iPhone <strong>相机扫码</strong>（若已装旧版，打开刷新一次即自动热更新为最新 Web 专场）</span>
               </div>
               <div class="pwa-step-item">
                 <span class="step-num">2</span>
@@ -206,26 +206,26 @@
               </div>
               <div class="pwa-step-item">
                 <span class="step-num">3</span>
-                <span>上滑菜单点 <strong>「添加到主屏幕」</strong> → 点 <strong>「添加」</strong>，此后断网/关电脑也能随时切换三科刷满 633 题！</span>
+                <span>上滑菜单点 <strong>「添加到主屏幕」</strong> → 点 <strong>「添加」</strong>，此后断网/关电脑也能随时刷题与闯关背大题！</span>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Tab 2: 电脑 ↔ iPhone 三科刷题进度互传 -->
+      <!-- Tab 2: 电脑 ↔ iPhone 刷题与速成进度互传 -->
       <div class="modal-pane" id="ios-pane-sync" style="display:none;">
         <p class="sync-desc">
-          无需注册账号：一键打包导出<strong>《路由与交换》+《密码学与网安》+《Web程序设计》三门科目的全部作答得分、错题本与收藏</strong>，发到手机粘贴导入即可无缝接力。
+          无需注册账号：一键打包导出<strong>《Web程序设计》210 题作答得分、错题本、收藏以及 12 关大题 0 基础速成通关记录</strong>，发到手机粘贴导入即可无缝接力。
         </p>
         <div class="sync-actions-row">
-          <button type="button" class="btn-primary btn-compact" id="btn-export-sync">⇄ 生成并复制三科进度码</button>
+          <button type="button" class="btn-primary btn-compact" id="btn-export-sync">⇄ 生成并复制进度码</button>
           <button type="button" class="btn-secondary btn-compact" id="btn-import-sync">✓ 导入下方进度码</button>
         </div>
         <textarea
           id="ios-sync-textarea"
           class="sync-code-textarea"
-          placeholder="点击上方「生成」导出三科进度码，或在此粘贴另一台设备的进度码后点「导入」..."
+          placeholder="点击上方「生成」导出进度同步码，或在此粘贴另一台设备的进度码后点「导入」..."
           autocapitalize="none"
           autocorrect="off"
           spellcheck="false"
@@ -236,13 +236,13 @@
       <!-- Tab 3: 单文件便携离线包 -->
       <div class="modal-pane" id="ios-pane-portable" style="display:none;">
         <div class="portable-card">
-          <div class="portable-title">📦 零网络依赖 · 三科 633 题单文件 iOS 离线便携版</div>
+          <div class="portable-title">📦 零网络依赖 · Web 210题 + 12关大题速成单文件离线版</div>
           <p class="sync-desc">
-            已将《路由与交换技术》(300题，含内嵌路由表与 5 张拓扑图)、《密码学与网络安全》(123题) 与《Web程序设计》(210题，含全选项逐项拆解与同类变式) 全量打包进单个 <code>.html</code> 文件。支持 <strong>AirDrop 隔空投送</strong>、<strong>iCloud「文件」App</strong> 或任意浏览器离线直接打开。
+            已将《Web程序设计》(210题全集精析 + 智能评分) 与「Web大题0基础速成教学页」(12关喂饭拆解 + 49题填空词卡) 全量打包进单个轻量 <code>.html</code> 文件。支持 <strong>AirDrop 隔空投送</strong>、<strong>iCloud「文件」App</strong> 或任意浏览器离线秒开。
           </p>
           <div class="portable-btns">
-            <a class="btn-primary btn-compact link-btn" href="./linux-review-portable.html" download="三科考点通关台-路由交换-密码网安-Web程序设计-离线版.html" id="btn-download-portable">
-              ⬇ 下载三科单文件离线版 (.html)
+            <a class="btn-primary btn-compact link-btn" href="./linux-review-portable.html" download="Web考点通关台-210题刷题+大题0基础速成-离线版.html" id="btn-download-portable">
+              ⬇ 下载 Web 专场单文件离线版 (.html)
             </a>
           </div>
         </div>
@@ -270,9 +270,8 @@
   <!-- 轻量触控反馈 Toast -->
   <div class="mobile-toast" id="mobile-toast" aria-live="polite"></div>
 
-  <script src="./data/subject_network.js"></script>
-  <script src="./data/subject_crypto.js"></script>
   <script src="./data/subject_web.js"></script>
+  <script src="./data/web_tutorial.js"></script>
   <script src="./data/questions.js"></script>
   <script src="./js/grader.js"></script>
   <script src="./js/qrcode-svg.js"></script>

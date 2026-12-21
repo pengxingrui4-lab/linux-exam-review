@@ -11,17 +11,152 @@
   const LETTERS = ["A", "B", "C", "D", "E", "F", "G", "H"];
   const CHOICE_TYPES = new Set(["single", "multiple", "judge"]);
   const SUBJECTIVE_TYPES = new Set(["short", "config", "calc", "essay", "code"]);
+  const TUTORIAL = window.WEB_TUTORIAL_DATA || { stages: [], blankCheatSheet: { groups: [] } };
+  const TUT_STAGES = Array.isArray(TUTORIAL.stages) ? TUTORIAL.stages : [];
+  const TUT_STAGE_BY_NO = new Map(TUT_STAGES.map((st) => [Number(st.stageNo), st]));
+  const TUT_STAGE_BY_QID = new Map(TUT_STAGES.map((st) => [Number(st.questionId), st]));
+  const CIRCLED_NUMS = ["①", "②", "③", "④", "⑤", "⑥"];
 
   // 全局与按科目隔离状态
   const state = {
     theme: "dark",
-    activeSubjectId: SUBJECTS[0] ? SUBJECTS[0].id : "network",
+    activeSubjectId: SUBJECTS[0] ? SUBJECTS[0].id : "web",
+    activeView: "tutorial", // 'web' (210题刷题台) | 'tutorial' (12关Web大题0基础速成页)
     mode: "practice", // 'practice' | 'study' | 'exam'
     sheetOpen: false,
     lastFocusedInput: null,
     examTimerId: null,
-    bySubject: {}
+    rawSavedBySubject: {},
+    bySubject: {},
+    tutorial: {
+      stageNo: 1,
+      filter: "all", // 'all' | 'code' | 'short' | 'todo'
+      inputMode: "tap", // 'tap' | 'type'
+      mastered: {},
+      quizState: {},
+      shortMaskKw: false,
+      shortRevealedKw: {},
+      cheatOpen: false,
+      cheatGroup: "all",
+      cheatMasked: true,
+      cheatRevealed: {}
+    }
   };
+
+  function escapeHtml(str) {
+    return String(str == null ? "" : str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  function getFilteredTutorialStages() {
+    const f = state.tutorial.filter;
+    if (f === "code") return TUT_STAGES.filter((s) => s.kind === "code");
+    if (f === "short") return TUT_STAGES.filter((s) => s.kind === "short");
+    if (f === "todo") return TUT_STAGES.filter((s) => !state.tutorial.mastered[s.stageNo]);
+    return TUT_STAGES;
+  }
+
+  function getCurrentTutorialStage() {
+    const list = getFilteredTutorialStages();
+    const exact = list.find((s) => s.stageNo === Number(state.tutorial.stageNo));
+    if (exact) return exact;
+    if (list.length > 0) {
+      state.tutorial.stageNo = list[0].stageNo;
+      return list[0];
+    }
+    return TUT_STAGE_BY_NO.get(Number(state.tutorial.stageNo)) || TUT_STAGES[0] || null;
+  }
+
+  function computeTutorialStats() {
+    let total = TUT_STAGES.length;
+    let done = 0;
+    let codeTotal = 0;
+    let codeDone = 0;
+    let shortTotal = 0;
+    let shortDone = 0;
+    TUT_STAGES.forEach((s) => {
+      const ok = Boolean(state.tutorial.mastered[s.stageNo]);
+      if (ok) done += 1;
+      if (s.kind === "code") {
+        codeTotal += 1;
+        if (ok) codeDone += 1;
+      } else {
+        shortTotal += 1;
+        if (ok) shortDone += 1;
+      }
+    });
+    return { total, done, todo: Math.max(0, total - done), codeTotal, codeDone, shortTotal, shortDone };
+  }
+
+  function isTutorialBlankMatch(blankDef, rawVal) {
+    const v = String(rawVal == null ? "" : rawVal).trim();
+    if (!v || !blankDef) return false;
+    const norm = (x) => String(x).trim().replace(/\s+/g, " ");
+    const vNorm = norm(v);
+    const list = Array.isArray(blankDef.accepted) && blankDef.accepted.length
+      ? blankDef.accepted
+      : [blankDef.answer];
+    return list.some((cand) => {
+      const cNorm = norm(cand);
+      return vNorm === cNorm || vNorm.replace(/\s+/g, "") === cNorm.replace(/\s+/g, "");
+    });
+  }
+
+  function getStageQuizState(stage) {
+    const key = String(stage.stageNo);
+    const blanks = (stage.quiz && stage.quiz.blanks) || [];
+    if (!state.tutorial.quizState[key]) {
+      const pool = (stage.quiz && stage.quiz.wordPool) ? window.ReviewGrader.shuffleArray(stage.quiz.wordPool.slice()) : [];
+      state.tutorial.quizState[key] = {
+        values: blanks.map(() => ""),
+        activeSlot: 0,
+        wrongSlot: -1,
+        wrongMsg: "",
+        checkedType: false,
+        pool
+      };
+    }
+    return state.tutorial.quizState[key];
+  }
+
+  function jumpToTutorialStage(stageNo) {
+    if (state.mode === "exam") {
+      stopExamTimer();
+      state.mode = "practice";
+    }
+    state.activeView = "tutorial";
+    state.tutorial.filter = "all";
+    state.tutorial.stageNo = Number(stageNo) || 1;
+    setSheetOpen(false);
+    document.body.classList.remove("header-compact");
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  function jumpToWebQuestion(questionId) {
+    const subj = SUBJECT_MAP.get("web") || SUBJECTS[0];
+    if (!subj) return;
+    state.activeSubjectId = subj.id;
+    state.activeView = "web";
+    const bucket = getBucket(subj.id);
+    let idx = bucket.deckIds.indexOf(Number(questionId));
+    if (idx === -1) {
+      buildDeck("all", false, subj.id);
+      idx = bucket.deckIds.indexOf(Number(questionId));
+    }
+    if (idx !== -1) bucket.currentIndex = idx;
+    setSheetOpen(false);
+    document.body.classList.remove("header-compact");
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    showToast(`已定位至题库 #${questionId}，可直接在下方默写并智能评分`);
+  }
 
   /** 初始化单个科目的隔离状态桶 */
   function createSubjectBucket(subj) {
@@ -81,6 +216,22 @@
     showToast._tid = setTimeout(() => el.classList.remove("show"), 1600);
   }
 
+  function centerChildHorizontally(container, child, behavior = "instant") {
+    if (!container || !child) return;
+    const cRect = container.getBoundingClientRect();
+    const elRect = child.getBoundingClientRect();
+    const targetLeft = container.scrollLeft + (elRect.left - cRect.left) - (cRect.width - elRect.width) / 2;
+    container.scrollTo({ left: Math.max(0, targetLeft), behavior });
+  }
+
+  function centerChildVertically(container, child, behavior = "instant") {
+    if (!container || !child) return;
+    const cRect = container.getBoundingClientRect();
+    const elRect = child.getBoundingClientRect();
+    const targetTop = container.scrollTop + (elRect.top - cRect.top) - (cRect.height - elRect.height) / 2;
+    container.scrollTo({ top: Math.max(0, targetTop), behavior });
+  }
+
   function setSheetOpen(open) {
     state.sheetOpen = Boolean(open);
     const drawer = document.getElementById("answer-sheet-drawer");
@@ -89,9 +240,10 @@
     if (backdrop) backdrop.classList.toggle("open", state.sheetOpen);
     if (state.sheetOpen) {
       setTimeout(() => {
-        const curCell = document.querySelector("#question-matrix .matrix-cell.m-current");
-        if (curCell) {
-          curCell.scrollIntoView({ block: "center", behavior: "instant" });
+        const matrixBox = document.getElementById("question-matrix");
+        const curCell = document.querySelector("#question-matrix .matrix-cell.m-current, #question-matrix .tut-dir-item.is-current");
+        if (matrixBox && curCell) {
+          centerChildVertically(matrixBox, curCell, "instant");
         }
       }, 45);
     }
@@ -206,8 +358,22 @@
         if (parsed.theme === "light" || parsed.theme === "dark") state.theme = parsed.theme;
         if (parsed.activeSubjectId && SUBJECT_MAP.has(parsed.activeSubjectId)) {
           state.activeSubjectId = parsed.activeSubjectId;
+        } else if (SUBJECTS[0]) {
+          state.activeSubjectId = SUBJECTS[0].id;
+        }
+        if (parsed.activeView === "web" || parsed.activeView === "tutorial") {
+          state.activeView = parsed.activeView;
+        }
+        if (parsed.webTutorial && typeof parsed.webTutorial === "object") {
+          const wt = parsed.webTutorial;
+          if (wt.mastered && typeof wt.mastered === "object") state.tutorial.mastered = wt.mastered;
+          if (Number(wt.stageNo) >= 1 && Number(wt.stageNo) <= TUT_STAGES.length) {
+            state.tutorial.stageNo = Number(wt.stageNo);
+          }
+          if (wt.inputMode === "tap" || wt.inputMode === "type") state.tutorial.inputMode = wt.inputMode;
         }
         if (parsed.bySubject && typeof parsed.bySubject === "object") {
+          state.rawSavedBySubject = parsed.bySubject;
           SUBJECTS.forEach((subj) => {
             const saved = parsed.bySubject[subj.id];
             const bucket = state.bySubject[subj.id];
@@ -230,10 +396,10 @@
     syncThemeAndAccentMeta();
   }
 
-  /** 保存双科存档至 localStorage */
+  /** 保存存档至 localStorage（100% 无损保留历史科目记录 + 持久化 0 基础速成进度） */
   function saveState() {
     try {
-      const serializedBuckets = {};
+      const serializedBuckets = Object.assign({}, state.rawSavedBySubject || {});
       SUBJECTS.forEach((subj) => {
         const b = state.bySubject[subj.id];
         if (b) {
@@ -249,7 +415,13 @@
         JSON.stringify({
           theme: state.theme,
           activeSubjectId: state.activeSubjectId,
-          bySubject: serializedBuckets
+          activeView: state.activeView,
+          bySubject: serializedBuckets,
+          webTutorial: {
+            stageNo: state.tutorial.stageNo,
+            inputMode: state.tutorial.inputMode,
+            mastered: state.tutorial.mastered
+          }
         })
       );
     } catch (_) {}
@@ -525,91 +697,119 @@
     document.querySelectorAll(".mode-tabs, .scope-filters, .status-pills, .matrix-jump-bar, .ios-symbol-bar").forEach(attachScrollFadeMask);
   }
 
-  /** 渲染顶栏多科目一键切换器（带实时独立进度，iOS 窄屏三科紧凑对齐零挤压） */
+  /** 渲染顶栏 Web 专场双栏切换器（「💻 Web刷题 210」 ⇄ 「🎓 Web大题0基础速成 12」） */
   function renderSubjectSwitcher() {
     const box = document.getElementById("subject-switcher");
     if (!box) return;
-    const isNarrow = window.innerWidth <= 440;
-    const isTriNarrow = isNarrow && SUBJECTS.length >= 3;
-    const fallbackCompact = { network: "路由", crypto: "密码", web: "Web" };
-    box.innerHTML = SUBJECTS.map((s) => {
-      const isActive = s.id === state.activeSubjectId;
-      const prog = computeSubjectGlobalProgress(s.id);
-      const cls = `subj-tab-btn ${isActive ? "active accent-" + (s.accent || "sky") : ""}`;
-      const dispName = isTriNarrow
-        ? (s.mobileName || fallbackCompact[s.id] || s.shortName)
-        : (isNarrow ? s.shortName : s.name);
-      return `
-        <button type="button" role="tab" aria-selected="${isActive}" class="${cls}" data-subject-id="${s.id}" title="${s.name}（已完成 ${prog.done} / ${prog.total} 题）">
-          <span class="subj-tab-main">${s.icon} ${dispName}</span>
-          <span class="subj-tab-meta">${prog.done}/${prog.total}</span>
-        </button>
-      `;
-    }).join("");
+    const isNarrow = window.innerWidth <= 460;
+    const webSubj = SUBJECT_MAP.get("web") || SUBJECTS[0];
+    const webProg = webSubj ? computeSubjectGlobalProgress(webSubj.id) : { done: 0, total: 210 };
+    const tutStats = computeTutorialStats();
 
-    box.querySelectorAll("[data-subject-id]").forEach((btn) => {
+    const isWebActive = state.activeView === "web";
+    const isTutActive = state.activeView === "tutorial";
+
+    const webTitle = isNarrow ? "Web刷题" : "Web程序设计刷题";
+    const tutTitle = isNarrow ? "Web大题速成" : "Web大题 · 0基础速成教学";
+
+    box.innerHTML = `
+      <button type="button" role="tab" aria-selected="${isWebActive}" class="subj-tab-btn ${isWebActive ? "active accent-emerald" : ""}" data-view-tab="web" title="《Web程序设计》210 题刷题与模拟考场（已完成 ${webProg.done} / ${webProg.total} 题）">
+        <span class="subj-tab-main">💻 ${webTitle}</span>
+        <span class="subj-tab-meta">${webProg.done}/${webProg.total}</span>
+      </button>
+      <button type="button" role="tab" aria-selected="${isTutActive}" class="subj-tab-btn ${isTutActive ? "active accent-tutorial" : ""}" data-view-tab="tutorial" title="Web 大题与代码题 0 基础喂饭级速成教学页（已掌握 ${tutStats.done} / ${tutStats.total} 关）">
+        <span class="subj-tab-main">🎓 ${tutTitle}</span>
+        <span class="subj-tab-meta">${tutStats.done}/${tutStats.total}</span>
+      </button>
+    `;
+
+    box.querySelectorAll("[data-view-tab]").forEach((btn) => {
       btn.onclick = () => {
-        const nextId = btn.getAttribute("data-subject-id");
-        if (!nextId || nextId === state.activeSubjectId) return;
+        const nextView = btn.getAttribute("data-view-tab");
+        if (!nextView || nextView === state.activeView) return;
         if (state.mode === "exam") {
           stopExamTimer();
           state.mode = "practice";
         }
-        state.activeSubjectId = nextId;
+        state.activeView = nextView;
         setSheetOpen(false);
+        document.body.classList.remove("header-compact");
         saveState();
         render();
-        showToast(`已切换至：${getActiveSubject().name}`);
+        window.scrollTo({ top: 0, behavior: "instant" });
+        showToast(nextView === "tutorial" ? "已进入：Web 大题 0 基础速成教学页" : "已切回：《Web程序设计》210 题刷题台");
       };
     });
   }
 
-  /** 渲染顶栏（100% 耦合当前激活科目的统计数字） */
+  /** 渲染顶栏（100% 耦合当前激活视图：刷题台 vs 0 基础速成页） */
   function renderHeader(stats) {
     const subj = getActiveSubject();
     const bucket = getBucket();
     const isMobile = window.innerWidth <= 480;
+    const isTut = state.activeView === "tutorial";
 
     const emblemEl = document.getElementById("brand-emblem");
-    if (emblemEl) emblemEl.textContent = subj.badgeText || "⇄";
     const subEl = document.getElementById("brand-sub");
-    if (subEl) subEl.textContent = `${subj.shortName} · ${subj.subtitle || "123 题精校"}`;
-
-    const modeNames = isMobile
-      ? {
-          practice: "随机刷题",
-          study: "背题速览",
-          exam: bucket.examSubmitted ? "模拟考(已交)" : "模拟考场"
-        }
-      : {
-          practice: "随机抽题刷题模式",
-          study: "背题透视速览模式",
-          exam: bucket.examSubmitted ? "全真模拟考（已交卷）" : "全真模拟考场（作答中）"
-        };
-
-    document.getElementById("pill-mode-text").textContent = modeNames[state.mode];
-    document.getElementById("pill-shuffle-text").textContent = `选项随机洗牌 #${bucket.shuffleSeedCount}`;
-    document.getElementById("pill-progress-text").textContent = isMobile
-      ? `进度 ${stats.answeredCount}/${stats.deckTotal}`
-      : `总进度 ${stats.answeredCount} / ${stats.deckTotal}`;
-
-    const scorePill = document.getElementById("pill-score-text");
-    if (state.mode === "exam" && !bucket.examSubmitted) {
-      scorePill.textContent = isMobile
-        ? `满分 ${stats.totalMaxScore.toFixed(0)}`
-        : `交卷后判分（满分 ${stats.totalMaxScore.toFixed(1)}）`;
-    } else {
-      scorePill.textContent = isMobile
-        ? `得分 ${stats.earnedScore.toFixed(1)}/${stats.totalMaxScore.toFixed(1)}`
-        : `当前得分 ${stats.earnedScore.toFixed(1)} / ${stats.totalMaxScore.toFixed(1)}`;
-    }
-
+    const shuffleWrap = document.getElementById("pill-shuffle-wrap");
     const timerWrap = document.getElementById("pill-timer-wrap");
-    if (state.mode === "exam") {
-      timerWrap.style.display = "inline-flex";
-      document.getElementById("exam-timer-val").textContent = formatTime(bucket.examSeconds);
+
+    if (isTut) {
+      const tStats = computeTutorialStats();
+      if (emblemEl) emblemEl.textContent = "🎓";
+      if (subEl) subEl.textContent = "大题0基础速成 · 12 关喂饭拆解 · 含49题填空词卡";
+      document.getElementById("pill-mode-text").textContent = isMobile ? "0基础闯关" : "0基础喂饭闯关教学";
+      if (shuffleWrap) {
+        shuffleWrap.style.display = "";
+        document.getElementById("pill-shuffle-text").textContent = `编程 ${tStats.codeDone}/${tStats.codeTotal} · 简答 ${tStats.shortDone}/${tStats.shortTotal}`;
+      }
+      document.getElementById("pill-progress-text").textContent = isMobile
+        ? `关卡 ${state.tutorial.stageNo}/${tStats.total}`
+        : `当前第 ${state.tutorial.stageNo} / ${tStats.total} 关`;
+      document.getElementById("pill-score-text").textContent = isMobile
+        ? `通关 ${tStats.done}/${tStats.total}`
+        : `已掌握 ${tStats.done} / ${tStats.total} 关`;
+      if (timerWrap) timerWrap.style.display = "none";
     } else {
-      timerWrap.style.display = "none";
+      if (emblemEl) emblemEl.textContent = subj.badgeText || "</>";
+      if (subEl) subEl.textContent = `${subj.shortName} · ${subj.subtitle || "210 题全集"}`;
+      if (shuffleWrap) shuffleWrap.style.display = "";
+
+      const modeNames = isMobile
+        ? {
+            practice: "随机刷题",
+            study: "背题速览",
+            exam: bucket.examSubmitted ? "模拟考(已交)" : "模拟考场"
+          }
+        : {
+            practice: "随机抽题刷题模式",
+            study: "背题透视速览模式",
+            exam: bucket.examSubmitted ? "全真模拟考（已交卷）" : "全真模拟考场（作答中）"
+          };
+
+      document.getElementById("pill-mode-text").textContent = modeNames[state.mode];
+      document.getElementById("pill-shuffle-text").textContent = `选项随机洗牌 #${bucket.shuffleSeedCount}`;
+      document.getElementById("pill-progress-text").textContent = isMobile
+        ? `进度 ${stats.answeredCount}/${stats.deckTotal}`
+        : `总进度 ${stats.answeredCount} / ${stats.deckTotal}`;
+
+      const scorePill = document.getElementById("pill-score-text");
+      if (state.mode === "exam" && !bucket.examSubmitted) {
+        scorePill.textContent = isMobile
+          ? `满分 ${stats.totalMaxScore.toFixed(0)}`
+          : `交卷后判分（满分 ${stats.totalMaxScore.toFixed(1)}）`;
+      } else {
+        scorePill.textContent = isMobile
+          ? `得分 ${stats.earnedScore.toFixed(1)}/${stats.totalMaxScore.toFixed(1)}`
+          : `当前得分 ${stats.earnedScore.toFixed(1)} / ${stats.totalMaxScore.toFixed(1)}`;
+      }
+
+      if (state.mode === "exam") {
+        timerWrap.style.display = "inline-flex";
+        document.getElementById("exam-timer-val").textContent = formatTime(bucket.examSeconds);
+      } else {
+        timerWrap.style.display = "none";
+      }
     }
 
     const themeBtn = document.getElementById("btn-toggle-theme");
@@ -619,10 +819,81 @@
       : (isNarrow ? "☾ 暗夜" : "☾ 极客暗夜");
   }
 
-  /** 动态渲染当前科目的模式与题型筛选胶囊栏 */
+  /** 动态渲染模式栏与横向范围/关卡胶囊栏 */
   function renderControlBar(stats) {
     const subj = getActiveSubject();
     const bucket = getBucket();
+    const modeTabsEl = document.getElementById("practice-mode-tabs");
+    const scopeContainer = document.getElementById("scope-filters");
+    if (!scopeContainer) return;
+
+    let tutTabsEl = document.getElementById("tutorial-filter-tabs");
+    if (!tutTabsEl && modeTabsEl && modeTabsEl.parentNode) {
+      tutTabsEl = document.createElement("div");
+      tutTabsEl.id = "tutorial-filter-tabs";
+      tutTabsEl.className = "mode-tabs";
+      tutTabsEl.setAttribute("role", "tablist");
+      tutTabsEl.setAttribute("aria-label", "大题速成分类筛选");
+      modeTabsEl.parentNode.insertBefore(tutTabsEl, modeTabsEl);
+    }
+
+    if (state.activeView === "tutorial") {
+      if (modeTabsEl) modeTabsEl.style.display = "none";
+      if (tutTabsEl) {
+        tutTabsEl.style.display = "";
+        const tStats = computeTutorialStats();
+        const fList = [
+          { key: "all", text: `◈ 全部大题 (${tStats.total})` },
+          { key: "code", text: `🔥 代码编程 (${tStats.codeTotal})` },
+          { key: "short", text: `⚡ 简答口诀 (${tStats.shortTotal})` },
+          { key: "todo", text: `○ 待攻克 (${tStats.todo})` }
+        ];
+        tutTabsEl.innerHTML = fList
+          .map((item) => `<button type="button" class="tab-btn ${state.tutorial.filter === item.key ? "active" : ""}" data-tut-filter="${item.key}">${item.text}</button>`)
+          .join("");
+        tutTabsEl.querySelectorAll("[data-tut-filter]").forEach((btn) => {
+          btn.onclick = () => {
+            state.tutorial.filter = btn.getAttribute("data-tut-filter");
+            const list = getFilteredTutorialStages();
+            if (list.length && !list.some((s) => s.stageNo === state.tutorial.stageNo)) {
+              state.tutorial.stageNo = list[0].stageNo;
+            }
+            render();
+          };
+        });
+      }
+
+      const visibleStages = getFilteredTutorialStages();
+      const curStage = getCurrentTutorialStage();
+      scopeContainer.innerHTML = (visibleStages.length ? visibleStages : TUT_STAGES)
+        .map((st) => {
+          const isCur = curStage && st.stageNo === curStage.stageNo;
+          const isDone = Boolean(state.tutorial.mastered[st.stageNo]);
+          return `<button type="button" class="tab-btn ${isCur ? "active" : ""}" data-tut-stage="${st.stageNo}">第${st.stageNo}关: ${escapeHtml(st.shortLabel.replace(/^\d+\.\s*/, ""))}${isDone ? " ✓" : ""}</button>`;
+        })
+        .join("");
+
+      scopeContainer.querySelectorAll("[data-tut-stage]").forEach((btn) => {
+        btn.onclick = () => {
+          state.tutorial.stageNo = Number(btn.getAttribute("data-tut-stage"));
+          saveState();
+          render();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          const activeBtn = scopeContainer.querySelector(`[data-tut-stage="${state.tutorial.stageNo}"]`);
+          if (activeBtn) {
+            centerChildHorizontally(scopeContainer, activeBtn, "smooth");
+          }
+        };
+      });
+      requestAnimationFrame(() => {
+        const activeBtn = scopeContainer.querySelector(".tab-btn.active");
+        if (activeBtn) centerChildHorizontally(scopeContainer, activeBtn, "instant");
+      });
+      return;
+    }
+
+    if (tutTabsEl) tutTabsEl.style.display = "none";
+    if (modeTabsEl) modeTabsEl.style.display = "";
 
     const subjBankMax = window.ReviewGrader.round1(
       (subj.questions || []).reduce((acc, item) => acc + (item.score || 0), 0)
@@ -637,9 +908,6 @@
         btn.classList.add(m === "exam" ? "exam-active" : "active");
       }
     });
-
-    const scopeContainer = document.getElementById("scope-filters");
-    if (!scopeContainer) return;
 
     const pills = [
       { key: "all", text: `全卷乱序 (${stats.bankTotal})` }
@@ -666,9 +934,13 @@
         render();
         const activeBtn = scopeContainer.querySelector(`[data-scope="${sc}"]`);
         if (activeBtn) {
-          activeBtn.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+          centerChildHorizontally(scopeContainer, activeBtn, "smooth");
         }
       };
+    });
+    requestAnimationFrame(() => {
+      const activeBtn = scopeContainer.querySelector(".tab-btn.active");
+      if (activeBtn) centerChildHorizontally(scopeContainer, activeBtn, "instant");
     });
   }
 
@@ -677,7 +949,7 @@
     const bucket = getBucket();
     const subj = getActiveSubject();
     const container = document.getElementById("exam-report-slot");
-    if (state.mode !== "exam" || !bucket.examSubmitted) {
+    if (state.activeView === "tutorial" || state.mode !== "exam" || !bucket.examSubmitted) {
       container.innerHTML = "";
       return;
     }
@@ -748,7 +1020,585 @@
   }
 
   /** 渲染中央当前试题卡片 */
+  function formatTutorialFastPointHtml(rawStr, stageNo, lineIdx) {
+    let kwCounter = 0;
+    const escaped = escapeHtml(rawStr);
+    const withCode = escaped.replace(/`([^`]+)`/g, '<code class="tut-inline-code">$1</code>');
+    return withCode.replace(/\*\*([^*]+)\*\*/g, (_, word) => {
+      const kId = `${stageNo}-${lineIdx}-${kwCounter++}`;
+      if (!state.tutorial.shortMaskKw) {
+        return `<mark class="mem-kw">${word}</mark>`;
+      }
+      const isOpen = Boolean(state.tutorial.shortRevealedKw[kId]);
+      return isOpen
+        ? `<button type="button" class="tut-kw-mask is-open" data-tut-kw="${kId}" title="再次点击合上">${word}</button>`
+        : `<button type="button" class="tut-kw-mask" data-tut-kw="${kId}" title="点击翻开核对关键词">🔒 点此翻词</button>`;
+    });
+  }
+
+  function buildBlankCheatDrawerHtml() {
+    const sheet = TUTORIAL.blankCheatSheet;
+    if (!sheet || !Array.isArray(sheet.groups)) return "";
+    const isOpen = Boolean(state.tutorial.cheatOpen);
+    const curGroup = state.tutorial.cheatGroup || "all";
+    const isMasked = Boolean(state.tutorial.cheatMasked);
+
+    let bodyHtml = "";
+    if (isOpen) {
+      const allCount = sheet.groups.reduce((acc, g) => acc + g.items.length, 0);
+      const groupTabs = [
+        { key: "all", label: `全部 (${allCount})` },
+        ...sheet.groups.map((g) => ({ key: g.key, label: `${g.label} (${g.items.length})` }))
+      ];
+
+      const visibleItems = [];
+      sheet.groups.forEach((g) => {
+        if (curGroup === "all" || curGroup === g.key) {
+          g.items.forEach((it, idx) => {
+            visibleItems.push({ gKey: g.key, idx, item: it });
+          });
+        }
+      });
+
+      const cardsHtml = visibleItems
+        .map(({ gKey, idx, item }) => {
+          const rId = `${gKey}-${idx}`;
+          const isRev = Boolean(state.tutorial.cheatRevealed[rId]);
+          const ansHtml = (!isMasked || isRev)
+            ? `<code class="tut-blank-ans" data-cheat-rev="${rId}" style="${isMasked ? "cursor:pointer;" : ""}" title="${isMasked ? "点击重新遮住" : ""}">${escapeHtml(item.ans)}</code>`
+            : `<button type="button" class="tut-blank-mask-btn" data-cheat-rev="${rId}">🔒 轻点翻看英文答案</button>`;
+          return `
+            <div class="tut-blank-item">
+              <div class="tut-blank-cue">${escapeHtml(item.cue)}</div>
+              <div class="tut-blank-ans-row">
+                ${ansHtml}
+                <span class="tut-blank-note">${escapeHtml(item.note || "")}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+
+      bodyHtml = `
+        <div class="tut-blank-body">
+          <div class="tut-blank-toolbar">
+            <div class="tut-blank-groups">
+              ${groupTabs.map((t) => `<button type="button" class="tut-mini-pill ${curGroup === t.key ? "active" : ""}" data-cheat-group="${t.key}">${escapeHtml(t.label)}</button>`).join("")}
+            </div>
+            <button type="button" class="tut-mini-pill ${isMasked ? "is-mask-on" : ""}" id="btn-toggle-cheat-mask">
+              ${isMasked ? "👁 显示全部答案" : "🙈 遮住答案自测"}
+            </button>
+          </div>
+          <div class="tut-vocab-grid">${cardsHtml}</div>
+        </div>
+      `;
+    }
+
+    return `
+      <section class="tut-blank-card" aria-label="49道填空题必背英文词速查小抄">
+        <button type="button" class="tut-blank-toggle-head" id="btn-toggle-blank-cheat" aria-expanded="${isOpen}">
+          <div class="tut-blank-head-left">
+            <span class="tut-blank-head-title">${escapeHtml(sheet.title)}</span>
+            <span class="tut-blank-head-sub">${escapeHtml(sheet.subtitle)}</span>
+          </div>
+          <span class="tut-blank-head-pill">${isOpen ? "▲ 收起词卡" : "▼ 展开背词"}</span>
+        </button>
+        ${bodyHtml}
+      </section>
+    `;
+  }
+
+  function calcVisualCh(str) {
+    let w = 0;
+    for (const ch of String(str || "")) {
+      w += ch.charCodeAt(0) > 127 ? 2 : 1;
+    }
+    return w;
+  }
+
+  function renderTutorialQuizLineHtml(lineStr, stage, qState) {
+    const blanks = (stage.quiz && stage.quiz.blanks) || [];
+    const isTap = state.tutorial.inputMode === "tap";
+    const parts = String(lineStr).split(/(\{\{\d+\}\})/g);
+    const inner = parts
+      .map((part) => {
+        const m = part.match(/^\{\{(\d+)\}\}$/);
+        if (!m) return escapeHtml(part);
+        const idx = Number(m[1]);
+        const bDef = blanks[idx];
+        const val = qState.values[idx] || "";
+        const matched = isTutorialBlankMatch(bDef, val);
+        const numTag = CIRCLED_NUMS[idx] || `(${idx + 1})`;
+
+        if (isTap) {
+          if (val && matched) {
+            return `<button type="button" class="tut-slot-btn is-filled" data-tut-slot="${idx}" title="点击清空重选">✓ ${escapeHtml(val)}</button>`;
+          }
+          let cls = "tut-slot-btn";
+          if (qState.wrongSlot === idx) cls += " is-wrong";
+          else if (qState.activeSlot === idx) cls += " is-active";
+          return `<button type="button" class="tut-slot-btn ${cls}" data-tut-slot="${idx}">填空 ${numTag}</button>`;
+        }
+
+        let icls = "tut-slot-input";
+        if (val && matched) icls += " is-correct";
+        else if (qState.checkedType && !matched) icls += " is-wrong";
+        const phText = `手打空${numTag}`;
+        const chWidth = Math.max(calcVisualCh(val), calcVisualCh(bDef && bDef.answer), calcVisualCh(phText), 10) + 5;
+        return `<input type="text" class="${icls}" style="width:${chWidth}ch;" data-tut-input="${idx}" value="${escapeHtml(val)}" placeholder="${phText}" autocapitalize="none" autocorrect="off" spellcheck="false" />`;
+      })
+      .join("");
+    return `<div class="tut-quiz-line">${inner}</div>`;
+  }
+
+  function renderTutorialView() {
+    const container = document.getElementById("question-card-slot");
+    const list = getFilteredTutorialStages();
+    const blankDrawerHtml = buildBlankCheatDrawerHtml();
+
+    if (state.tutorial.filter === "todo" && list.length === 0) {
+      container.innerHTML = `
+        <div class="tut-wrap">
+          ${blankDrawerHtml}
+          <article class="tut-stage-card" style="text-align:center;padding:42px 20px;">
+            <div style="font-size:22px;font-weight:700;color:var(--accent-emerald);margin-bottom:8px;">🎉 恭喜！全部 12 道 Web 主观大题已通关！</div>
+            <p style="color:var(--text-secondary);margin:0 auto 18px;max-width:460px;">5 道综合编程偷鸡骨架与 7 道极简大白话简答题已全部点亮，现在可切回「💻 Web刷题」进行全真默写检验，或复盘任意关卡。</p>
+            <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+              <button type="button" class="btn-primary" id="btn-tut-show-all">📚 查看全部 12 关</button>
+              <button type="button" class="btn-secondary" id="btn-tut-go-practice">💻 去 Web 题库刷题</button>
+            </div>
+          </article>
+        </div>
+      `;
+      bindBlankCheatEvents();
+      const allBtn = document.getElementById("btn-tut-show-all");
+      if (allBtn) {
+        allBtn.onclick = () => {
+          state.tutorial.filter = "all";
+          render();
+        };
+      }
+      const goPracBtn = document.getElementById("btn-tut-go-practice");
+      if (goPracBtn) {
+        goPracBtn.onclick = () => {
+          state.activeView = "web";
+          saveState();
+          render();
+        };
+      }
+      return;
+    }
+
+    const stage = getCurrentTutorialStage();
+    if (!stage) return;
+    const qState = getStageQuizState(stage);
+    const blanks = (stage.quiz && stage.quiz.blanks) || [];
+    const allQuizMatched = blanks.length > 0 && blanks.every((b, idx) => isTutorialBlankMatch(b, qState.values[idx]));
+    if (allQuizMatched && !state.tutorial.mastered[stage.stageNo]) {
+      state.tutorial.mastered[stage.stageNo] = true;
+      saveState();
+    }
+    const isMastered = Boolean(state.tutorial.mastered[stage.stageNo]);
+    const padNo = String(stage.stageNo).padStart(2, "0");
+    const curPosInList = list.findIndex((s) => s.stageNo === stage.stageNo);
+    const hasPrev = curPosInList > 0;
+    const hasNext = curPosInList !== -1 && curPosInList < list.length - 1;
+
+    const radarChipsHtml = (stage.copyFromPrompt || [])
+      .map((c) => `<div class="tut-token-chip"><code>${escapeHtml(c.token)}</code><span>${escapeHtml(c.meaning)}</span></div>`)
+      .join("");
+
+    let coreTeachHtml = "";
+    if (stage.kind === "code") {
+      const segsHtml = (stage.codeBlocks || [])
+        .map((seg) => `
+          <div class="tut-code-segment">
+            <pre class="tut-code-pre"><code>${escapeHtml(seg.code)}</code></pre>
+            <span class="tut-explain-pill tone-${seg.tone || "emerald"}">${escapeHtml(seg.badge)}</span>
+          </div>
+        `)
+        .join("");
+
+      const vocabHtml = (stage.vocabCards || [])
+        .map((vc) => `
+          <div class="tut-word-card">
+            <div class="tut-word-main">${escapeHtml(vc.word)}</div>
+            <div class="tut-word-split">${escapeHtml(vc.splitHint)}</div>
+            <div class="tut-word-mem">${escapeHtml(vc.memory)}</div>
+          </div>
+        `)
+        .join("");
+
+      coreTeachHtml = `
+        <section class="tut-skeleton-section">
+          <div class="tut-section-head">
+            <span class="tut-sec-title">🦴 保分偷鸡骨架 &amp; 人话拆解</span>
+            <button type="button" class="tut-mini-pill" id="btn-tut-copy-skeleton">📋 复制保分代码</button>
+          </div>
+          <div class="tut-cheat-tip"><strong>💡 0基础偷鸡省词秘籍：</strong>${escapeHtml(stage.cheatTip)}</div>
+          <div class="tut-code-stack">${segsHtml}</div>
+        </section>
+        <section class="tut-skeleton-section">
+          <div class="tut-section-head">
+            <span class="tut-sec-title">🧠 本关唯一要背的真生词（30 秒拆词记牢）</span>
+          </div>
+          <div class="tut-word-cards">${vocabHtml}</div>
+        </section>
+      `;
+    } else {
+      const analogy = stage.analogy || {};
+      const fastLinesHtml = (stage.fastPoints || [])
+        .map((line, lIdx) => `<div class="tut-fast-item">${formatTutorialFastPointHtml(line, stage.stageNo, lIdx)}</div>`)
+        .join("");
+
+      coreTeachHtml = `
+        <section class="tut-analogy-box">
+          <div class="tut-analogy-title">${escapeHtml(analogy.icon || "💡")} ${escapeHtml(analogy.title || "0 基础秒懂比喻")}</div>
+          <p class="tut-analogy-text">${escapeHtml(analogy.text || "")}</p>
+        </section>
+        <section class="tut-fast-box">
+          <div class="tut-section-head">
+            <span class="memory-tagline">💡 速记：${escapeHtml(stage.mnemonic || "")}</span>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="tut-mini-pill ${state.tutorial.shortMaskKw ? "is-mask-on" : ""}" id="btn-tut-mask-kw">
+                ${state.tutorial.shortMaskKw ? "👁 显示全部采分词" : "🙈 遮住绿词抽背"}
+              </button>
+              <button type="button" class="tut-mini-pill" id="btn-tut-copy-skeleton">📋 复制速背版</button>
+            </div>
+          </div>
+          <div class="tut-fast-list">${fastLinesHtml}</div>
+        </section>
+      `;
+    }
+
+    const quizLinesHtml = ((stage.quiz && stage.quiz.templateLines) || [])
+      .map((ln) => renderTutorialQuizLineHtml(ln, stage, qState))
+      .join("");
+
+    const usedCounts = {};
+    qState.values.forEach((v, idx) => {
+      if (v && isTutorialBlankMatch(blanks[idx], v)) {
+        usedCounts[v] = (usedCounts[v] || 0) + 1;
+      }
+    });
+    const seenPoolUsed = {};
+    const isTap = state.tutorial.inputMode === "tap";
+
+    const poolOrTypeActionsHtml = isTap
+      ? `<div class="tut-word-pool">
+          ${qState.pool.map((word) => {
+            const usedSoFar = seenPoolUsed[word] || 0;
+            const isUsed = usedCounts[word] && usedSoFar < usedCounts[word];
+            if (isUsed) seenPoolUsed[word] = usedSoFar + 1;
+            return `<button type="button" class="tut-pool-chip ${isUsed ? "is-used" : ""}" data-tut-word="${escapeHtml(word)}" ${isUsed ? "disabled" : ""}>${escapeHtml(word)}</button>`;
+          }).join("")}
+        </div>`
+      : `<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+          <button type="button" class="btn-primary btn-compact" id="btn-tut-check-type">✓ 核对手打拼写</button>
+          <button type="button" class="btn-secondary btn-compact" id="btn-tut-fill-answer">👁 填入标准词对照</button>
+        </div>`;
+
+    const wrongTipHtml = qState.wrongMsg
+      ? `<div class="tut-quiz-feedback">${escapeHtml(qState.wrongMsg)}</div>`
+      : "";
+
+    const passBannerHtml = allQuizMatched
+      ? `
+        <div class="tut-pass-banner">
+          <span class="tut-pass-text">🎉 太稳了！第 ${stage.stageNo} 关核心采分词已全部默写正确（已自动标为掌握）！</span>
+          <div class="tut-pass-actions">
+            ${hasNext ? `<button type="button" class="btn-primary btn-compact" id="btn-tut-banner-next">下一关 →</button>` : ""}
+            <button type="button" class="btn-secondary btn-compact" id="btn-tut-banner-goto-q">↗ 去原题库 #${stage.questionId} 评分器试手</button>
+          </div>
+        </div>
+      `
+      : "";
+
+    container.innerHTML = `
+      <div class="tut-wrap">
+        ${blankDrawerHtml}
+
+        <article class="tut-stage-card">
+          <header class="tut-stage-header">
+            <div class="tut-stage-title-wrap">
+              <span class="tut-stage-num">${padNo}</span>
+              <h2 class="tut-stage-title">第 ${stage.stageNo} 关 · ${escapeHtml(stage.title)} (#${stage.questionId})</h2>
+            </div>
+            <div class="tut-stage-badges">
+              <span class="tut-tag-pill">${escapeHtml(stage.examTag)} · ${stage.score.toFixed(1)}分</span>
+              <span class="tut-tag-pill ${isMastered ? "is-mastered" : ""}">${isMastered ? "✓ 已掌握" : "○ 学习中"}</span>
+            </div>
+          </header>
+
+          <div class="tut-goal-box">
+            <strong>🎯 0基础人话目标：</strong>${escapeHtml(stage.plainGoal)}
+          </div>
+
+          <section class="tut-radar-box">
+            <div class="tut-section-head">
+              <span class="tut-badge-amber">✂️ 卷面可直抄</span>
+              <span class="tut-radar-hint">题干已印好，考场直接照抄，省背一半！</span>
+            </div>
+            <div class="tut-token-chips">${radarChipsHtml}</div>
+          </section>
+
+          ${coreTeachHtml}
+
+          <section class="tut-quiz-box">
+            <div class="tut-section-head">
+              <span class="tut-sec-title">🎯 点词默写通关</span>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="tut-mini-pill ${isTap ? "active" : ""}" data-tut-imode="tap">👆 点词填空</button>
+                <button type="button" class="tut-mini-pill ${!isTap ? "active" : ""}" data-tut-imode="type">⌨️ 手打默写</button>
+                <button type="button" class="tut-mini-pill" id="btn-tut-reset-quiz">↺ 重练本关</button>
+              </div>
+            </div>
+            <div class="tut-quiz-prompt">${escapeHtml((stage.quiz && stage.quiz.promptTitle) || "")}</div>
+            <div class="tut-quiz-template">${quizLinesHtml}</div>
+            ${wrongTipHtml}
+            ${poolOrTypeActionsHtml}
+            ${passBannerHtml}
+          </section>
+
+          <div class="q-footer-nav">
+            <div class="nav-group nav-prev-next-group">
+              <button type="button" class="btn-secondary" id="btn-tut-prev" ${!hasPrev ? "disabled" : ""}>← 上一关</button>
+              <button type="button" class="btn-secondary" id="btn-tut-next" ${!hasNext ? "disabled" : ""}>下一关 →</button>
+            </div>
+            <div class="nav-group">
+              <button type="button" class="${isMastered ? "btn-secondary" : "btn-primary"}" id="btn-tut-toggle-master">
+                ${isMastered ? "✓ 已掌握（点击取消）" : "✓ 标记本关已掌握"}
+              </button>
+              <button type="button" class="btn-secondary" id="btn-tut-goto-bank">↗ 去原题 #${stage.questionId} 实战默写</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    `;
+
+    bindBlankCheatEvents();
+    bindTutorialStageEvents(stage, qState, list, curPosInList);
+  }
+
+  function bindBlankCheatEvents() {
+    const toggleBtn = document.getElementById("btn-toggle-blank-cheat");
+    if (toggleBtn) {
+      toggleBtn.onclick = () => {
+        state.tutorial.cheatOpen = !state.tutorial.cheatOpen;
+        render();
+      };
+    }
+    const maskBtn = document.getElementById("btn-toggle-cheat-mask");
+    if (maskBtn) {
+      maskBtn.onclick = () => {
+        state.tutorial.cheatMasked = !state.tutorial.cheatMasked;
+        state.tutorial.cheatRevealed = {};
+        render();
+      };
+    }
+    document.querySelectorAll("[data-cheat-group]").forEach((btn) => {
+      btn.onclick = () => {
+        state.tutorial.cheatGroup = btn.getAttribute("data-cheat-group");
+        render();
+      };
+    });
+    document.querySelectorAll("[data-cheat-rev]").forEach((el) => {
+      el.onclick = () => {
+        if (!state.tutorial.cheatMasked) return;
+        const rId = el.getAttribute("data-cheat-rev");
+        state.tutorial.cheatRevealed[rId] = !state.tutorial.cheatRevealed[rId];
+        render();
+      };
+    });
+  }
+
+  function bindTutorialStageEvents(stage, qState, list, curPosInList) {
+    const blanks = (stage.quiz && stage.quiz.blanks) || [];
+
+    const copyBtn = document.getElementById("btn-tut-copy-skeleton");
+    if (copyBtn) {
+      copyBtn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(stage.rawSkeleton || "");
+          showToast("✓ 保分骨架已复制，可直接去题库粘贴或背诵！");
+        } catch (_) {
+          showToast("复制完成");
+        }
+      };
+    }
+
+    const maskKwBtn = document.getElementById("btn-tut-mask-kw");
+    if (maskKwBtn) {
+      maskKwBtn.onclick = () => {
+        state.tutorial.shortMaskKw = !state.tutorial.shortMaskKw;
+        state.tutorial.shortRevealedKw = {};
+        render();
+      };
+    }
+
+    document.querySelectorAll("[data-tut-kw]").forEach((btn) => {
+      btn.onclick = () => {
+        const kId = btn.getAttribute("data-tut-kw");
+        state.tutorial.shortRevealedKw[kId] = !state.tutorial.shortRevealedKw[kId];
+        render();
+      };
+    });
+
+    document.querySelectorAll("[data-tut-imode]").forEach((btn) => {
+      btn.onclick = () => {
+        const m = btn.getAttribute("data-tut-imode");
+        if (m === state.tutorial.inputMode) return;
+        state.tutorial.inputMode = m;
+        qState.wrongSlot = -1;
+        qState.wrongMsg = "";
+        saveState();
+        render();
+      };
+    });
+
+    const resetBtn = document.getElementById("btn-tut-reset-quiz");
+    if (resetBtn) {
+      resetBtn.onclick = () => {
+        delete state.tutorial.quizState[String(stage.stageNo)];
+        render();
+      };
+    }
+
+    // 点词模式：点击空位激活或清空已填项
+    document.querySelectorAll("[data-tut-slot]").forEach((btn) => {
+      btn.onclick = () => {
+        const sIdx = Number(btn.getAttribute("data-tut-slot"));
+        if (qState.values[sIdx]) {
+          qState.values[sIdx] = "";
+        }
+        qState.activeSlot = sIdx;
+        qState.wrongSlot = -1;
+        qState.wrongMsg = "";
+        render();
+      };
+    });
+
+    // 点词模式：点击词池胶囊填入当前激活槽位
+    document.querySelectorAll("[data-tut-word]").forEach((chip) => {
+      chip.onclick = () => {
+        const word = chip.getAttribute("data-tut-word");
+        let targetIdx = qState.activeSlot;
+        if (targetIdx < 0 || targetIdx >= blanks.length || isTutorialBlankMatch(blanks[targetIdx], qState.values[targetIdx])) {
+          targetIdx = blanks.findIndex((b, idx) => !isTutorialBlankMatch(b, qState.values[idx]));
+        }
+        if (targetIdx === -1) return;
+
+        if (isTutorialBlankMatch(blanks[targetIdx], word)) {
+          qState.values[targetIdx] = blanks[targetIdx].answer;
+          qState.wrongSlot = -1;
+          qState.wrongMsg = "";
+          const nextOpen = blanks.findIndex((b, idx) => !isTutorialBlankMatch(b, qState.values[idx]));
+          qState.activeSlot = nextOpen === -1 ? targetIdx : nextOpen;
+          if (nextOpen === -1) {
+            state.tutorial.mastered[stage.stageNo] = true;
+            saveState();
+            showToast(`🎉 第 ${stage.stageNo} 关默写全对，已点亮掌握！`);
+          }
+          render();
+        } else {
+          qState.wrongSlot = targetIdx;
+          qState.wrongMsg = `✕ 「${word}」不是填空 ${CIRCLED_NUMS[targetIdx] || targetIdx + 1} 的采分词（注意避开易混干扰项），再选一个！`;
+          render();
+        }
+      };
+    });
+
+    // 手打模式输入框绑定
+    document.querySelectorAll("[data-tut-input]").forEach((inp) => {
+      inp.oninput = () => {
+        const idx = Number(inp.getAttribute("data-tut-input"));
+        qState.values[idx] = inp.value;
+        const ansStr = (blanks[idx] && blanks[idx].answer) || "";
+        const nextCh = Math.max(calcVisualCh(inp.value), calcVisualCh(ansStr), 10) + 5;
+        inp.style.width = `${nextCh}ch`;
+        const ok = isTutorialBlankMatch(blanks[idx], inp.value);
+        inp.classList.toggle("is-correct", ok);
+        if (ok) inp.classList.remove("is-wrong");
+        const allOk = blanks.every((b, i) => isTutorialBlankMatch(b, qState.values[i]));
+        if (allOk) {
+          state.tutorial.mastered[stage.stageNo] = true;
+          saveState();
+          render();
+          showToast(`🎉 第 ${stage.stageNo} 关手打拼写全对！`);
+        }
+      };
+    });
+
+    const checkTypeBtn = document.getElementById("btn-tut-check-type");
+    if (checkTypeBtn) {
+      checkTypeBtn.onclick = () => {
+        qState.checkedType = true;
+        const wrongCount = blanks.filter((b, i) => !isTutorialBlankMatch(b, qState.values[i])).length;
+        qState.wrongMsg = wrongCount > 0 ? `还有 ${wrongCount} 个空拼写未命中（红框处），可对照上方骨架修正或点「填入标准词对照」。` : "";
+        render();
+      };
+    }
+
+    const fillAnsBtn = document.getElementById("btn-tut-fill-answer");
+    if (fillAnsBtn) {
+      fillAnsBtn.onclick = () => {
+        qState.values = blanks.map((b) => b.answer);
+        qState.wrongMsg = "";
+        qState.checkedType = false;
+        render();
+      };
+    }
+
+    const goPrev = () => {
+      if (curPosInList > 0) {
+        state.tutorial.stageNo = list[curPosInList - 1].stageNo;
+        saveState();
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    };
+    const goNext = () => {
+      if (curPosInList !== -1 && curPosInList < list.length - 1) {
+        state.tutorial.stageNo = list[curPosInList + 1].stageNo;
+        saveState();
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+    };
+
+    const prevBtn = document.getElementById("btn-tut-prev");
+    const nextBtn = document.getElementById("btn-tut-next");
+    const bannerNext = document.getElementById("btn-tut-banner-next");
+    if (prevBtn) prevBtn.onclick = goPrev;
+    if (nextBtn) nextBtn.onclick = goNext;
+    if (bannerNext) bannerNext.onclick = goNext;
+
+    const toggleMasterBtn = document.getElementById("btn-tut-toggle-master");
+    if (toggleMasterBtn) {
+      toggleMasterBtn.onclick = () => {
+        if (state.tutorial.mastered[stage.stageNo]) {
+          delete state.tutorial.mastered[stage.stageNo];
+          showToast(`已将第 ${stage.stageNo} 关重置为学习中`);
+        } else {
+          state.tutorial.mastered[stage.stageNo] = true;
+          showToast(`✓ 已标记第 ${stage.stageNo} 关掌握`);
+        }
+        saveState();
+        render();
+      };
+    }
+
+    const gotoBankBtn = document.getElementById("btn-tut-goto-bank");
+    const bannerGotoBtn = document.getElementById("btn-tut-banner-goto-q");
+    if (gotoBankBtn) gotoBankBtn.onclick = () => jumpToWebQuestion(stage.questionId);
+    if (bannerGotoBtn) bannerGotoBtn.onclick = () => jumpToWebQuestion(stage.questionId);
+  }
+
   function renderQuestionCard() {
+    if (state.activeView === "tutorial") {
+      renderTutorialView();
+      return;
+    }
     const subj = getActiveSubject();
     const bucket = getBucket();
     const container = document.getElementById("question-card-slot");
@@ -954,6 +1804,10 @@
       q.figureDirect || (subj.id === "network" && q.type === "calc" && Array.isArray(q.table))
     );
     const feedbackHtml = showFeedback ? buildFeedbackHtml(q, rec, optOrder, isStudy) : "";
+    const linkedStage = TUT_STAGE_BY_QID.get(Number(q.id));
+    const tutJumpChipHtml = linkedStage
+      ? `<button type="button" class="q-tut-jump-btn" id="btn-jump-tut-stage" data-target-stage="${linkedStage.stageNo}">🎓 第${linkedStage.stageNo}关·0基础喂饭拆解</button>`
+      : "";
 
     container.innerHTML = `
       <article class="question-card">
@@ -963,6 +1817,7 @@
             <span class="badge-cat">${q.category || subj.shortName}</span>
             ${multiHint}
             ${shuffleBadge}
+            ${tutJumpChipHtml}
           </div>
           <div class="q-actions-top">
             <span style="font-size:13px;color:var(--text-secondary);">抽题序号 ${bucket.currentIndex + 1} / ${bucket.deckIds.length}</span>
@@ -1318,6 +2173,13 @@
       };
     }
 
+    const tutJumpBtn = document.getElementById("btn-jump-tut-stage");
+    if (tutJumpBtn) {
+      tutJumpBtn.onclick = () => {
+        jumpToTutorialStage(Number(tutJumpBtn.getAttribute("data-target-stage")));
+      };
+    }
+
     const prevBtn = document.getElementById("btn-prev-q");
     const nextBtn = document.getElementById("btn-next-q");
     if (prevBtn) {
@@ -1569,6 +2431,76 @@
 
   /** 渲染右侧/抽屉答题卡矩阵与分类统计 */
   function renderSidebar(stats) {
+    const matrixEl = document.getElementById("question-matrix");
+    const jumpBarEl = document.getElementById("matrix-jump-bar");
+    const subHintEl = document.getElementById("sidebar-sub-hint");
+    const breakdownEl = document.getElementById("stats-breakdown");
+    const qaRandom = document.getElementById("qa-random20");
+    const qaWrong = document.getElementById("qa-wrong");
+    const qaShort = document.getElementById("qa-short");
+    const qaReshuffle = document.getElementById("qa-reshuffle");
+    const qaReset = document.getElementById("qa-reset-records");
+
+    if (state.activeView === "tutorial") {
+      const tStats = computeTutorialStats();
+      const curStage = getCurrentTutorialStage();
+      document.getElementById("sidebar-matrix-title").textContent = `Web大题速成 · 闯关目录 (${tStats.total} 关)`;
+      if (subHintEl) subHintEl.textContent = "前5关代码编程 · 后7关简答口诀 · 点击直达";
+      document.getElementById("leg-correct").textContent = `已掌握 ${tStats.done}`;
+      document.getElementById("leg-partial").textContent = `编程 ${tStats.codeDone}/${tStats.codeTotal}`;
+      document.getElementById("leg-wrong").textContent = `简答 ${tStats.shortDone}/${tStats.shortTotal}`;
+      document.getElementById("leg-unans").textContent = `待攻克 ${tStats.todo}`;
+
+      if (jumpBarEl) {
+        jumpBarEl.style.display = "none";
+        jumpBarEl.innerHTML = "";
+      }
+
+      matrixEl.classList.add("is-tutorial-list");
+      matrixEl.innerHTML = TUT_STAGES.map((st) => {
+        const isCur = curStage && st.stageNo === curStage.stageNo;
+        const isDone = Boolean(state.tutorial.mastered[st.stageNo]);
+        return `
+          <button type="button" class="tut-dir-item ${isCur ? "is-current" : ""} ${isDone ? "is-done" : ""}" data-tut-dir="${st.stageNo}">
+            <div class="tut-dir-left">
+              <span class="tut-dir-title">第${st.stageNo}关 · ${escapeHtml(st.title)}</span>
+              <span class="tut-dir-sub">${st.kind === "code" ? "🔥 代码编程" : "⚡ 简答口诀"} · 对应题库 #${st.questionId}（${st.score.toFixed(1)} 分）</span>
+            </div>
+            <span class="tut-dir-status">${isDone ? "✓ 已掌握" : "○ 待闯关"}</span>
+          </button>
+        `;
+      }).join("");
+
+      matrixEl.querySelectorAll("[data-tut-dir]").forEach((btn) => {
+        btn.onclick = () => {
+          jumpToTutorialStage(Number(btn.getAttribute("data-tut-dir")));
+        };
+      });
+
+      if (qaRandom) qaRandom.textContent = state.tutorial.cheatOpen ? "📑 收起49题填空词卡" : "📑 展开49题填空词卡";
+      if (qaWrong) qaWrong.textContent = "🔥 专练 5 道代码编程题";
+      if (qaShort) qaShort.textContent = "⚡ 专背 7 道简答口诀题";
+      if (qaReshuffle) qaReshuffle.textContent = state.tutorial.inputMode === "tap" ? "⌨️ 切换为手打默写" : "👆 切换为点词填空";
+      if (qaReset) qaReset.textContent = "✕ 清空 12 关速成通关记录重练";
+
+      if (breakdownEl) {
+        breakdownEl.innerHTML = `
+          <div class="stat-line"><span>综合编程大题 (5关 · 22.5分)</span><strong>已通 ${tStats.codeDone} / ${tStats.codeTotal} 关</strong></div>
+          <div class="stat-line"><span>简答口诀大题 (7关 · 21.0分)</span><strong>已通 ${tStats.shortDone} / ${tStats.shortTotal} 关</strong></div>
+          <div class="stat-line"><span>填空英文词速查 (49题)</span><strong>32 组必考词可翻牌</strong></div>
+        `;
+      }
+      return;
+    }
+
+    matrixEl.classList.remove("is-tutorial-list");
+    if (subHintEl) subHintEl.textContent = "题号为本卷序号 · 点击直达";
+    if (qaRandom) qaRandom.textContent = "⇄ 随机快抽 20 题";
+    if (qaWrong) qaWrong.textContent = "⊘ 仅刷错题/薄弱";
+    if (qaShort) qaShort.textContent = "✦ 主观题评分特训";
+    if (qaReshuffle) qaReshuffle.textContent = "↻ 重排题序与选项";
+    if (qaReset) qaReset.textContent = "✕ 清空当前科目作答记录重刷";
+
     const subj = getActiveSubject();
     const bucket = getBucket();
     document.getElementById("sidebar-matrix-title").textContent = `${subj.shortName} · 答题卡 (${stats.deckTotal} 题)`;
@@ -1577,8 +2509,6 @@
     document.getElementById("leg-wrong").textContent = `错题 ${stats.wrongCount}`;
     document.getElementById("leg-unans").textContent = `未答 ${stats.unansweredCount}`;
 
-    const matrixEl = document.getElementById("question-matrix");
-    const jumpBarEl = document.getElementById("matrix-jump-bar");
     const isExamRunning = state.mode === "exam" && !bucket.examSubmitted;
 
     // 300 题大矩阵分段速跳栏（定位当前题 / 首道未答 / 各题型首题）
@@ -1629,11 +2559,11 @@
             const targetCell = matrixEl.querySelector(`[data-jump-idx="${targetIdx}"]`);
             matrixEl.querySelectorAll(".m-pulse-target").forEach((c) => c.classList.remove("m-pulse-target"));
             if (targetCell) {
-              targetCell.scrollIntoView({ block: "center", behavior: "smooth" });
+              centerChildVertically(matrixEl, targetCell, "smooth");
               targetCell.classList.add("m-pulse-target");
               setTimeout(() => targetCell.classList.remove("m-pulse-target"), 1600);
             }
-            jbtn.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+            centerChildHorizontally(jumpBarEl, jbtn, "smooth");
           };
         });
         attachScrollFadeMask(jumpBarEl);
@@ -1682,7 +2612,6 @@
       };
     });
 
-    const breakdownEl = document.getElementById("stats-breakdown");
     breakdownEl.innerHTML = (subj.types || [])
       .map((t) => {
         const info = stats.byType[t.key];
@@ -1704,6 +2633,49 @@
     const actionBtn = document.getElementById("m-btn-action");
     const actionLabel = document.getElementById("m-action-label");
     if (!prevBtn || !nextBtn || !actionBtn || !sheetLabel || !actionLabel) return;
+
+    const prevTextEl = prevBtn.querySelector("span:last-child");
+    const nextTextEl = nextBtn.querySelector("span:first-child");
+
+    if (state.activeView === "tutorial") {
+      if (prevTextEl) prevTextEl.textContent = "上一关";
+      if (nextTextEl) nextTextEl.textContent = "下一关";
+      const list = getFilteredTutorialStages();
+      const stage = getCurrentTutorialStage();
+      const pos = stage ? list.findIndex((s) => s.stageNo === stage.stageNo) : -1;
+      prevBtn.disabled = pos <= 0;
+      nextBtn.disabled = pos === -1 || pos >= list.length - 1;
+      sheetLabel.textContent = stage ? `目录 ${stage.stageNo}/${TUT_STAGES.length}` : "闯关目录";
+
+      actionBtn.className = "thumb-btn thumb-action-main";
+      actionBtn.disabled = !stage;
+      if (!stage) {
+        actionLabel.textContent = "全部12关";
+        actionBtn.onclick = () => {
+          state.tutorial.filter = "all";
+          render();
+        };
+        return;
+      }
+      const isMastered = Boolean(state.tutorial.mastered[stage.stageNo]);
+      if (isMastered) actionBtn.classList.add("is-emerald");
+      actionLabel.textContent = isMastered ? "✓ 已掌握" : "○ 标掌握";
+      actionBtn.onclick = () => {
+        if (state.tutorial.mastered[stage.stageNo]) {
+          delete state.tutorial.mastered[stage.stageNo];
+          showToast(`第 ${stage.stageNo} 关已改回待攻克`);
+        } else {
+          state.tutorial.mastered[stage.stageNo] = true;
+          showToast(`✓ 第 ${stage.stageNo} 关已标记掌握！`);
+        }
+        saveState();
+        render();
+      };
+      return;
+    }
+
+    if (prevTextEl) prevTextEl.textContent = "上一题";
+    if (nextTextEl) nextTextEl.textContent = "下一题";
 
     const total = bucket.deckIds.length;
     prevBtn.disabled = total === 0 || bucket.currentIndex <= 0;
@@ -1821,9 +2793,9 @@
 
     async function refreshServerEndpoints() {
       const channels = [
-        { label: "☁️ 永久云端双科版（关机可用）", url: PERMANENT_CLOUD_URL }
+        { label: "☁️ 永久云端 Web 专场版（关机可用）", url: PERMANENT_CLOUD_URL }
       ];
-      let statusMsg = "✓ 7×24 小时永久云端双科版已就绪！电脑关机后 iPhone 扫码或点原书签即可随时切换双科刷题。";
+      let statusMsg = "✓ 7×24 小时永久云端 Web 专场版已就绪！电脑关机后 iPhone 扫码或点原书签即可随时切换 Web 刷题与大题速成。";
 
       if (location.protocol.startsWith("http") && !location.hostname.endsWith("github.io")) {
         try {
@@ -1886,7 +2858,7 @@
       copyBtn.onclick = async () => {
         try {
           await navigator.clipboard.writeText(urlInput.value.trim());
-          showToast("✓ 三科网页链接已复制");
+          showToast("✓ Web 专场网页链接已复制");
         } catch (_) {
           urlInput.select();
           document.execCommand("copy");
@@ -1914,15 +2886,22 @@
             };
           }
         });
-        const payload = { v: 2, t: state.theme, a: state.activeSubjectId, d: subjectsData };
+        const payload = {
+          v: 2,
+          t: state.theme,
+          a: state.activeSubjectId,
+          av: state.activeView,
+          wt: state.tutorial.mastered,
+          d: subjectsData
+        };
         const code = "DSSYNC2:" + btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
         syncArea.value = code;
         try {
           await navigator.clipboard.writeText(code);
-          if (syncFb) syncFb.textContent = "✓ 三科进度同步码已生成并复制到剪贴板！";
+          if (syncFb) syncFb.textContent = "✓ Web 刷题与速成闯关同步码已生成并复制到剪贴板！";
         } catch (_) {
           syncArea.select();
-          if (syncFb) syncFb.textContent = "✓ 三科进度同步码已生成，请全选复制下方文本框。";
+          if (syncFb) syncFb.textContent = "✓ 进度同步码已生成，请全选复制下方文本框。";
         }
       };
     }
@@ -1939,6 +2918,10 @@
           const data = JSON.parse(jsonStr);
           if (data.t === "light" || data.t === "dark") state.theme = data.t;
           if (data.a && SUBJECT_MAP.has(data.a)) state.activeSubjectId = data.a;
+          if (data.av === "web" || data.av === "tutorial") state.activeView = data.av;
+          if (data.wt && typeof data.wt === "object") {
+            Object.assign(state.tutorial.mastered, data.wt);
+          }
           if (data.d && typeof data.d === "object") {
             SUBJECTS.forEach((s) => {
               const incoming = data.d[s.id];
@@ -1953,8 +2936,8 @@
           }
           saveState();
           render();
-          if (syncFb) syncFb.textContent = "✓ 三门科目的进度、错题本与收藏已成功同步到本机！";
-          showToast("✓ 三科进度同步成功");
+          if (syncFb) syncFb.textContent = "✓ Web 刷题得分、错题本、收藏与 12 关速成进度已同步到本机！";
+          showToast("✓ 进度同步成功");
         } catch (_) {
           if (syncFb) syncFb.textContent = "✕ 同步码解析失败，请检查是否复制完整。";
         }
@@ -2026,6 +3009,18 @@
 
     if (mPrev) {
       mPrev.onclick = () => {
+        if (state.activeView === "tutorial") {
+          const list = getFilteredTutorialStages();
+          const st = getCurrentTutorialStage();
+          const pos = st ? list.findIndex((s) => s.stageNo === st.stageNo) : -1;
+          if (pos > 0) {
+            state.tutorial.stageNo = list[pos - 1].stageNo;
+            saveState();
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+          return;
+        }
         const b = getBucket();
         if (b.currentIndex > 0) {
           b.currentIndex -= 1;
@@ -2036,6 +3031,18 @@
     }
     if (mNext) {
       mNext.onclick = () => {
+        if (state.activeView === "tutorial") {
+          const list = getFilteredTutorialStages();
+          const st = getCurrentTutorialStage();
+          const pos = st ? list.findIndex((s) => s.stageNo === st.stageNo) : -1;
+          if (pos !== -1 && pos < list.length - 1) {
+            state.tutorial.stageNo = list[pos + 1].stageNo;
+            saveState();
+            render();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+          return;
+        }
         const b = getBucket();
         if (b.currentIndex < b.deckIds.length - 1) {
           b.currentIndex += 1;
@@ -2111,7 +3118,7 @@
       cardSlot.addEventListener("touchstart", (e) => {
         if (e.touches.length !== 1) { validSwipe = false; return; }
         const t = e.target;
-        if (t && t.closest("input, textarea, pre, code, table, details, .q-table-scroll, .ios-symbol-bar, .sample-btns")) {
+        if (t && t.closest("input, textarea, pre, code, table, details, button, .q-table-scroll, .ios-symbol-bar, .sample-btns, .tut-word-pool, .tut-quiz-template")) {
           validSwipe = false;
           return;
         }
@@ -2121,11 +3128,29 @@
       }, { passive: true });
 
       cardSlot.addEventListener("touchend", (e) => {
-        const b = getBucket();
-        if (!validSwipe || !e.changedTouches.length || !b.deckIds.length) return;
+        if (!validSwipe || !e.changedTouches.length) return;
         const dx = e.changedTouches[0].clientX - touchX;
         const dy = e.changedTouches[0].clientY - touchY;
         if (Math.abs(dx) >= 64 && Math.abs(dx) > Math.abs(dy) * 1.8) {
+          if (state.activeView === "tutorial") {
+            const list = getFilteredTutorialStages();
+            const st = getCurrentTutorialStage();
+            const pos = st ? list.findIndex((s) => s.stageNo === st.stageNo) : -1;
+            if (dx < 0 && pos !== -1 && pos < list.length - 1) {
+              state.tutorial.stageNo = list[pos + 1].stageNo;
+              saveState();
+              render();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            } else if (dx > 0 && pos > 0) {
+              state.tutorial.stageNo = list[pos - 1].stageNo;
+              saveState();
+              render();
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }
+            return;
+          }
+          const b = getBucket();
+          if (!b.deckIds.length) return;
           if (dx < 0 && b.currentIndex < b.deckIds.length - 1) {
             b.currentIndex += 1;
             render();
@@ -2141,8 +3166,15 @@
 
     initIosCenterModal();
 
-    // 抽屉快捷抽题按钮
+    // 抽屉快捷抽题/速成按钮
     document.getElementById("qa-random20").onclick = () => {
+      if (state.activeView === "tutorial") {
+        state.tutorial.cheatOpen = !state.tutorial.cheatOpen;
+        setSheetOpen(false);
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
       if (state.mode === "exam") { stopExamTimer(); state.mode = "practice"; }
       buildDeck("random20", true);
       setSheetOpen(false);
@@ -2150,6 +3182,14 @@
     };
 
     document.getElementById("qa-wrong").onclick = () => {
+      if (state.activeView === "tutorial") {
+        state.tutorial.filter = "code";
+        state.tutorial.stageNo = 1;
+        setSheetOpen(false);
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
       if (state.mode === "exam") { stopExamTimer(); state.mode = "practice"; }
       buildDeck("wrong", true);
       setSheetOpen(false);
@@ -2157,6 +3197,14 @@
     };
 
     document.getElementById("qa-short").onclick = () => {
+      if (state.activeView === "tutorial") {
+        state.tutorial.filter = "short";
+        state.tutorial.stageNo = 6;
+        setSheetOpen(false);
+        render();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        return;
+      }
       if (state.mode === "exam") { stopExamTimer(); state.mode = "practice"; }
       buildDeck("subjective", true);
       setSheetOpen(false);
@@ -2164,6 +3212,14 @@
     };
 
     document.getElementById("qa-reshuffle").onclick = () => {
+      if (state.activeView === "tutorial") {
+        state.tutorial.inputMode = state.tutorial.inputMode === "tap" ? "type" : "tap";
+        saveState();
+        setSheetOpen(false);
+        render();
+        showToast(state.tutorial.inputMode === "tap" ? "已切换为：点词填空模式" : "已切换为：手打拼写模式");
+        return;
+      }
       const b = getBucket();
       b.deckIds = window.ReviewGrader.shuffleArray(b.deckIds);
       reshuffleSubjectOptions(state.activeSubjectId);
@@ -2173,6 +3229,17 @@
     };
 
     document.getElementById("qa-reset-records").onclick = () => {
+      if (state.activeView === "tutorial") {
+        state.tutorial.mastered = {};
+        state.tutorial.quizState = {};
+        state.tutorial.stageNo = 1;
+        state.tutorial.filter = "all";
+        saveState();
+        setSheetOpen(false);
+        render();
+        showToast("已重置 12 关速成通关记录");
+        return;
+      }
       const b = getBucket();
       b.records = {};
       if (state.mode === "exam") {
@@ -2188,10 +3255,25 @@
       showToast(`已清空《${getActiveSubject().shortName}》当前作答记录`);
     };
 
-    // PC 键盘快捷作答（兼容 A-F / 1-6 多选项）
+    // PC 键盘快捷作答（兼容 A-F / 1-6 多选项 + 速成页左右切关）
     document.addEventListener("keydown", (e) => {
       const tag = (e.target && e.target.tagName) || "";
       if (tag === "INPUT" || tag === "TEXTAREA") return;
+      if (state.activeView === "tutorial") {
+        const list = getFilteredTutorialStages();
+        const st = getCurrentTutorialStage();
+        const pos = st ? list.findIndex((s) => s.stageNo === st.stageNo) : -1;
+        if (e.key === "ArrowLeft" && pos > 0) {
+          state.tutorial.stageNo = list[pos - 1].stageNo;
+          saveState();
+          render();
+        } else if (e.key === "ArrowRight" && pos !== -1 && pos < list.length - 1) {
+          state.tutorial.stageNo = list[pos + 1].stageNo;
+          saveState();
+          render();
+        }
+        return;
+      }
       const b = getBucket();
       if (!b || !b.deckIds.length) return;
 

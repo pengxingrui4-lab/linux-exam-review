@@ -1979,9 +1979,9 @@ body {
 .mobile-toast {
   position: fixed;
   left: 50%;
-  bottom: 28px;
-  top: auto;
-  transform: translate(-50%, 10px);
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  bottom: auto;
+  transform: translate(-50%, -10px);
   z-index: 220;
   padding: 8px 16px;
   border-radius: 999px;
@@ -1995,6 +1995,9 @@ body {
   pointer-events: none;
   transition: opacity 0.2s ease, transform 0.2s ease;
   white-space: nowrap;
+  max-width: calc(100vw - 24px);
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .mobile-toast.show {
@@ -2572,7 +2575,8 @@ body {
 
 @media (max-width: 768px) {
   .mobile-toast {
-    bottom: calc(68px + env(safe-area-inset-bottom, 0px));
+    top: calc(12px + env(safe-area-inset-top, 0px));
+    bottom: auto;
   }
 }
 
@@ -3034,5 +3038,858 @@ pre.cheat-skeleton-code code {
     overflow-wrap: anywhere;
     word-break: break-word;
     overflow-x: hidden;
+  }
+}
+
+/* ==================== Web 大题 0 基础速成教学专页 (v16) ==================== */
+.subj-tab-btn.active.accent-tutorial {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.22), rgba(56, 189, 248, 0.18));
+  border-color: var(--accent-emerald);
+  color: var(--accent-emerald);
+  box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.28), 0 6px 18px rgba(16, 185, 129, 0.14);
+}
+
+[data-theme="light"] .subj-tab-btn.active.accent-tutorial {
+  background: linear-gradient(135deg, rgba(5, 150, 105, 0.15), rgba(2, 132, 199, 0.12));
+  border-color: var(--accent-emerald);
+  color: var(--accent-emerald);
+}
+
+.q-tut-jump-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(16, 185, 129, 0.45);
+  background: var(--accent-emerald-soft);
+  color: var(--accent-emerald);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.16s ease, filter 0.16s ease;
+}
+
+.q-tut-jump-btn:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.tut-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+/* 顶部 49 道填空题必背英文词速查折叠卡 */
+.tut-blank-card {
+  background: var(--bg-card);
+  border: 1px solid rgba(245, 158, 11, 0.34);
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+}
+
+.tut-blank-toggle-head {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 15px;
+  background: linear-gradient(90deg, var(--accent-amber-soft), transparent 82%);
+  border: none;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.tut-blank-head-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tut-blank-head-title {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--accent-amber);
+  line-height: 1.35;
+}
+
+.tut-blank-head-sub {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.4;
+}
+
+.tut-blank-head-pill {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--bg-card-elevated);
+  border: 1px solid rgba(245, 158, 11, 0.38);
+  color: var(--accent-amber);
+  white-space: nowrap;
+}
+
+.tut-blank-body {
+  padding: 12px 15px 15px;
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.tut-blank-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tut-blank-groups {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tut-mini-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card-elevated);
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s ease;
+}
+
+.tut-mini-pill.active {
+  background: var(--accent-emerald-soft);
+  border-color: var(--accent-emerald);
+  color: var(--accent-emerald);
+}
+
+.tut-mini-pill.is-mask-on {
+  background: var(--accent-amber-soft);
+  border-color: var(--accent-amber);
+  color: var(--accent-amber);
+}
+
+.tut-vocab-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tut-blank-item {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.tut-blank-cue {
+  font-size: 12.4px;
+  color: var(--text-secondary);
+  line-height: 1.42;
+}
+
+.tut-blank-ans-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tut-blank-ans {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 12.8px;
+  font-weight: 700;
+  color: var(--code-fg);
+  background: var(--bg-code);
+  padding: 3px 8px;
+  border-radius: 6px;
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  overflow-wrap: anywhere;
+}
+
+.tut-blank-mask-btn {
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-amber);
+  background: var(--accent-amber-soft);
+  border: 1px dashed rgba(245, 158, 11, 0.55);
+  border-radius: 6px;
+  padding: 3px 10px;
+  cursor: pointer;
+}
+
+.tut-blank-note {
+  font-size: 11.4px;
+  color: var(--text-muted);
+}
+
+/* 12 关主教学卡片 */
+.tut-stage-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 16px;
+  padding: 18px 20px;
+  box-shadow: var(--shadow-card);
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  min-width: 0;
+}
+
+.tut-stage-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.tut-stage-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1 1 240px;
+}
+
+.tut-stage-num {
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #0ea5e9, #10b981);
+  color: #ffffff;
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(14, 165, 233, 0.28);
+}
+
+.tut-stage-title {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text-primary);
+}
+
+.tut-stage-badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tut-tag-pill {
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.8px;
+  font-weight: 600;
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+  white-space: nowrap;
+}
+
+.tut-tag-pill.is-mastered {
+  background: var(--accent-emerald-soft);
+  border-color: var(--accent-emerald);
+  color: var(--accent-emerald);
+}
+
+.tut-goal-box {
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: var(--accent-sky-soft);
+  border-left: 3px solid var(--accent-sky);
+  font-size: 13.6px;
+  line-height: 1.58;
+  color: var(--text-primary);
+}
+
+.tut-goal-box strong {
+  color: var(--accent-sky);
+}
+
+/* ✂️ 卷面可直抄雷达 */
+.tut-radar-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(245, 158, 11, 0.08);
+  border: 1px solid rgba(245, 158, 11, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tut-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.tut-badge-amber {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-amber-soft);
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  color: var(--accent-amber);
+  font-size: 12.2px;
+  font-weight: 700;
+}
+
+.tut-radar-hint {
+  font-size: 12.6px;
+  color: var(--text-secondary);
+}
+
+.tut-token-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tut-token-chip {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 6px;
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-subtle);
+  max-width: 100%;
+}
+
+.tut-token-chip code {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-amber);
+  overflow-wrap: anywhere;
+}
+
+.tut-token-chip span {
+  font-size: 11.4px;
+  color: var(--text-secondary);
+}
+
+/* 🦴 保分偷鸡骨架 & 逐行人话拆解 */
+.tut-skeleton-section {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tut-sec-title {
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tut-cheat-tip {
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: var(--accent-emerald-soft);
+  border: 1px solid rgba(16, 185, 129, 0.34);
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--text-primary);
+}
+
+.tut-cheat-tip strong {
+  color: var(--accent-emerald);
+}
+
+.tut-code-stack {
+  background: var(--bg-code);
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  padding: 12px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tut-code-segment {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  min-width: 0;
+  width: 100%;
+}
+
+.tut-code-segment + .tut-code-segment {
+  padding-top: 10px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.tut-code-pre {
+  margin: 0;
+  width: 100%;
+  font-family: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  font-size: 12.6px;
+  line-height: 1.56;
+  color: var(--code-fg);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.tut-explain-pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.45;
+  max-width: 100%;
+}
+
+.tut-explain-pill.tone-emerald {
+  background: var(--accent-emerald-soft);
+  border: 1px solid rgba(16, 185, 129, 0.38);
+  color: var(--accent-emerald);
+}
+
+.tut-explain-pill.tone-sky {
+  background: var(--accent-sky-soft);
+  border: 1px solid rgba(56, 189, 248, 0.38);
+  color: var(--accent-sky);
+}
+
+.tut-explain-pill.tone-amber {
+  background: var(--accent-amber-soft);
+  border: 1px solid rgba(245, 158, 11, 0.4);
+  color: var(--accent-amber);
+}
+
+/* 30秒真生词拆解卡 */
+.tut-word-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tut-word-card {
+  padding: 9px 11px;
+  border-radius: 10px;
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tut-word-main {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 12.4px;
+  font-weight: 700;
+  color: var(--accent-emerald);
+  overflow-wrap: anywhere;
+}
+
+.tut-word-split {
+  font-size: 11.6px;
+  color: var(--accent-sky);
+  overflow-wrap: anywhere;
+}
+
+.tut-word-mem {
+  font-size: 12px;
+  color: var(--text-secondary);
+  line-height: 1.45;
+}
+
+/* 简答关：0基础画面比喻 & 75字速背口诀 */
+.tut-analogy-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-card-elevated);
+  border: 1px solid rgba(56, 189, 248, 0.32);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tut-analogy-title {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--accent-sky);
+}
+
+.tut-analogy-text {
+  margin: 0;
+  font-size: 13.2px;
+  line-height: 1.62;
+  color: var(--text-primary);
+}
+
+.tut-fast-box {
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: rgba(16, 185, 129, 0.07);
+  border: 1px solid rgba(16, 185, 129, 0.34);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.tut-fast-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tut-fast-item {
+  font-size: 13.8px;
+  line-height: 1.66;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+.tut-inline-code {
+  font-family: "JetBrains Mono", Consolas, monospace;
+  font-size: 12.4px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--bg-code);
+  border: 1px solid var(--border-subtle);
+  color: var(--code-fg);
+}
+
+.tut-kw-mask {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  margin: 2px 5px;
+  border-radius: 6px;
+  border: 1.5px solid rgba(245, 158, 11, 0.72);
+  background: var(--accent-amber-soft);
+  color: var(--accent-amber);
+  font-size: 12.2px;
+  font-weight: 700;
+  font-family: inherit;
+  vertical-align: middle;
+  cursor: pointer;
+}
+
+.tut-kw-mask.is-open {
+  border-style: solid;
+  border-color: var(--accent-emerald);
+  background: var(--accent-emerald-soft);
+  color: var(--accent-emerald);
+}
+
+/* 🎯 点词 / 手打双模默写通关台 */
+.tut-quiz-box {
+  padding: 14px 15px;
+  border-radius: 13px;
+  background: var(--bg-card-elevated);
+  border: 1px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+
+.tut-quiz-prompt {
+  font-size: 12.8px;
+  color: var(--text-secondary);
+}
+
+.tut-quiz-template {
+  background: var(--bg-code);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 11px 12px;
+  font-family: "JetBrains Mono", "PingFang SC", Consolas, monospace;
+  font-size: 12.8px;
+  line-height: 1.95;
+  color: var(--text-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.tut-quiz-line {
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.tut-slot-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 78px;
+  min-height: 27px;
+  padding: 2px 9px;
+  margin: 2px 3px;
+  border-radius: 6px;
+  border: 1.5px dashed var(--border-strong);
+  background: rgba(148, 163, 184, 0.1);
+  color: var(--text-secondary);
+  font-family: "JetBrains Mono", "PingFang SC", monospace;
+  font-size: 12.3px;
+  font-weight: 600;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: all 0.15s ease;
+}
+
+.tut-slot-btn.is-active {
+  border-color: var(--accent-emerald);
+  background: var(--accent-emerald-soft);
+  color: var(--accent-emerald);
+  box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.18);
+}
+
+.tut-slot-btn.is-filled {
+  border-style: solid;
+  border-color: var(--accent-emerald);
+  background: var(--accent-emerald-soft);
+  color: var(--accent-emerald);
+}
+
+.tut-slot-btn.is-wrong {
+  border-style: solid;
+  border-color: var(--accent-coral);
+  background: var(--accent-coral-soft);
+  color: var(--accent-coral);
+}
+
+.tut-slot-input {
+  display: inline-block;
+  min-width: 118px;
+  width: auto;
+  max-width: 100%;
+  padding: 3px 8px;
+  margin: 2px 3px;
+  border-radius: 6px;
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-input);
+  color: var(--text-primary);
+  font-family: "JetBrains Mono", "PingFang SC", monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  vertical-align: middle;
+}
+
+.tut-slot-input:focus {
+  outline: none;
+  border-color: var(--accent-emerald);
+}
+
+.tut-slot-input.is-correct {
+  border-color: var(--accent-emerald);
+  background: var(--accent-emerald-soft);
+  color: var(--accent-emerald);
+}
+
+.tut-slot-input.is-wrong {
+  border-color: var(--accent-coral);
+  background: var(--accent-coral-soft);
+}
+
+.tut-word-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tut-pool-chip {
+  min-height: 35px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-primary);
+  font-family: "JetBrains Mono", "PingFang SC", monospace;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.tut-pool-chip:hover:not(:disabled) {
+  border-color: var(--accent-emerald);
+  color: var(--accent-emerald);
+  transform: translateY(-1px);
+}
+
+.tut-pool-chip.is-used {
+  opacity: 0.42;
+  border-style: dashed;
+  cursor: default;
+}
+
+.tut-quiz-feedback {
+  font-size: 12.6px;
+  font-weight: 600;
+  color: var(--accent-coral);
+}
+
+.tut-pass-banner {
+  padding: 11px 13px;
+  border-radius: 10px;
+  background: var(--accent-emerald-soft);
+  border: 1px solid var(--accent-emerald);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tut-pass-text {
+  font-size: 13.4px;
+  font-weight: 700;
+  color: var(--accent-emerald);
+}
+
+.tut-pass-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* 抽屉内 12 关闯关列表 */
+.question-matrix.is-tutorial-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  max-height: 360px;
+}
+
+.tut-dir-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-card-elevated);
+  color: var(--text-primary);
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.tut-dir-item.is-current {
+  border-color: var(--accent-sky);
+  background: var(--accent-sky-soft);
+}
+
+.tut-dir-item.is-done {
+  border-color: rgba(16, 185, 129, 0.45);
+}
+
+.tut-dir-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.tut-dir-title {
+  font-size: 12.8px;
+  font-weight: 700;
+  color: var(--text-primary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tut-dir-sub {
+  font-size: 11.4px;
+  color: var(--text-secondary);
+}
+
+.tut-dir-status {
+  flex-shrink: 0;
+  font-size: 11.8px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  color: var(--text-muted);
+}
+
+.tut-dir-item.is-done .tut-dir-status {
+  background: var(--accent-emerald-soft);
+  border-color: var(--accent-emerald);
+  color: var(--accent-emerald);
+}
+
+@media (max-width: 768px) {
+  .tut-vocab-grid,
+  .tut-word-cards {
+    grid-template-columns: 1fr;
+  }
+  .tut-stage-card {
+    padding: 14px 13px;
+    gap: 13px;
+  }
+  .tut-stage-title {
+    font-size: 16px;
+  }
+  .tut-code-stack {
+    padding: 10px 10px;
+  }
+  .tut-code-pre {
+    font-size: 11.8px;
+  }
+  .tut-quiz-box {
+    padding: 12px 11px;
+  }
+  .tut-quiz-template {
+    padding: 9px 10px;
+    font-size: 12px;
+  }
+  .tut-pool-chip {
+    font-size: 12px;
+    padding: 6px 11px;
   }
 }
