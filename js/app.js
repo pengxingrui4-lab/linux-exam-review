@@ -922,7 +922,7 @@
             <span>当前字数：<strong id="short-char-count">${draftText.trim().length}</strong> 字 · 满分 <strong>${q.score.toFixed(1)}</strong> 分</span>
             <div class="sample-btns">
               <button type="button" class="mini-btn" id="btn-short-hint">${hintOpen ? "▴ 收起要点提示" : "◈ 提示采分维度"}</button>
-              <button type="button" class="mini-btn btn-mnemonic-fill" id="btn-short-sample-mid" title="一键填入按设问分层、语句完整通顺的考场精简速背版（稳拿高分）">✦ 填入精简速背版</button>
+              <button type="button" class="mini-btn btn-mnemonic-fill" id="btn-short-sample-mid" title="一键填入大白话极简速背版（好记不啰嗦，稳拿 75%~90% 高分）">${q.type === "short" || q.type === "essay" ? "✦ 填入极简速背版" : "✦ 填入精简速背版"}</button>
               ${q.cheatTrick && q.cheatTrick.skeleton ? `<button type="button" class="mini-btn btn-cheat-fill" id="btn-short-cheat" title="一键填入考场万能偷鸡套壳代码/最短命令缩写（稳蹭 85%+ 分）">🦊 填入偷鸡套壳</button>` : ""}
               <button type="button" class="mini-btn" id="btn-short-clear">↺ 清空重默</button>
             </div>
@@ -1032,16 +1032,44 @@
     });
   }
 
-  /** 将按设问分层的精简速背版（1. 2. 大点对齐设问 + ① ② 缩进小点）格式化为层级清晰、一眼入脑的 HTML */
+  /** 剥离极简速背版中的 **关键词** 与 `代码` 标记，输出可直接交卷/复制的干净纯文本 */
+  function stripMemoryMarkup(rawStr) {
+    return String(rawStr || "")
+      .replace(/\*\*([^*\n]+?)\*\*/g, "$1")
+      .replace(/`([^`\n]+?)`/g, "$1")
+      .trim();
+  }
+
+  /** 将极简速背版（1. 2. 大点 + ① ② 小点 + **核心采分词** + `代码`）格式化为分行清爽、一眼入脑的 HTML */
   function formatMemorySampleHtml(rawStr) {
     const escaped = String(rawStr || "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
-    return escaped
-      .replace(/(^|[；;。\n]\s*)(\d+\.)(?!\d)\s*/g, '$1<strong class="mem-lead">$2</strong> ')
-      .replace(/([①②③④⑤⑥⑦⑧])\s*/g, '<span class="mem-sub">$1</span> ');
+
+    const renderLine = (line) => {
+      const codes = [];
+      const tokenized = line.replace(/`([^`\n]+)`/g, (_m, inner) => {
+        const idx = codes.length;
+        codes.push(`<code class="inline-code">${inner}</code>`);
+        return `\x01MEMCODE_${idx}\x02`;
+      });
+      return tokenized
+        .replace(/\*\*([^*\n]+?)\*\*/g, '<mark class="mem-kw">$1</mark>')
+        .replace(/(^|[；;。]\s*)(\d+\.)(?!\d)\s*/g, '$1<strong class="mem-lead">$2</strong> ')
+        .replace(/([①②③④⑤⑥⑦⑧])\s*/g, '<span class="mem-sub">$1</span> ')
+        .replace(/\x01MEMCODE_(\d+)\x02/g, (_m, idx) => codes[Number(idx)]);
+    };
+
+    const lines = escaped.split(/\r?\n/).filter((l) => l.trim().length > 0);
+    if (lines.length === 0) return "";
+    return lines
+      .map((line) => {
+        const isSub = /^\s{2,}|^\s*[①②③④⑤⑥⑦⑧]/.test(line);
+        return `<div class="mem-line${isSub ? " mem-line-sub" : ""}">${renderLine(line.trim())}</div>`;
+      })
+      .join("");
   }
 
   /** 构建判分反馈、采分点胶囊与标准答案卡片 */
@@ -1188,28 +1216,34 @@
         .map((kp) => `<span class="kp-pill ${kp.matched ? "hit" : "miss"}">${kp.matched ? "✓" : "○"} ${fmt(kp.label)}</span>`)
         .join("");
 
-      const boxTitle = q.type === "code"
-        ? "完整标准代码与逐段拆解（供深入理解）"
-        : "完整参考标准答案 / 详尽推导（供深入理解）";
-
-      const mnemonicHtml = q.partialSample
-        ? `
-          <div class="memory-box">
-            <div class="memory-box-header">
-              <span class="memory-box-title">⚡ 精简速背 · 按问分点完整句</span>
-              <button type="button" class="mini-btn memory-copy-btn" id="btn-copy-mnemonic">复制背诵</button>
-            </div>
-            <div class="memory-box-body">${formatMemorySampleHtml(q.partialSample)}</div>
-          </div>
-        `
-        : "";
-
       const escapeRaw = (s) =>
         String(s || "")
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;");
+
+      const isSimpleShort = q.type === "short" || q.type === "essay";
+      const memHeaderTitle = isSimpleShort
+        ? "⚡ 极简速背 · 大白话保分版"
+        : "⚡ 核心步骤 · 精简速背版";
+
+      const boxTitle = q.type === "code"
+        ? "完整标准代码与拆解（仅供理解，免背）"
+        : "完整满分标准答案（仅供理解，免背）";
+
+      const mnemonicHtml = q.partialSample
+        ? `
+          <div class="memory-box">
+            <div class="memory-box-header">
+              <span class="memory-box-title">${memHeaderTitle}</span>
+              <button type="button" class="mini-btn memory-copy-btn" id="btn-copy-mnemonic">复制背诵</button>
+            </div>
+            ${q.memoryTip ? `<div class="memory-tagline">💡 速记：${escapeRaw(q.memoryTip)}</div>` : ""}
+            <div class="memory-box-body">${formatMemorySampleHtml(q.partialSample)}</div>
+          </div>
+        `
+        : "";
 
       const cheatHtml = q.cheatTrick && q.cheatTrick.skeleton
         ? `
@@ -1233,10 +1267,13 @@
         </div>
         ${mnemonicHtml}
         ${cheatHtml}
-        <div class="standard-box">
-          <div class="standard-box-title">${boxTitle}</div>
-          <div>${fmt(q.standardAnswer)}</div>
-        </div>
+        <details class="standard-box standard-details"${q.partialSample ? "" : " open"}>
+          <summary class="standard-summary">
+            <span class="standard-summary-title">📖 ${boxTitle}</span>
+            <span class="standard-summary-toggle"><span class="t-closed">展开全文 ▾</span><span class="t-open">收起 ▴</span></span>
+          </summary>
+          <div class="standard-details-body">${fmt(q.standardAnswer)}</div>
+        </details>
       `;
     }
 
@@ -1419,7 +1456,9 @@
     const sampleMidBtn = document.getElementById("btn-short-sample-mid");
     if (sampleMidBtn) {
       sampleMidBtn.onclick = () => {
-        rec.draft = q.partialSample || (q.standardAnswer ? q.standardAnswer.split("\n")[0] : "");
+        rec.draft = q.partialSample
+          ? stripMemoryMarkup(q.partialSample)
+          : (q.standardAnswer ? q.standardAnswer.split("\n")[0] : "");
         if (!isExamRunning) evaluateQuestion(q);
         render();
       };
@@ -1429,8 +1468,8 @@
     if (copyMemBtn && q.partialSample) {
       copyMemBtn.onclick = async () => {
         try {
-          await navigator.clipboard.writeText(q.partialSample);
-          showToast("✓ 精简速背版已复制，语句通顺好拿分");
+          await navigator.clipboard.writeText(stripMemoryMarkup(q.partialSample));
+          showToast("✓ 极简速背版已复制（已去标记，可直接作答）");
         } catch (_) {
           showToast("✓ 请长按速记卡片文字复制");
         }

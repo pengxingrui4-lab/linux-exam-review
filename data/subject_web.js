@@ -5311,7 +5311,7 @@ window.SUBJECT_WEB = {
       "answer": [
         "F"
       ],
-      "explanation": "该说法**错误**。HTML 的 **`<script>`** 标签语法上可以放置在 **`<head>`** 或 **`<body>`** 的任意位置并正常执行。把普通 `<script>` 放在 `</body>` 结束标签之前只是一种传统的性能优化与防错习惯（确保上方 DOM 已解析生成）；在现代开发中，将 `<script src=\"app.js\" defer><\/script>` 放在 `<head>` 中同样能不阻塞解析并在 DOM 就绪后安全执行。",
+      "explanation": "该说法**错误**。HTML 的 **`<script>`** 标签语法上可以放置在 **`<head>`** 或 **`<body>`** 的任意位置并正常执行。把普通 `<script>` 放在 `</body>` 结束标签之前只是一种传统的性能优化与防错习惯（确保上方 DOM 已解析生成）；在现代开发中，将 `<script src=\"app.js\" defer></script>` 放在 `<head>` 中同样能不阻塞解析并在 DOM 就绪后安全执行。",
       "variantTip": "**同类考法举一反三**：期末重磅考点——外链 `<script>` 的 **普通加载 vs `defer` vs `async` 三者区别**：① **无属性普通 `<script>`**：立即暂停 HTML 解析 → 下载脚本 → 立即执行 → 恢复 HTML 解析（阻塞渲染）；② **`defer`（延迟执行）**：与 HTML 解析**并行下载**，等整个 HTML 文档**解析完毕后、`DOMContentLoaded` 触发前**，严格**按书写先后顺序**执行（最推荐操作 DOM 的脚本使用）；③ **`async`（异步独立执行）**：与 HTML **并行下载**，**谁先下载完就立刻打断解析先执行谁**，**不保证多个脚本的执行顺序**（适合无依赖的独立统计埋点脚本）。"
     },
     {
@@ -5412,7 +5412,7 @@ window.SUBJECT_WEB = {
         "F"
       ],
       "explanation": "该说法**错误**。HTML 标签分为两类：绝大多数可包裹子内容的容器标签是**双标签**（如 `<div>...</div>`、`<p>...</p>`）；但 HTML 中还存在一类没有内部子内容的**空元素（Void Elements，俗称单标签）**，如 **`<br>`、`<hr>`、`<img>`、`<input>`、`<meta>`、`<link>`、`<source>`**，它们**不需要成对出现，也没有对应的结束标签**。",
-      "variantTip": "**同类考法举一反三**：牢记两组反差极大的高频考点——① **HTML5 空元素斜杠规范**：在 HTML5 标准中，单标签写 `<br>` 或兼容 XHTML 风格的 `<br />` 浏览器均能识别，但**严禁写成 `</br>` 或 `<img></img>`**；② **千万不能简写成单标签的三个双标签陷阱**：**`<script src=\"a.js\"><\/script>`**、**`<textarea></textarea>`**、**`<iframe></iframe>`** 哪怕中间没有任何文字内容，它们也**不是空元素**，**必须完整写出成对闭合标签**，否则会导致页面后续整片内容被吞掉不显示！"
+      "variantTip": "**同类考法举一反三**：牢记两组反差极大的高频考点——① **HTML5 空元素斜杠规范**：在 HTML5 标准中，单标签写 `<br>` 或兼容 XHTML 风格的 `<br />` 浏览器均能识别，但**严禁写成 `</br>` 或 `<img></img>`**；② **千万不能简写成单标签的三个双标签陷阱**：**`<script src=\"a.js\"></script>`**、**`<textarea></textarea>`**、**`<iframe></iframe>`** 哪怕中间没有任何文字内容，它们也**不是空元素**，**必须完整写出成对闭合标签**，否则会导致页面后续整片内容被吞掉不显示！"
     },
     {
       "id": 138,
@@ -5813,7 +5813,7 @@ window.SUBJECT_WEB = {
         }
       ],
       "explanation": "外部样式表通过 `<head>` 中的 `<link rel=\"stylesheet\" href=\"style.css\">` 引入，实现结构与样式分离；`padding` 用于控制盒子内边距。",
-      "variantTip": "**同类考法举一反三**：引入外部 CSS 用 `<link href=\"...\">`，内嵌样式用 `<style>`，引入外部 JS 则用 `<script src=\"...\"><\/script>`，切勿混用 `href` 与 `src`。"
+      "variantTip": "**同类考法举一反三**：引入外部 CSS 用 `<link href=\"...\">`，内嵌样式用 `<style>`，引入外部 JS 则用 `<script src=\"...\"></script>`，切勿混用 `href` 与 `src`。"
     },
     {
       "id": 153,
@@ -7298,8 +7298,8 @@ window.SUBJECT_WEB = {
       "score": 3,
       "category": "语义化与表单校验",
       "stem": "简述 HTML5 语义化结构标签体系与表单原生验证机制：\n(1) 说明 `<header>`、`<nav>`、`<main>`、`<article>`、`<aside>`、`<footer>` 六大语义化结构标签各自的页面职责；\n(2) 阐述使用语义化标签替代全篇 `<div>` 的三大核心优势；\n(3) 说明表单原生验证属性 `required`、`minlength`、`pattern` 与 `type=\"email\"` 的校验作用及提交拦截机制，并写出简短示例。",
-      "standardAnswer": "(1) 六大语义化结构标签职责：\n- `<header>`：定义页面或内容区块的页眉（常放品牌 Logo、主标题）。\n- `<nav>`：定义主导航链接区域（顶部菜单、目录或面包屑导航）。\n- `<main>`：定义当前文档唯一的主体核心内容区（每页仅限一个非隐藏 `<main>`）。\n- `<article>`：定义可独立分发或复用的完整内容块（如博客文章、新闻帖子）。\n- `<aside>`：定义与主内容间接相关的侧边栏或附属信息（推荐阅读、目录栏）。\n- `<footer>`：定义页面或章节底部页脚（版权声明、备案号、友情链接）。\n\n(2) 语义化三大核心优势：\n① **利于 SEO（搜索引擎优化）**：爬虫能精准识别文档层级权重，提升检索排名；\n② **提升无障碍访问（A11y）**：便于屏幕阅读器识别地标区域，辅助视障用户导航；\n③ **增强代码可读性与可维护性**：告别“div 嵌套地狱”，团队协作结构一目了然。\n\n(3) 表单原生验证属性与校验机制：\n- `required`：必填校验，值为空时禁止提交表单；\n- `minlength=\"6\"`：限制输入字符的最小长度；\n- `pattern=\"^[A-Za-z0-9]{4,12}$\"`：按指定正则表达式校验输入格式；\n- `type=\"email\"`：自动校验输入是否符合 `用户名@域名` 邮箱格式。\n- **校验触发机制**：点击提交触发 `submit` 前，浏览器自动执行约束验证；若任一控件未通过，自动拦截提交、聚焦首个非法控件并弹出原生提示气泡（可配合 CSS `:valid` / `:invalid` 伪类或 JS `form.checkValidity()` 定制交互，在 `<form novalidate>` 下可关闭原生气泡）。\n```html\n<form action=\"/register\" method=\"post\">\n  \u003c!-- 必填且自动校验邮箱格式 -->\n  <input type=\"email\" name=\"email\" required />\n  \u003c!-- 必填、最少6位且匹配字母数字正则 -->\n  <input type=\"password\" name=\"pwd\"\n         required minlength=\"6\"\n         pattern=\"^[A-Za-z0-9]{6,16}$\" />\n  <button type=\"submit\">立即注册</button>\n</form>\n```",
-      "partialSample": "1. 六大语义化标签职责：<header> 为页眉、<nav> 为导航栏、<main> 为唯一主体区、<article> 为独立文章内容块、<aside> 为侧边附属栏、<footer> 为页脚。\n2. 语义化三大优势：\n  ① 有利于搜索引擎优化（SEO）；\n  ② 提升屏幕阅读器无障碍访问体验；\n  ③ 增强代码可读性与可维护性。\n3. 原生表单验证与拦截：required 必填、minlength 限最短长度、pattern 匹配正则、type=\"email\" 校验邮箱；提交前浏览器会自动拦截非法输入，可配合 :invalid 伪类或 checkValidity() 提示（如 <input type=\"email\" required>）。",
+      "standardAnswer": "(1) 六大语义化结构标签职责：\n- `<header>`：定义页面或内容区块的页眉（常放品牌 Logo、主标题）。\n- `<nav>`：定义主导航链接区域（顶部菜单、目录或面包屑导航）。\n- `<main>`：定义当前文档唯一的主体核心内容区（每页仅限一个非隐藏 `<main>`）。\n- `<article>`：定义可独立分发或复用的完整内容块（如博客文章、新闻帖子）。\n- `<aside>`：定义与主内容间接相关的侧边栏或附属信息（推荐阅读、目录栏）。\n- `<footer>`：定义页面或章节底部页脚（版权声明、备案号、友情链接）。\n\n(2) 语义化三大核心优势：\n① **利于 SEO（搜索引擎优化）**：爬虫能精准识别文档层级权重，提升检索排名；\n② **提升无障碍访问（A11y）**：便于屏幕阅读器识别地标区域，辅助视障用户导航；\n③ **增强代码可读性与可维护性**：告别“div 嵌套地狱”，团队协作结构一目了然。\n\n(3) 表单原生验证属性与校验机制：\n- `required`：必填校验，值为空时禁止提交表单；\n- `minlength=\"6\"`：限制输入字符的最小长度；\n- `pattern=\"^[A-Za-z0-9]{4,12}$\"`：按指定正则表达式校验输入格式；\n- `type=\"email\"`：自动校验输入是否符合 `用户名@域名` 邮箱格式。\n- **校验触发机制**：点击提交触发 `submit` 前，浏览器自动执行约束验证；若任一控件未通过，自动拦截提交、聚焦首个非法控件并弹出原生提示气泡（可配合 CSS `:valid` / `:invalid` 伪类或 JS `form.checkValidity()` 定制交互，在 `<form novalidate>` 下可关闭原生气泡）。\n```html\n<form action=\"/register\" method=\"post\">\n  <!-- 必填且自动校验邮箱格式 -->\n  <input type=\"email\" name=\"email\" required />\n  <!-- 必填、最少6位且匹配字母数字正则 -->\n  <input type=\"password\" name=\"pwd\"\n         required minlength=\"6\"\n         pattern=\"^[A-Za-z0-9]{6,16}$\" />\n  <button type=\"submit\">立即注册</button>\n</form>\n```",
+      "partialSample": "1. `<header>`**页眉**、`<nav>`**导航**、`<main>`**唯一主体**、`<article>`独立文章、`<aside>`侧栏、`<footer>`页脚。\n2. 利于 **SEO**、读屏**无障碍**与代码**可维护性**。\n3. `required`**必填**、`minlength`最短、`pattern`**正则**、`type=\"email\"`邮箱，未通过则**拦截提交**（`<input required>`）。",
       "techTokens": [
         "<header>",
         "<nav>",
@@ -7317,7 +7317,8 @@ window.SUBJECT_WEB = {
           "label": "① 准确阐明 header/nav/main/article/aside/footer 六大标签职责",
           "weight": 0.3,
           "patterns": [
-            /header[\s\S]*nav[\s\S]*main[\s\S]*article[\s\S]*aside[\s\S]*footer/i
+            /header[\s\S]*nav[\s\S]*main[\s\S]*article[\s\S]*aside[\s\S]*footer/i,
+            /页眉[\s\S]*导航[\s\S]*主体[\s\S]*(?:文章|内容)[\s\S]*侧(?:边)?栏[\s\S]*页脚/i
           ]
         },
         {
@@ -7332,7 +7333,8 @@ window.SUBJECT_WEB = {
           "weight": 0.25,
           "patterns": [
             /required[\s\S]*minlength[\s\S]*pattern[\s\S]*email/i,
-            /(?=[\s\S]*required)(?=[\s\S]*minlength)(?=[\s\S]*pattern)(?=[\s\S]*email)/i
+            /(?=[\s\S]*required)(?=[\s\S]*minlength)(?=[\s\S]*pattern)(?=[\s\S]*email)/i,
+            /必填[\s\S]*(?:最短|最小长度)[\s\S]*正则[\s\S]*邮箱/i
           ]
         },
         {
@@ -7340,14 +7342,16 @@ window.SUBJECT_WEB = {
           "weight": 0.2,
           "patterns": [
             /(?:拦截|阻止提交|禁止提交|约束验证)[\s\S]*(?:invalid|checkValidity|novalidate)/i,
-            /提交前自动拦[\s\S]*:invalid/i
+            /提交前自动拦[\s\S]*:invalid/i,
+            /(?:拦截提交|自动拦截|阻止提交)[\s\S]*<input[^>]*required/i
           ]
         }
       ],
       "cheatTrick": {
         "tip": "6个标签按页面从上到下译成2字白话(头/导/主/文/侧/脚)；代码示例不用写整张表单，只写1行 <input> 把4个属性全塞进去直接踩满代码分！",
         "skeleton": "header头/nav导航/main主体/article文章/aside侧栏/footer脚；利SEO、无障碍读屏、易维护；submit提交前自动拦截(:invalid)\n<input type=\"email\" required minlength=\"6\" pattern=\"\\w+\" />"
-      }
+      },
+      "memoryTip": "眉导主文侧脚，搜障维，四验拦截"
     },
     {
       "id": 200,
@@ -7357,7 +7361,7 @@ window.SUBJECT_WEB = {
       "category": "CSS盒模型与清浮动",
       "stem": "结合 CSS 盒模型与浮动布局原理回答下列问题：\n(1) 对比标准盒模型（`box-sizing: content-box`）与怪异/IE 盒模型（`box-sizing: border-box`）的宽度计算差异；若某元素设置 `width: 200px; padding: 20px; border: 5px solid #333; margin: 10px`，分别计算两种模式下元素可见框宽度与外部布局总占宽；\n(2) 解释子元素设置 `float: left` 后未设高度的父容器发生“高度塌陷”的原因；\n(3) 写出基于 BFC 与 `.clearfix::after` 伪元素的两种主流清除浮动方案代码。",
       "standardAnswer": "(1) 标准盒模型与 IE/怪异盒模型宽度计算差异：\n- **标准盒模型（`box-sizing: content-box`，默认值）**：CSS `width` 仅指内容区（content）宽度。\n  - 元素可见框宽度 = `200 + 20×2 + 5×2 = 250px`；\n  - 含外边距布局总占宽 = `250 + 10×2 = 270px`。\n- **怪异/IE 盒模型（`box-sizing: border-box`）**：CSS `width` 已包含 `content + padding + border`（此时内容区宽度被内缩为 `200 - 40 - 10 = 150px`）。\n  - 元素可见框宽度 = `200px`；\n  - 含外边距布局总占宽 = `200 + 10×2 = 220px`。\n\n(2) 父容器高度塌陷原因：\n子元素设置 `float: left/right` 后会**脱离普通文档流**（半脱离），未显式指定 `height` 的块级父容器在计算自身高度时无法感知浮动子元素的高度，导致父容器高度塌陷（计算高度坍缩为 `0`），进而使后续标准流兄弟元素向上错位重叠。\n\n(3) 两种主流清除浮动 CSS 方案：\n```css\n/* 方案一：触发父容器 BFC（推荐无副作用的 flow-root） */\n.parent-bfc {\n  display: flow-root; /* 或 overflow: hidden; */\n}\n\n/* 方案二：经典 .clearfix 伪元素闭合浮动（无溢出裁剪风险） */\n.clearfix::after {\n  content: \"\";\n  display: block;\n  clear: both;\n  height: 0;\n  visibility: hidden;\n}\n```",
-      "partialSample": "1. 盒模型差异与计算：\n  ① content-box 的 width 仅指内容区，算得可见宽 250px、外部总占宽 270px；\n  ② border-box 的 width 含内边距与边框，算得可见宽 200px、外部总占宽 220px。\n2. 高度塌陷原因：子元素设置 float 后脱离标准文档流，未设高度的父容器无法感知其高度而发生塌陷。\n3. 清除浮动方案：\n  ① 触发 BFC：给父容器设 display: flow-root（或 overflow: hidden）；\n  ② 伪元素闭合：.clearfix::after { content: \"\"; display: block; clear: both; }。",
+      "partialSample": "1. 标准盒 `content-box` **仅算内容**（`250/270`）；怪异盒 `border-box` **含内边距边框**（`200/220`）。\n2. 子元素 `float` **脱离文档流**，致父容器高度**塌陷**。\n3. 父设 `display:flow-root` 触 **BFC**，或用 `::after` 配 `clear:both` **清除浮动**。",
       "techTokens": [
         "content-box",
         "border-box",
@@ -7374,7 +7378,8 @@ window.SUBJECT_WEB = {
           "label": "① 阐明 content-box 与 border-box 差异并算对 250px/270px 与 200px/220px",
           "weight": 0.35,
           "patterns": [
-            /content-box[\s\S]*(?:250|270)[\s\S]*border-box[\s\S]*(?:200|220)/i
+            /content-box[\s\S]*(?:250|270)[\s\S]*border-box[\s\S]*(?:200|220)/i,
+            /(?:content-box|标准)[\s\S]*250[\s\S]*270[\s\S]*(?:border-box|怪异|IE)[\s\S]*200[\s\S]*220/i
           ]
         },
         {
@@ -7396,14 +7401,16 @@ window.SUBJECT_WEB = {
           "label": "④ 完整写出 .clearfix::after 伪元素（含 content、display: block、clear: both）",
           "weight": 0.25,
           "patterns": [
-            /::?after[\s\S]*content[\s\S]*display\s*:\s*(?:block|table)[\s\S]*clear\s*:\s*both/i
+            /::?after[\s\S]*content[\s\S]*display\s*:\s*(?:block|table)[\s\S]*clear\s*:\s*both/i,
+            /::?after[\s\S]*clear\s*:\s*both/i
           ]
         }
       ],
       "cheatTrick": {
         "tip": "算宽口诀“标准全加(250/270)，怪异只加margin(200/220)”；清浮动别背老式长代码，只写1行现代BFC(display:flow-root) + 1行最短 ::after{content:\"\";display:block;clear:both}！",
         "skeleton": "content-box: 250px/270px；border-box: 200px/220px；float脱离文档流致父塌陷\n.box{display:flow-root} /* BFC */\n.clearfix::after{content:\"\";display:block;clear:both}"
-      }
+      },
+      "memoryTip": "标外加怪内包，脱流塌陷双清浮"
     },
     {
       "id": 201,
@@ -7413,7 +7420,7 @@ window.SUBJECT_WEB = {
       "category": "CSS优先级与层叠",
       "stem": "详述 CSS 选择器优先级（Specificity）权重计算与层叠判定规则：\n(1) 按优先级从高到低列出完整层级（涵盖 `!important`、行内样式、ID、类/伪类/属性、标签/伪元素、通配符 `*` 与继承样式）及四元组 `(a, b, c, d)` 计分规则；\n(2) 说明关系组合符（空格、`>`、`+`、`~`）与否定伪类 `:not()` 对权重的影响；\n(3) 计算并比较 `#nav .item a:hover` 与 `#nav ul li.active a` 的权重高低；若 `.menu .link` 与 `nav [data-link]:hover` 同时作用于同一 `<a>` 元素，说明最终谁生效及原因。",
       "standardAnswer": "(1) CSS 优先级从高到低层级与四元组 `(a, b, c, d)` 规则：\n1. **`!important` 声明**：凌驾于一切选择器权重之上（最高优先级）；\n2. **行内样式 `style=\"...\"`**：记为 `(1, 0, 0, 0)`；\n3. **ID 选择器（如 `#app`）**：每出现 1 个，`b` 位加 1，记 `(0, 1, 0, 0)`；\n4. **类 `.cls`、伪类 `:hover`、属性选择器 `[type]`**：每出现 1 个，`c` 位加 1，记 `(0, 0, 1, 0)`；\n5. **标签选择器 `div`、伪元素 `::before`/`::after`**：每出现 1 个，`d` 位加 1，记 `(0, 0, 0, 1)`；\n6. **通配符 `*`**：权重为 `(0, 0, 0, 0)`，不增加任何位数；\n7. **继承样式**：无自身直接匹配权重（低于通配符 `*` 的直接命中）。\n*注：四元组从左至右逐位比较（`a → b → c → d`），低位数量再多也不会向高位十进制进位！*\n\n(2) 组合符与 `:not()` 权重规则：\n- 后代空格、子代 `>`、相邻兄弟 `+`、通用兄弟 `~` 等组合符权重均为 `0`；\n- `:not(X)` 伪类本身不计权重，括号内参数 `X` 按其实际选择器类型正常计分。\n\n(3) 实例计算与同权重层叠判定：\n- `#nav .item a:hover`：含 1 个 ID（`#nav`）、2 个类/伪类（`.item`、`:hover`）、1 个标签（`a`），权重为 **`(0, 1, 2, 1)`**；\n- `#nav ul li.active a`：含 1 个 ID（`#nav`）、1 个类（`.active`）、3 个标签（`ul, li, a`），权重为 **`(0, 1, 1, 3)`**；\n- 比较 `c` 位 `2 > 1`，故 **`#nav .item a:hover` 优先级更高**。\n- 对比 `.menu .link` `(0, 0, 2, 0)` 与 `nav [data-link]:hover` `(0, 0, 2, 1)`：后者多了标签 `nav`（`d` 位 `1 > 0`），故 **`nav [data-link]:hover` 优先**；若去掉 `nav` 变为 `[data-link]:hover` `(0, 0, 2, 0)`，则两者权重完全相等，按 **CSS 层叠“后声明覆盖前声明（就近覆盖）”** 原则，样式表中书写在后面的规则最终生效。\n```css\n/* 权重均为 (0, 0, 2, 0) 时，后声明者胜出 */\n.menu .link { color: #2563eb; }\n[data-link]:hover { color: #dc2626; } /* 同权重后写生效 */\n```",
-      "partialSample": "1. 优先级层级与四元组：从高到低为 !important > 行内样式 > ID 选择器 > 类/伪类/属性选择器 > 标签/伪元素选择器 > 通配符 * > 继承样式；按 (a, b, c, d) 逐位比较且绝不进位。\n2. 组合符与 :not() 规则：关系组合符（空格、>、+、~）不增加权重，否定伪类 :not() 本身不计权、仅计括号内选择器的权重。\n3. 实例权重与层叠判定：\n  ① #nav .item a:hover 为 (0, 1, 2, 1)，高于 #nav ul li.active a 的 (0, 1, 1, 3)；\n  ② .menu .link 为 (0, 0, 2, 0)，低于 nav [data-link]:hover 的 (0, 0, 2, 1)（若同权重则按书写先后由后声明的规则覆盖生效）。",
+      "partialSample": "1. 权重：`!important` > **行内** > `ID` > 类/伪类 > 标签 > 通配 `*` > 继承，逐位比且**不进位**。\n2. 关系组合符**零权**，`:not()` **计括号内**权重。\n3. 第一组 `(0,1,2,1)>(0,1,1,3)` 前者胜；第二组同权 `0,0,2,1` **胜**在**同权后写覆盖**。",
       "techTokens": [
         "!important",
         ":hover",
@@ -7458,7 +7465,8 @@ window.SUBJECT_WEB = {
       "cheatTrick": {
         "tip": "比权重直接数“(ID数, 类/伪类数, 标签数)”填四元组比大小，组合符(>/+)和 :not 本身记 0 分，权重相同无脑答“后写覆盖前写”！",
         "skeleton": "!important > 行内 > ID > 类/伪类 > 标签/伪元素 > 通配* > 继承；四元组逐位比不进位(:not算括号内)\n(0,1,2,1) > (0,1,1,3)；同权重(0,0,2,1)后声明覆盖前声明"
-      }
+      },
+      "memoryTip": "重内ID类标通继，不进同权后写"
     },
     {
       "id": 202,
@@ -7468,7 +7476,7 @@ window.SUBJECT_WEB = {
       "category": "弹性与网格布局居中",
       "stem": "对比 CSS3 现代布局体系并完成居中方案编写：\n(1) 从布局维度、核心容器属性与适用场景对比 Flexbox 弹性布局与 CSS Grid 网格布局；\n(2) 已知父容器 `<div class=\"parent\"><div class=\"box\">内容</div></div>`（父容器有固定高度，`.box` 宽高未知），写出 3 种令 `.box` 在父容器内**水平垂直同时居中**的主流 CSS 方案。",
       "standardAnswer": "(1) Flexbox 与 CSS Grid 核心体系对比：\n- **布局维度与定位**：\n  - **Flexbox（一维布局）**：每次重点沿单根轴线（水平主轴或垂直主轴）分配空间与对齐项目，适合内容驱动型组件；\n  - **Grid（二维布局）**：同时划分“行（row）与列（column）”二维网格轨道，适合布局驱动型整体页面骨架。\n- **核心属性体系**：\n  - Flex 容器：`display: flex`、`flex-direction`（主轴方向）、`flex-wrap`（换行）、`justify-content`（主轴对齐）、`align-items`（交叉轴对齐）；项目属性 `flex: 1`（`flex-grow / flex-shrink / flex-basis` 简写）。\n  - Grid 容器：`display: grid`、`grid-template-columns` / `grid-template-rows`（轨道划分，支持 `fr` 弹性份数与 `repeat()`）、`gap`（行列间距）、`grid-template-areas`；项目属性 `grid-column` / `grid-row`（跨轨合并）。\n- **典型分工**：导航条、按钮组、单行自适应工具栏优先用 **Flex**；多列等宽响应式卡片墙、仪表盘整体大布局优先用 **Grid**（两者常嵌套配合）。\n\n(2) 未知宽高子盒子水平垂直居中的 3 种主流方案：\n```css\n/* 方案一：Flexbox 主轴 + 交叉轴双居中（最通用） */\n.parent {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}\n\n/* 方案二：CSS Grid 单属性极简居中 */\n.parent {\n  display: grid;\n  place-items: center; /* align-items + justify-items */\n}\n\n/* 方案三：子绝父相 + transform 位移自身宽高 50% */\n.parent {\n  position: relative;\n}\n.box {\n  position: absolute;\n  top: 50%;\n  left: 50%;\n  transform: translate(-50%, -50%);\n}\n```",
-      "partialSample": "1. Flexbox 与 Grid 对比：\n  ① Flexbox 是一维弹性布局（用 justify-content、align-items 对齐），适合单行或单列局部组件；\n  ② Grid 是二维网格布局（用 grid-template-columns 等划分行列），适合页面整体二维骨架。\n2. 三种水平垂直居中方案：\n  ① Flex 方案：父容器设 display: flex; justify-content: center; align-items: center；\n  ② Grid 方案：父容器设 display: grid; place-items: center；\n  ③ 定位平移方案：子元素设 position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%)。",
+      "partialSample": "1. `Flex` 管**一维**局部对齐，`Grid` 管**二维****行列骨架**。\n2. 三种居中：`flex` 设**双轴** `center`、`grid` 设 `place-items:center`、**子绝父相** `50%` 加 `translate(-50%,-50%)`。",
       "techTokens": [
         "display: flex",
         "justify-content",
@@ -7494,7 +7502,8 @@ window.SUBJECT_WEB = {
           "weight": 0.25,
           "patterns": [
             /display\s*:\s*flex[\s\S]*justify-content\s*:\s*center[\s\S]*align-items\s*:\s*center/i,
-            /flex.*双\s*center|justify-content.*center.*align-items.*center/i
+            /flex.*双\s*center|justify-content.*center.*align-items.*center/i,
+            /flex[\s\S]*双轴?\s*center/i
           ]
         },
         {
@@ -7510,14 +7519,16 @@ window.SUBJECT_WEB = {
           "weight": 0.2,
           "patterns": [
             /position\s*:\s*absolute[\s\S]*50%[\s\S]*translate\(\s*-50%\s*,\s*-50%\s*\)/i,
-            /absolute[\s\S]*50%[\s\S]*translate\(\s*-50%\s*,\s*-50%\s*\)/i
+            /absolute[\s\S]*50%[\s\S]*translate\(\s*-50%\s*,\s*-50%\s*\)/i,
+            /(?:absolute|子绝父相)[\s\S]*50%[\s\S]*translate\(\s*-50%\s*,\s*-50%\s*\)/i
           ]
         }
       ],
       "cheatTrick": {
         "tip": "3种居中死背“3行极简一行流CSS”，其中 Grid 居中只需2个词(display:grid;place-items:center)，考场默写最快零失误！",
         "skeleton": "Flex一维按轴，Grid二维行列(grid-template-columns)\n.p1{display:flex;justify-content:center;align-items:center}\n.p2{display:grid;place-items:center}\n.b3{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}"
-      }
+      },
+      "memoryTip": "一维局部二维架，弹网绝移三居中"
     },
     {
       "id": 203,
@@ -7527,7 +7538,7 @@ window.SUBJECT_WEB = {
       "category": "JS数据类型与判等",
       "stem": "系统阐述 JavaScript 数据类型体系、类型检测与相等性判定规则：\n(1) 列出 JS 原始（基本）类型与引用类型，并说明两者在内存存储及变量赋值拷贝上的本质差异；\n(2) 对比 `typeof`、`instanceof` 与 `Object.prototype.toString.call()` 三种类型检测手段的优缺点；\n(3) 对比宽松相等 `==` 与严格相等 `===` 的判定规则，并给出典型陷阱示例。",
       "standardAnswer": "(1) 数据类型分类与内存拷贝差异：\n- **原始（基本）数据类型（7 种）**：`number`、`string`、`boolean`、`undefined`、`null`、`symbol`、`bigint`。按值直接存储在**栈内存**，变量赋值时复制独立的值副本，互不影响。\n- **引用数据类型（`object` 统称）**：含普通对象 `Object`、数组 `Array`、函数 `Function`、`Date`、`RegExp` 等。实体存于**堆内存**，栈中仅保存堆内存引用地址；直接赋值只复制地址指针，多变量共享同一对象（修改属性会相互影响）。\n\n(2) 三大类型检测手段对比：\n- **`typeof`**：能精准识别除 `null` 外的原始类型及函数（`typeof fn === 'function'`）；**局限**：历史 Bug 导致 `typeof null === 'object'`，且无法区分数组、正则与普通对象（均返回 `'object'`）。\n- **`instanceof`**：通过检查右侧构造函数的 `prototype` 是否在左侧对象的原型链上来判断具体引用类型（如 `[] instanceof Array` 为 `true`）；**局限**：不能检测基本类型字面量，且跨 `iframe` 多全局环境会失效。\n- **`Object.prototype.toString.call(val)`**：读取内部标签返回 `\"[object Type]\"`（如 `\"[object Null]\"`、`\"[object Array]\"`），是跨环境精准识别**所有原始与引用类型**的终极通用方案（判断数组亦可直接用 `Array.isArray()`）。\n\n(3) `==` 与 `===` 判等规则差异：\n- **宽松相等 `==`**：若两侧类型不同会先执行**隐式类型转换**再比较（如 `null == undefined` 为 `true`；布尔与字符串转数值导致 `0 == ''`、`false == '0'` 均为 `true`），极易引发隐蔽逻辑漏洞。\n- **严格相等 `===`**：**不进行任何类型转换**，先比类型后比值，类型不同直接返回 `false`（注意特殊边界：`NaN === NaN` 为 `false`，`+0 === -0` 为 `true`；ES6 `Object.is(NaN, NaN)` 返回 `true`）。\n```javascript\nconsole.log(typeof null); // 'object' (历史遗留陷阱)\nconsole.log(Object.prototype.toString.call([]));\n// 输出: '[object Array]'\nconsole.log(0 == '');  // true  (隐式转数字 0 == 0)\nconsole.log(0 === ''); // false (number !== string)\n```",
-      "partialSample": "1. 类型体系与内存差异：number、string、boolean、undefined、null、symbol、bigint 共 7 种原始类型按值存于栈内存；Object 等引用类型实体存于堆内存、栈中仅存地址指针。\n2. 三种类型检测对比：\n  ① typeof 测原始类型与函数便捷，但 typeof null 会误判为 'object' 且无法区分数组；\n  ② instanceof 基于原型链检测对象实例；\n  ③ Object.prototype.toString.call() 可精准识别所有内置类型。\n3. 相等判定规则：== 比较前会做隐式类型转换易生陷阱，=== 不做转换要求类型与值严格相等（注意特例 NaN === NaN 为 false）。",
+      "partialSample": "1. `7` 种**原始类型**按值存**栈内存**，对象等**引用类型**存**堆内存**（栈拷地址）。\n2. `typeof` **误判** `null`，`instanceof` 顺**原型**查实例，`toString.call` **万能**最准。\n3. `==` 会**隐式转换**（`0==''`），`===` **严判**类型和值（`NaN` 不自等）。",
       "techTokens": [
         "typeof",
         "instanceof",
@@ -7551,14 +7562,16 @@ window.SUBJECT_WEB = {
           "label": "② 指明 typeof 的适用范围及 typeof null === 'object' 与无法区分数组的局限",
           "weight": 0.25,
           "patterns": [
-            /typeof\s+null[\s\S]*object/i
+            /typeof\s+null[\s\S]*object/i,
+            /typeof[\s\S]*(?:误判|错判)[\s\S]*null/i
           ]
         },
         {
           "label": "③ 阐明 instanceof 原型链检测原理与 Object.prototype.toString.call 万能检测",
           "weight": 0.25,
           "patterns": [
-            /instanceof[\s\S]*Object\.prototype\.toString\.call/i
+            /instanceof[\s\S]*Object\.prototype\.toString\.call/i,
+            /instanceof[\s\S]*原型[\s\S]*toString\.call/i
           ]
         },
         {
@@ -7572,7 +7585,8 @@ window.SUBJECT_WEB = {
       "cheatTrick": {
         "tip": "类型题必考两大陷阱直接甩短式：typeof null==='object' 与万能检测 Object.prototype.toString.call(x)；相等题必甩 NaN!==NaN！",
         "skeleton": "7种原始存栈值拷贝，引用存堆址拷贝；typeof null==='object'难分数组，instanceof查原型链，Object.prototype.toString.call()万能；==隐式转换，===严等(NaN!==NaN)"
-      }
+      },
+      "memoryTip": "原栈引堆，三测类型，双转三严判"
     },
     {
       "id": 204,
@@ -7582,7 +7596,7 @@ window.SUBJECT_WEB = {
       "category": "块作用域与this",
       "stem": "深入对比 ES6 变量声明机制与箭头函数特性：\n(1) 从作用域范围、变量提升（Hoisting）、暂时性死区（TDZ）、重复声明及全局对象挂载方面对比 `var` 与 `let` / `const`（并说明为何 `const` 声明的对象仍能修改内部属性）；\n(2) 对比普通函数与 ES6 箭头函数在 `this` 绑定机制上的核心差异，并列出箭头函数的三大使用限制。",
       "standardAnswer": "(1) `var` 与 ES6 `let` / `const` 核心差异：\n- **作用域范围**：`var` 仅具函数作用域或全局作用域（会穿透 `if`/`for` 花括号）；`let` 与 `const` 具有**块级作用域**（严格限制在 `{}` 内）。\n- **变量提升与暂时性死区（TDZ）**：`var` 存在变量提升并自动初始化为 `undefined`，声明前访问不报错；`let`/`const` 虽被词法环境感知但**未初始化**，从块顶部到声明语句前形成**暂时性死区（TDZ）**，提前访问直接抛出 `ReferenceError`。\n- **重复声明与全局挂载**：同一作用域内 `var` 允许重复声明且全局声明会挂载到 `window`；`let`/`const` 禁止重复声明，也不会挂载到 `window`。\n- **`const` 常量本质**：声明时必须初始化，锁死的是**栈内存中的变量值或引用地址不可变**；若 `const obj = {}` 保存的是对象引用，只要不更换 `obj` 指向的地址，修改堆内存中对象的属性（如 `obj.a = 1`）完全合法（若需彻底冻结属性需用 `Object.freeze(obj)`）。\n\n(2) 普通函数与箭头函数 `this` 绑定差异及使用限制：\n- **普通函数（动态 `this`）**：`this` 在**函数被调用时**动态决定——独立调用指向 `window`（严格模式为 `undefined`），`obj.fn()` 指向 `obj`，`call/apply/bind` 显式指定，`new Fn()` 指向新实例。\n- **箭头函数（词法静态 `this`）**：箭头函数**没有自己的 `this` 绑定**，其内部 `this` 在**函数定义时**静态捕获并永久继承外层最近非箭头函数作用域的 `this`。\n- **箭头函数三大使用限制**：\n  ① 不能作为构造函数使用 `new` 调用（无 `prototype` 属性，调用即抛 `TypeError`）；\n  ② 没有自身的 `arguments` 伪数组对象（需改用剩余参数 `...args`）；\n  ③ `call()`、`apply()`、`bind()` 无法改变箭头函数的 `this` 指向（故不宜用作依赖动态 `this` 的对象方法或 DOM 事件回调）。\n```javascript\nconst timer = {\n  count: 0,\n  start() {\n    // 箭头函数静态继承 start() 的 this (即 timer 实例)\n    setTimeout(() => {\n      this.count++;\n    }, 100);\n  }\n};\n```",
-      "partialSample": "1. 变量声明机制对比：let 与 const 具有块级作用域且存在暂时性死区（TDZ，声明前访问抛 ReferenceError），禁止重复声明且不挂载到 window；const 锁死的是栈内存引用地址，因此对象内部属性仍可修改。\n2. 箭头函数 this 与限制：\n  ① this 差异：普通函数在调用时动态绑定 this，箭头函数没有自己的 this，在定义时静态继承外层词法 this；\n  ② 三大限制：不能用 new 作构造函数、没有 arguments 对象、不能用 call/apply/bind 改变 this。",
+      "partialSample": "1. `let/const` 有**块级作用域**和**暂时性死区**，禁重声明；`const` 锁**栈内存**地址，对象属性仍可改。\n2. 箭头函数**无自身** `this`（**外层静态继承**），禁 `new`、无 `arguments`、禁 `bind`。",
       "techTokens": [
         "let",
         "const",
@@ -7630,7 +7644,8 @@ window.SUBJECT_WEB = {
       "cheatTrick": {
         "tip": "问 const 对象为何能改属性，只答6字“仅锁栈引用地址”；箭头函数死记“静态继承词法this + 三禁(禁new/无arguments/禁call改绑)”！",
         "skeleton": "let/const块级作用域有暂时性死区TDZ(ReferenceError)，const锁栈内存引用地址；箭头函数静态继承外层词法this，不可new、无arguments、不可call/bind"
-      }
+      },
+      "memoryTip": "块级死区锁栈址，静态继承三限制"
     },
     {
       "id": 205,
@@ -7640,7 +7655,7 @@ window.SUBJECT_WEB = {
       "category": "本地存储与模块化",
       "stem": "综合对比浏览器客户端存储方案与 JavaScript 模块化规范：\n(1) 从存储容量、生命周期、标签页共享作用域及是否随 HTTP 请求自动发送四个维度对比 `localStorage`、`sessionStorage` 与 `Cookie`，并写出 `localStorage` 存取 JS 对象的标准代码；\n(2) 从导入导出语法、加载解析时机及导出值机制对比 CommonJS 与 ES6 Module（ESM）。",
       "standardAnswer": "(1) `localStorage`、`sessionStorage` 与 `Cookie` 四维全面对比：\n- **存储容量**：`Cookie` 极小（约 `4KB`）；`localStorage` 与 `sessionStorage` 均约 `5MB`。\n- **生命周期**：`localStorage` **永久持久化保存**（除非代码调用 `removeItem`/`clear` 或用户手动清除）；`sessionStorage` 仅在**当前会话窗口有效**，关闭当前标签页或浏览器即自动销毁；`Cookie` 默认随浏览器关闭失效，设 `Expires`/`Max-Age` 后按过期时间存活。\n- **作用域范围**：`localStorage` 与 `Cookie` 在**同源（协议+域名+端口相同）所有标签页间共享**；`sessionStorage` 既要求同源，又**严格隔离在当前独立标签页**内。\n- **HTTP 通信开销**：`Cookie` 每次同源 HTTP 请求都会自动附带在 `Cookie` 请求头中发往服务端；Web Storage 纯存于本地客户端，**绝不随 HTTP 请求自动发送**。\n```javascript\n// Web Storage 只能存字符串，对象须配 JSON 序列化\nconst profile = { id: 101, theme: 'dark' };\nlocalStorage.setItem('profile', JSON.stringify(profile));\nconst saved = JSON.parse(\n  localStorage.getItem('profile') || 'null'\n);\n```\n\n(2) CommonJS 与 ES6 Module（ESM）模块化核心差异：\n- **语法关键字**：CommonJS 使用 `module.exports` / `exports` 导出、`require()` 导入；ESM 使用 `export` / `export default` 导出、`import ... from` 导入（浏览器 `<script type=\"module\">` 原生支持）。\n- **加载与分析时机**：CommonJS 是**运行时动态同步加载**；ESM 是**编译时静态解析**，便于打包工具做 Tree-Shaking 无用代码摇树优化。\n- **导出值机制**：CommonJS 导出的是**值的浅拷贝**（一旦导出，模块内部改写基本类型变量不影响外部已读值）；ESM 导出的是**值的动态只读引用（Live Binding）**，模块内部更新变量会实时同步反映到导入方。",
-      "partialSample": "1. 客户端存储对比与代码：\n  ① 四维差异：Cookie 约 4KB 且每次随 HTTP 请求自动发送；localStorage 与 sessionStorage 约 5MB 仅存本地（前者同源永久共享，后者仅当前标签页有效）；\n  ② 对象存取：用 localStorage.setItem('k', JSON.stringify(obj)) 与 JSON.parse(localStorage.getItem('k'))。\n2. 模块化规范对比：CommonJS 用 module.exports 和 require，属运行时动态加载、导出值的拷贝；ESM 用 export 和 import，属编译时静态分析、导出值的动态只读引用。",
+      "partialSample": "1. `Cookie` 仅 `4KB` **随** `HTTP` 发送；`localStorage` **永久**、`sessionStorage` **单页**（均 `5MB` 存本地，用 `JSON.stringify/parse`）。\n2. `CommonJS` 用 `require` 运行时加载**动态拷贝**；`ESM` 用 `import` 编译时加载**静态引用**。",
       "techTokens": [
         "localStorage",
         "sessionStorage",
@@ -7688,7 +7703,8 @@ window.SUBJECT_WEB = {
       "cheatTrick": {
         "tip": "存储题只抓“4KB随HTTP发 vs 5MB仅存本地”；存取对象死套 JSON.stringify + JSON.parse 两句；模块化抓“require运行时拷贝 vs import编译时静态引用”！",
         "skeleton": "Cookie(4KB随HTTP发) vs localStorage(永久5MB)/sessionStorage(单页5MB仅本地)\nlocalStorage.setItem('k',JSON.stringify(obj)); JSON.parse(localStorage.getItem('k'))\nCommonJS(require/module.exports运行时拷贝) vs ESM(import/export编译时静态引用)"
-      }
+      },
+      "memoryTip": "4K随发5M本地，动拷贝静引用"
     },
     {
       "id": 206,
@@ -7697,7 +7713,7 @@ window.SUBJECT_WEB = {
       "score": 4.5,
       "category": "响应式导航与网格",
       "stem": "【HTML5 + CSS3 响应式导航与三列卡片网格编写】请编写完整的 HTML5 结构与 CSS3 样式代码，实现课程门户首页核心布局：\n(1) 使用语义化标签 `<header>`（左侧站点名 `.logo` + 右侧 `<nav>` 导航链接组）与 `<main>`（含 `.card-grid` 容器及 3 张 `<article class=\"card\">` 课程卡片）；\n(2) 使用 Flexbox 实现顶部 `<header>` 左右两端对齐与垂直居中，导航项水平间距均匀；\n(3) 使用 CSS Grid 实现 `.card-grid` 在桌面端呈 **3 列等宽网格**（间距 `20px`），通过 `@media (max-width: 768px)` 在移动端自动切换为 **1 列布局**，并为 `.card:hover` 添加平滑上浮阴影过渡动效。",
-      "standardAnswer": "**核心实现思路**：\n- 结构层采用 `<header>`、`<nav>`、`<main>`、`<article>` 语义化骨架；\n- 导航栏一维水平排版采用 `display: flex` + `justify-content: space-between`；\n- 卡片区二维网格采用 `display: grid` + `repeat(3, 1fr)`，在常态 `.card` 声明 `transition` 配合 `:hover` 上浮，并在 `@media` `768px` 断点改单列 `1fr`。\n\n```html\n<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\"\n        content=\"width=device-width, initial-scale=1.0\" />\n  <title>Web程序设计课程门户</title>\n  <style>\n    * { box-sizing: border-box; margin: 0; padding: 0; }\n\n    /* (2) Flexbox 顶部导航两端对齐 + 垂直居中 */\n    .site-header {\n      display: flex;\n      justify-content: space-between;\n      align-items: center;\n      padding: 16px 24px;\n      background-color: #1e293b;\n      color: #ffffff;\n    }\n    .site-nav {\n      display: flex;\n      gap: 20px;\n    }\n    .site-nav a {\n      color: #e2e8f0;\n      text-decoration: none;\n    }\n\n    /* (3) Grid 桌面端三列等宽卡片网格 + hover 平滑上浮 */\n    .main-wrap {\n      max-width: 1100px;\n      margin: 24px auto;\n      padding: 0 16px;\n    }\n    .card-grid {\n      display: grid;\n      grid-template-columns: repeat(3, 1fr);\n      gap: 20px;\n    }\n    .card {\n      padding: 20px;\n      border: 1px solid #e2e8f0;\n      border-radius: 10px;\n      background-color: #ffffff;\n      transition: transform 0.25s ease, box-shadow 0.25s ease;\n    }\n    .card:hover {\n      transform: translateY(-6px);\n      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12);\n    }\n\n    /* 移动端断点 (<=768px) 响应式切换为单列 */\n    @media screen and (max-width: 768px) {\n      .card-grid {\n        grid-template-columns: 1fr;\n      }\n    }\n  </style>\n</head>\n<body>\n  \u003c!-- (1) HTML5 语义化头部与主内容区 -->\n  <header class=\"site-header\">\n    <strong class=\"logo\">WebCourse</strong>\n    <nav class=\"site-nav\">\n      <a href=\"#html\">HTML5</a>\n      <a href=\"#css\">CSS3</a>\n      <a href=\"#js\">JavaScript</a>\n    </nav>\n  </header>\n\n  <main class=\"main-wrap\">\n    <section class=\"card-grid\">\n      <article class=\"card\">\n        <h3>语义化结构</h3>\n        <p>掌握 HTML5 标准文档骨架与表单验证。</p>\n      </article>\n      <article class=\"card\">\n        <h3>现代弹性网格</h3>\n        <p>熟练组合 Flexbox 与 CSS Grid 响应式排版。</p>\n      </article>\n      <article class=\"card\">\n        <h3>DOM 与异步交互</h3>\n        <p>精通事件委托、ES6 模块化与异步请求。</p>\n      </article>\n    </section>\n  </main>\n</body>\n</html>\n```",
+      "standardAnswer": "**核心实现思路**：\n- 结构层采用 `<header>`、`<nav>`、`<main>`、`<article>` 语义化骨架；\n- 导航栏一维水平排版采用 `display: flex` + `justify-content: space-between`；\n- 卡片区二维网格采用 `display: grid` + `repeat(3, 1fr)`，在常态 `.card` 声明 `transition` 配合 `:hover` 上浮，并在 `@media` `768px` 断点改单列 `1fr`。\n\n```html\n<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\"\n        content=\"width=device-width, initial-scale=1.0\" />\n  <title>Web程序设计课程门户</title>\n  <style>\n    * { box-sizing: border-box; margin: 0; padding: 0; }\n\n    /* (2) Flexbox 顶部导航两端对齐 + 垂直居中 */\n    .site-header {\n      display: flex;\n      justify-content: space-between;\n      align-items: center;\n      padding: 16px 24px;\n      background-color: #1e293b;\n      color: #ffffff;\n    }\n    .site-nav {\n      display: flex;\n      gap: 20px;\n    }\n    .site-nav a {\n      color: #e2e8f0;\n      text-decoration: none;\n    }\n\n    /* (3) Grid 桌面端三列等宽卡片网格 + hover 平滑上浮 */\n    .main-wrap {\n      max-width: 1100px;\n      margin: 24px auto;\n      padding: 0 16px;\n    }\n    .card-grid {\n      display: grid;\n      grid-template-columns: repeat(3, 1fr);\n      gap: 20px;\n    }\n    .card {\n      padding: 20px;\n      border: 1px solid #e2e8f0;\n      border-radius: 10px;\n      background-color: #ffffff;\n      transition: transform 0.25s ease, box-shadow 0.25s ease;\n    }\n    .card:hover {\n      transform: translateY(-6px);\n      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12);\n    }\n\n    /* 移动端断点 (<=768px) 响应式切换为单列 */\n    @media screen and (max-width: 768px) {\n      .card-grid {\n        grid-template-columns: 1fr;\n      }\n    }\n  </style>\n</head>\n<body>\n  <!-- (1) HTML5 语义化头部与主内容区 -->\n  <header class=\"site-header\">\n    <strong class=\"logo\">WebCourse</strong>\n    <nav class=\"site-nav\">\n      <a href=\"#html\">HTML5</a>\n      <a href=\"#css\">CSS3</a>\n      <a href=\"#js\">JavaScript</a>\n    </nav>\n  </header>\n\n  <main class=\"main-wrap\">\n    <section class=\"card-grid\">\n      <article class=\"card\">\n        <h3>语义化结构</h3>\n        <p>掌握 HTML5 标准文档骨架与表单验证。</p>\n      </article>\n      <article class=\"card\">\n        <h3>现代弹性网格</h3>\n        <p>熟练组合 Flexbox 与 CSS Grid 响应式排版。</p>\n      </article>\n      <article class=\"card\">\n        <h3>DOM 与异步交互</h3>\n        <p>精通事件委托、ES6 模块化与异步请求。</p>\n      </article>\n    </section>\n  </main>\n</body>\n</html>\n```",
       "partialSample": "1. 语义化 HTML 结构：顶部用 <header> 包裹站点名与 <nav> 导航链接，主体用 <main> 包裹网格容器及 3 张 <article class=\"card\"> 课程卡片。\n2. Flexbox 顶部导航：对 header 设置 display: flex; justify-content: space-between; align-items: center 实现左右两端对齐与垂直居中。\n3. Grid 响应式网格与动效：容器设 display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px；卡片配 transition 并在 :hover 时用 transform 上浮，通过 @media (max-width: 768px) 改为 grid-template-columns: 1fr 单列布局。",
       "techTokens": [
         "<header>",

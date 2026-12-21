@@ -881,6 +881,67 @@ body {
   line-height: 1.65;
 }
 
+.standard-details {
+  padding: 0;
+  transition: border-color 0.18s ease;
+}
+
+.standard-details:hover {
+  border-color: var(--border-strong);
+}
+
+.standard-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  cursor: pointer;
+  user-select: none;
+  list-style: none;
+}
+
+.standard-summary::-webkit-details-marker {
+  display: none;
+}
+
+.standard-summary-title {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  line-height: 1.4;
+  min-width: 0;
+}
+
+.standard-details[open] .standard-summary-title {
+  color: var(--accent-emerald);
+}
+
+.standard-summary-toggle {
+  flex-shrink: 0;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--accent-emerald);
+  background: var(--accent-emerald-soft);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+  white-space: nowrap;
+}
+
+.standard-details[open] .t-closed {
+  display: none;
+}
+
+.standard-details:not([open]) .t-open {
+  display: none;
+}
+
+.standard-details-body {
+  padding: 11px 14px 13px;
+  border-top: 1px dashed var(--border-subtle);
+}
+
 .standard-box-title {
   font-size: 12.5px;
   font-weight: 700;
@@ -2796,15 +2857,44 @@ pre.code-block code {
 }
 
 .memory-box-body {
-  font-size: 14.6px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  font-size: 14.5px;
   font-weight: 500;
   color: var(--text-primary);
-  line-height: 1.72;
-  white-space: pre-wrap;
+  line-height: 1.62;
+  white-space: normal;
   overflow-wrap: anywhere;
   word-break: break-word;
   font-variant-ligatures: none;
   font-feature-settings: "liga" 0, "calt" 0;
+}
+
+.mem-line {
+  min-width: 0;
+}
+
+.mem-line-sub {
+  padding-left: 14px;
+}
+
+.mem-kw {
+  padding: 1px 5px;
+  margin: 0 1px;
+  border-radius: 5px;
+  background: rgba(16, 185, 129, 0.18);
+  color: #6ee7b7;
+  font-weight: 700;
+  border-bottom: 1px solid rgba(16, 185, 129, 0.42);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+[data-theme="light"] .mem-kw {
+  background: rgba(5, 150, 105, 0.13);
+  color: #047857;
+  border-bottom-color: rgba(5, 150, 105, 0.36);
 }
 
 .mem-lead {
@@ -2920,6 +3010,21 @@ pre.cheat-skeleton-code code {
   .variant-tip-body {
     font-size: 12.8px;
     line-height: 1.58;
+  }
+  .memory-tagline {
+    font-size: 11.8px;
+    padding: 3px 8px;
+  }
+  .standard-summary {
+    padding: 9px 11px;
+    gap: 6px;
+  }
+  .standard-summary-title {
+    font-size: 11.8px;
+  }
+  .standard-summary-toggle {
+    font-size: 11px;
+    padding: 2px 8px;
   }
   pre.code-block {
     padding: 9px 10px;
