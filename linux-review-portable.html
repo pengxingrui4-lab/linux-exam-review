@@ -2019,8 +2019,10 @@ body {
   }
 
   .brand-title {
-    font-size: 22px;
-    letter-spacing: 0.8px;
+    font-size: clamp(18.5px, 5.1vw, 22px);
+    letter-spacing: 0.4px;
+    flex-shrink: 1;
+    min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2044,8 +2046,8 @@ body {
   }
 
   .icon-btn {
-    padding: 5px 10px;
-    font-size: 12.5px;
+    padding: 5px 8px;
+    font-size: 12px;
     border-radius: 8px;
     min-height: 32px;
     touch-action: manipulation;
@@ -2056,10 +2058,11 @@ body {
     width: 100%;
     min-width: 0;
     max-width: 100%;
+    justify-content: flex-start;
     flex-wrap: nowrap;
     overflow-x: auto;
     gap: 6px;
-    padding-right: 16px;
+    padding-right: 12px;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
   }
@@ -2769,14 +2772,16 @@ pre.code-block code {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .memory-box-title {
-  font-size: 12.6px;
+  font-size: 12.4px;
   font-weight: 700;
   color: var(--accent-amber);
-  letter-spacing: 0.3px;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  min-width: 0;
 }
 
 .memory-copy-btn {
@@ -2806,10 +2811,10 @@ pre.code-block code {
 }
 
 .memory-box-body {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14.6px;
+  font-weight: 500;
   color: var(--text-primary);
-  line-height: 1.68;
+  line-height: 1.72;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   word-break: break-word;
@@ -2819,6 +2824,11 @@ pre.code-block code {
 
 .mem-lead {
   color: var(--accent-emerald);
+  font-weight: 700;
+}
+
+.mem-sub {
+  color: var(--accent-amber);
   font-weight: 700;
 }
 
@@ -2936,7 +2946,8 @@ pre.cheat-skeleton-code code {
     overflow-x: hidden;
   }
 }
-  </style>
+
+</style>
 </head>
 <body>
   <!-- 顶部状态与三科切换导航栏 -->
@@ -6438,7 +6449,7 @@ window.SUBJECT_NETWORK = {
       "category": "生成树协议 (STP)",
       "stem": "请简要说明交换网络中为什么会形成环路，以及产生广播风暴的原理？",
       "standardAnswer": "1. 形成环路的原因：\n单链路的交换网络容易出现单点故障（一条链路断开即导致网络中断）。为了消除单点故障、提高网络可靠性，工程上通常在交换机之间部署冗余备份链路（从一点到达另一点存在多条物理路径），由此在物理拓扑上形成了二层环路。\n2. 产生广播风暴的原理：\n交换机对广播帧（及未知单播帧）的处理机制是：除接收该帧的源接口外，向同一广播域内的其他所有活动接口进行复制和泛洪扩散，且二层以太网帧头没有 TTL 生存时间字段。当交换网络存在未阻塞的环路时，只要网络中出现一个广播帧，各台交换机就会在环路中无休止地相互复制、循环扩散，短时间内使全网充斥海量广播帧，耗尽链路带宽与交换机 CPU 资源，最终导致网络性能严重下降甚至瘫痪中断。",
-      "partialSample": "1.冗余链路成环；2.广播泛洪无TTL无限循环耗带宽",
+      "partialSample": "1. 形成环路原因：为消除单点故障、提高可靠性，交换机间常部署冗余备份链路，从而形成物理环路。\n2. 广播风暴原理：\n  ① 交换机对广播帧会向除接收端口外的其他所有端口复制泛洪，且二层帧无 TTL 字段；\n  ② 广播帧在环路中无限循环扩散，耗尽网络带宽与 CPU 资源，导致网络瘫痪。",
       "keypoints": [
         {
           "label": "① 环路成因：为消除单点故障、提高可靠性而引入冗余备份链路",
@@ -6491,7 +6502,7 @@ window.SUBJECT_NETWORK = {
       "category": "路由基础与路由表",
       "stem": "二层交换机与路由器有什么区别？为什么二层交换机一般用于局域网内主机的互联，不能实现不同 IP 网络的主机互相访问？",
       "standardAnswer": "1. 二层交换机与路由器的五大核心区别：\n① OSI 工作层次与寻址依据：二层交换机属于数据链路层设备，识别数据帧的 MAC 地址并查 MAC 地址表转发；路由器属于网络层设备，识别 IP 数据包的网络层 IP 地址并查路由表转发。\n② 数据处理与广播隔离：交换机转发二层数据帧，不隔离广播域，对未知单播帧泛洪扩散；路由器转发三层 IP 包，天然隔离广播域（默认不转发广播包），对路由表未知且无默认路由的数据包直接丢弃。\n③ 转发性能：交换机基于硬件 ASIC 芯片进行二层线速转发，转发性能强；传统路由器主要基于软件/网络处理器进行三层路由查表与重新封装，转发开销相对较大。\n④ 接口类型：交换机通常提供高密度的以太网接口，类型单一；路由器提供以太网口、串行口、光纤口等多种局域网与广域网异构接口，接口数量相对较少。\n⑤ 应用环境与跨网段原因：二层交换机不识别三层 IP 网络号、不维护路由表，也无法跨广播域进行三层路由寻址与帧头重封装，因此仅用于同一局域网（同网段）内大量终端接入互联；不同 IP 网络的主机处于不同广播域，必须依靠路由器查路由表完成网络间互联访问。",
-      "partialSample": "1.二层查MAC不隔广播限内网；2.三层查IP隔广播连异构接口跨网段",
+      "partialSample": "1. 二层交换机与路由器的区别：\n  ① 工作层次：交换机在数据链路层查 MAC 地址转发，路由器在网络层查 IP 路由表转发；\n  ② 广播处理：交换机不隔离广播域（未知帧泛洪），路由器隔离广播域（未知包丢弃）；\n  ③ 性能与接口：交换机硬件转发快、以太网口密度高，路由器支持多种广域网异构接口。\n2. 不能跨 IP 网络互访的原因：二层交换机不识别 IP 地址且无路由表，仅限局域网内互联，不同 IP 网络互访须经路由器选路转发。",
       "keypoints": [
         {
           "label": "① OSI 层次与寻址：交换机在数据链路层查 MAC 地址，路由器在网络层查 IP 地址与路由表",
@@ -6545,7 +6556,7 @@ window.SUBJECT_NETWORK = {
       "category": "网络地址转换 (NAT)",
       "stem": "请简要说明 NAT 可以解决的问题以及 NAT 受到的限制。",
       "standardAnswer": "1. NAT（网络地址转换）可以解决的问题：\n① 有效缓解并解决 IPv4 公网地址空间不足（枯竭）的问题；\n② 实现内部私有 IP 地址网络与外部互联网（公网）的互联通信；\n③ 实现非注册 IP 地址网络与公网的互联；\n④ 在网络拓扑改造或运营商迁移中，隐藏内部拓扑结构，避免更改内网主机 IP 地址带来的配置风险。\n2. NAT 受到的限制（缺点）：\n① 转发时需实时修改 IP/传输层报头并重算校验和，会增加设备延迟、影响网络转发性能；\n② 不能处理 IP 报头被加密的报文（如部分 IPsec AH/ESP 模式流量）；\n③ 破坏了 IP 端到端透明性，无法直接实现端到端的路径跟踪（如 `traceroute`）；\n④ 某些在应用层载荷中内嵌了 IP 地址及端口信息的应用协议（如传统 FTP 主动模式、早期多媒体协议）可能无法直接正常工作（需 ALG 辅助）。",
-      "partialSample": "1.解IP不足、隐内网；2.限：降性能、断追踪、禁IP头加密",
+      "partialSample": "1. 可以解决的问题：\n  ① 缓解公网 IPv4 地址空间不足，实现私有 IP 网络与公网互联；\n  ② 在网络改造中隐藏内部网络，避免更改内网主机地址。\n2. 受到的限制：\n  ① 转换地址会降低网络转发性能；\n  ② 破坏端到端透明性，无法直接进行 traceroute 路径跟踪；\n  ③ 不能处理 IP 报头被加密的报文。",
       "keypoints": [
         {
           "label": "① 解决问题（地址与互联）：缓解 IPv4 地址空间不足，实现私有/非注册 IP 网络与公网互联",
@@ -6600,7 +6611,7 @@ window.SUBJECT_NETWORK = {
       "category": "动态路由 (RIP/OSPF/EIGRP)",
       "stem": "请问距离矢量路由协议（如 RIP）和链路状态路由协议（如 OSPF）有什么区别？",
       "standardAnswer": "1. 距离矢量路由协议（以 RIP 为代表）：\n① 发送对象：仅向直接相连的**相邻路由器（邻居）**发送路由信息；\n② 更新时机：**定时周期性**（如每 30 秒）广播或组播发送路由更新信息，收敛较慢；\n③ 更新内容：每次将**本机完整的全部路由表信息**作为更新报文发送，占用带宽较大，且仅了解“方向（下一跳）与距离（跳数）”，不知全网拓扑。\n2. 链路状态路由协议（以 OSPF 为代表）：\n① 发送对象：向本区域内**全网所有路由器**泛洪扩散链路状态信息（LSA）；\n② 更新时机：采用事件驱动的**触发更新**，当网络拓扑结构发生变化时**立即**发送更新信息（平时仅极低频刷新），收敛速度快；\n③ 更新内容：**只发送发生变化的增量链路状态信息**（需更新的信息），各路由器据此同步 LSDB 并独立运行 SPF 算法计算无环最短路径树。",
-      "partialSample": "1.传邻居vs扩全网；2.周期vs触发更新；3.发整表vs增量LSA",
+      "partialSample": "1. 通告范围：距离矢量协议仅向相邻路由器发送路由信息，链路状态协议向全网（区域内）扩散链路状态；\n2. 更新时机：距离矢量采用定时周期更新，链路状态在拓扑变化时立即触发更新；\n3. 更新内容：距离矢量每次发送全部路由表，链路状态只发送发生变化的增量 LSA 信息。",
       "keypoints": [
         {
           "label": "① 通告范围对比：距离矢量仅向邻居发送 vs 链路状态向全网（区域内）扩散链路状态",
@@ -6646,7 +6657,7 @@ window.SUBJECT_NETWORK = {
       "category": "传输层与应用层协议",
       "stem": "请问端口号的作用是什么？当一台客户端主机访问互联网某服务器的 WEB 服务时，传输层封装的源端口、目的端口分别是什么？",
       "standardAnswer": "1. 传输层端口号的作用：\n用于区分和标识同一台主机上层（应用层）运行的不同应用服务进程，确保传输层收到数据段后能准确交付给对应的应用程序。\n2. 客户端向 WEB 服务器发送请求数据时：\n传输层（TCP）封装的**源端口**为客户端操作系统动态分配的大于 `1024` 的随机临时端口（如 `1150` 或 `49152` 等），**目的端口**为服务器端 WEB（HTTP）服务的知名端口号 `80`（若为 HTTPS 则为 `443`）。\n3. 服务器端向客户端返回响应数据时：\n源端口与目的端口对调，**源端口**为服务器 WEB 服务端口 `80`，**目的端口**为刚才客户端使用的随机端口（如 `1150`）。",
-      "partialSample": "1.区分应用进程；2.请求：>1024随机→80；3.响应：80→原端口",
+      "partialSample": "1. 端口号的作用：用于区分和标识同一主机应用层的不同应用服务进程。\n2. 访问 WEB 服务时的源端口与目的端口：\n  ① 客户端请求服务器时：源端口为大于 1024 的随机端口，目的端口为 80；\n  ② 服务器返回响应时：源端口为 80，目的端口为客户端原来的随机端口。",
       "keypoints": [
         {
           "label": "① 端口号作用：区分和标识上层应用层的不同应用服务进程",
@@ -6690,7 +6701,7 @@ window.SUBJECT_NETWORK = {
       "category": "以太网交换与 VLAN",
       "stem": "简述二层以太网交换机的基本功能。",
       "standardAnswer": "二层以太网交换机主要具备三大核心基本功能（及防环功能）：\n1. 地址学习功能（Learning）：交换机通过读取每个端口收到数据帧的**源 MAC 地址**，自动学习并记录“源 MAC 地址与入端口号”的映射关系，动态构建和刷新本地 MAC 地址表。\n2. 数据帧转发功能（Forwarding）：交换机提取收到数据帧的**目的 MAC 地址**查询 MAC 地址表；若命中表项，则将帧精准单播转发到对应目标端口；若目的 MAC 地址未知（或为广播帧），则向同 VLAN 内除接收端口外的所有其他端口泛洪（广播）转发。\n3. 帧过滤功能（Filtering）：当交换机查表发现目的 MAC 地址与源 MAC 地址归属于同一个端口时，会直接丢弃过滤该数据帧，不再向其他端口无谓转发，从而有效隔离冲突域、提高局域网传输效率（此外还支持运行 STP 消除二层环路）。",
-      "partialSample": "1.源MAC学习；2.目的MAC转发与泛洪；3.过滤隔冲突域",
+      "partialSample": "1. 地址学习：读取数据帧的源 MAC 地址，动态构建并维护 MAC 地址表；\n2. 转发与泛洪：按目的 MAC 地址查表转发，若目的 MAC 未知或为广播帧则向其他端口泛洪；\n3. 帧过滤：当源与目的 MAC 位于同一端口时直接过滤丢弃，从而隔离冲突域。",
       "keypoints": [
         {
           "label": "① 地址学习功能：解析收到数据帧的源 MAC 地址，动态构建与维护 MAC 地址表",
@@ -6734,7 +6745,7 @@ window.SUBJECT_NETWORK = {
       "category": "路由基础与路由表",
       "stem": "简述路由器的基本功能。",
       "standardAnswer": "路由器的基本功能主要包括以下五个方面：\n1. 路由选择（路径决策）：通过运行动态路由协议（如 OSPF、RIP）或静态路由配置构建并维护路由表，依据数据包的目的 IP 地址查表计算出到达目标网络的最佳转发路径。\n2. 数据包转发：接收并解封装二层帧，按照路由表匹配结果将数据包重新封装后从对应出接口准确转发至下一跳或目的网络。\n3. 异构网络互联：提供以太网、光纤、串行广域网等多种接口，连接局域网（LAN）与广域网（WAN）等不同类型的异构网络，实现跨网段互联互通。\n4. 子网划分与隔离广播域：天然阻断二层广播扩散，支持将大型网络划分为多个独立子网（广播域），合理规划 IP 地址空间并提升网络性能。\n5. 安全过滤与防火墙/NAT 功能：支持配置访问控制列表（ACL）、NAT 地址转换等安全策略，过滤非法数据包、阻止未授权访问以保护内网安全。",
-      "partialSample": "1.路由选择；2.数据转发；3.异构网络互联隔广播；4.ACL访问控制",
+      "partialSample": "1. 路由选择：维护路由表并根据目的 IP 地址选择最佳路径；\n2. 数据转发：按路由表将数据包从相应接口转发至目的网络；\n3. 异构网络互联：连接局域网与广域网等异构网络，支持子网划分并隔离广播域；\n4. 安全访问控制：通过 ACL 访问控制列表过滤数据包，阻止非法访问。",
       "keypoints": [
         {
           "label": "① 路由选择：通过静态或动态路由协议构建路由表，按目的 IP 选择最佳路径",
@@ -6784,7 +6795,7 @@ window.SUBJECT_NETWORK = {
       "category": "以太网交换与 VLAN",
       "stem": "简述划分 VLAN（虚拟局域网）的优点。",
       "standardAnswer": "划分 VLAN（虚拟局域网）主要有以下三大核心优点：\n1. 提高网络性能（控制广播风暴）：VLAN 将一个大型物理局域网逻辑分割成多个更小的独立**广播域**。广播帧被严格限制在所属的单个 VLAN 内部传播，大幅减少了全网广播流量，有效遏制广播风暴、节省带宽并提升整体网络性能。\n2. 增强网络安全性：不同 VLAN 之间的主机在二层相互隔离，不能直接通信，必须经过路由器或三层交换机并受 ACL 权限策略控制才能互访（例如将财务部 VLAN 与其他部门隔离），有效防止未授权访问并降低内网嗅探与攻击风险。\n3. 简化与便于网络管理：突破物理地理位置的限制，管理员可按部门、职能或项目组灵活逻辑划分 VLAN；终端物理位置移动时无需重新布线即可保持原网络策略，极大方便了用户分组与安全策略统一配置。",
-      "partialSample": "1.隔广播域提性能；2.二层隔离强安全；3.逻辑分组易管理",
+      "partialSample": "1. 提高网络性能：缩小并隔离广播域，减少广播流量、抑制广播风暴；\n2. 增强网络安全性：不同 VLAN 二层隔离不能直接通信，须经三层设备控制；\n3. 便于网络管理：不受物理位置限制，可按部门灵活进行逻辑分组管理。",
       "keypoints": [
         {
           "label": "① 提高网络性能：缩小并隔离广播域，限制广播流量、抑制广播风暴",
@@ -6829,7 +6840,7 @@ window.SUBJECT_NETWORK = {
       "category": "以太网交换与 VLAN",
       "stem": "如何实现 VLAN 间通信？主要有哪几种方法？",
       "standardAnswer": "不同 VLAN 属于不同的广播域（通常对应不同 IP 子网），必须借助三层路由设备实现 VLAN 间通信，主要有以下两类（共三种具体实现）方法：\n1. 通过路由器实现：\n   - ① 传统多物理接口路由：将每个 VLAN 分别连接到路由器的一个独立物理接口（交换机侧均为 Access 口），由路由器转发跨 VLAN 数据包；缺点是消耗大量路由器物理接口、成本高且扩展性差。\n   - ② 单臂路由（Router-on-a-Stick）：路由器仅用一个物理接口连接交换机的 `Trunk` 端口，在该物理接口下创建多个逻辑**子接口**（如 `g0/0.10`），封装 `dot1Q` 协议并配置各 VLAN 网关 IP，节省了物理接口但单条链路易成带宽瓶颈。\n2. 通过三层交换机实现（企业主流方案）：\n   - 三层交换机兼具二层线速交换与三层硬件路由功能。全局启用 `ip routing` 后，为每个 VLAN 创建对应的 **SVI（交换虚拟接口，如 `interface vlan 10`）** 并配置网关 IP 地址，由内部 ASIC 硬件完成高速 VLAN 间路由，转发效率最高、延迟最低。",
-      "partialSample": "1.路由器多物理口；2.单臂路由(dot1Q)；3.三层交换机SVI",
+      "partialSample": "1. 实现方式：不同 VLAN 属于不同广播域，必须借助路由器或三层交换机通过三层路由实现跨 VLAN 通信。\n2. 主要方法：\n  ① 路由器多物理接口：每个 VLAN 独占路由器一个独立物理接口，消耗物理接口多；\n  ② 单臂路由：路由器单物理口接交换机 Trunk 口，划分子接口并封装 dot1Q 充当网关；\n  ③ 三层交换机：开启路由功能并为各 VLAN 配置 SVI（交换虚拟接口）实现高速互通。",
       "keypoints": [
         {
           "label": "① 传统路由器多物理接口方案：每个 VLAN 独占一个路由器物理接口，成本高且耗接口",
@@ -6874,7 +6885,7 @@ window.SUBJECT_NETWORK = {
       "category": "生成树协议 (STP)",
       "stem": "简述 STP（生成树协议）的主要作用及缺点。",
       "standardAnswer": "1. STP（生成树协议，IEEE 802.1D）的主要作用：\n① 防止二层网络环路与广播风暴：在含冗余链路的交换网络拓扑中，STP 通过交互计算并在逻辑上阻塞（Blocking）冗余端口，将物理环网修剪为无环树形拓扑，避免数据帧无限循环转发。\n② 实现冗余链路自动备份：当主用活动链路发生物理故障时，STP 能自动检测拓扑变化并激活原先被阻塞的备份端口进入转发状态，恢复网络连通性、保障高可靠性。\n2. 经典 STP 的主要缺点：\n① 收敛速度慢：网络拓扑发生变化后，经典 802.1D STP 需经历最大老化时间（20s）及侦听（15s）、学习（15s）转发延迟，通常需要 **30 ~ 50 秒** 才能完成重新收敛，期间业务通信中断（后续由 RSTP 快速生成树改进）。\n② 占用一定网络与设备资源（且单生成树无法跨链路负载分担）：运行中需周期性（每 2 秒）发送和计算 `BPDU`（桥协议数据单元）报文，占用少量链路带宽与交换机 CPU 资源。",
-      "partialSample": "1.破环防风暴；2.冗余备份；3.缺：收敛慢、BPDU占带宽",
+      "partialSample": "1. 主要作用：\n  ① 逻辑阻塞冗余端口，防止网络环路与广播风暴；\n  ② 活动链路故障时自动激活备份链路，实现冗余链路备份。\n2. 主要缺点：\n  ① 拓扑变化后收敛速度慢（约 30~50 秒）；\n  ② 周期交互 BPDU 报文会占用一定的网络带宽与设备资源。",
       "keypoints": [
         {
           "label": "① 作用一（破环防风暴）：逻辑阻塞特定端口，防止二层网络环路与数据帧无限循环",
@@ -6925,7 +6936,7 @@ window.SUBJECT_NETWORK = {
       "category": "生成树协议 (STP)",
       "stem": "STP（生成树协议）有哪几种端口角色及端口状态？",
       "standardAnswer": "1. STP 的核心端口角色（3 种基本角色）：\n① 根端口（Root Port，RP）：在每台非根交换机上选举出的、到达根交换机根路径开销最小的唯一端口，负责接收根桥方向最优 BPDU 并向根桥转发流量（每台非根交换机有且仅有一个根端口）。\n② 指定端口（Designated Port，DP）：在每一个物理网段上选出的、转发最优 BPDU 的端口，负责向所连网段转发数据帧（根交换机的所有活动端口均为指定端口）。\n③ 预备/阻塞端口（Alternate / Non-Designated Port）：既非根端口也非指定端口的冗余端口，正常时处于阻塞状态破环；当根端口或主链路故障时可切换为根端口提供备份。\n2. IEEE 802.1D STP 的 5 种端口状态：\n① 阻塞（Blocking）：只接收 BPDU，不学习 MAC 地址，不转发用户数据帧，防止二层环路；\n② 侦听（Listening）：接收并发送 BPDU 以参与生成树角色选举，但不学习 MAC 地址，不转发数据帧；\n③ 学习（Learning）：接收并发送 BPDU，开始学习源 MAC 地址构建地址表，但仍不转发用户数据帧；\n④ 转发（Forwarding）：正常工作状态，正常收发 BPDU、学习 MAC 地址并转发用户数据帧；\n⑤ 禁用（Disabled）：端口物理关闭或故障，不参与任何 STP 运算与数据收发。",
-      "partialSample": "1.角色：根、指定、阻塞端口；2.状态：阻塞→侦听→学习→转发、禁用",
+      "partialSample": "1. 三种端口角色：包括 ① 根端口（Root）、② 指定端口（Designated）和 ③ 预备/阻塞端口（Alternate）。\n2. 五种端口状态：包括 ① 阻塞（Blocking）、② 侦听（Listening）、③ 学习（Learning）、④ 转发（Forwarding）以及 ⑤ 禁用（Disabled）状态。",
       "keypoints": [
         {
           "label": "① 端口角色：答全根端口（Root）、指定端口（Designated）、预备/非指定阻塞端口（Alternate）",
@@ -6970,7 +6981,7 @@ window.SUBJECT_NETWORK = {
       "category": "路由基础与路由表",
       "stem": "简述路由器的工作原理。",
       "standardAnswer": "路由器实现跨网段数据包寻址与转发的核心工作原理如下：\n1. 接收与解封装提取目的 IP：路由器从入接口收到数据帧后，先校验并剥离数据链路层帧头与帧尾，读取网络层 IP 报文头部中的**目的 IP 地址**。\n2. 查路由表进行最长前缀匹配（路由选择）：路由器将目的 IP 地址与本地路由表中的各条目的网络地址及子网掩码进行匹配（遵循最长前缀匹配原则）：\n   - 若命中直连路由，则通过 ARP 解析目标主机 MAC 直接交付；\n   - 若命中静态或动态非直连路由（或 `0.0.0.0/0` 缺省路由），则确定对应的**下一跳 IP 地址**与**本地出接口**；\n   - 若无任何路由匹配（且无缺省路由），则丢弃该数据包并向源端返回 ICMP 目的不可达报文。\n3. TTL 递减与二层重新封装转发：转发前将 IP 报头 `TTL` 减 1（若变为 0 则丢弃并发 ICMP 超时）并重算首部校验和；随后按照出接口所连异构网络（如以太网、PPP 广域网链路等）的数据链路层协议重新封装新的源/目的二层帧头，从相应出接口发送出去。",
-      "partialSample": "1.拆帧看目的IP；2.查路由表选下一跳；3.重封装转发(未中丢弃)",
+      "partialSample": "1. 解封装取地址：剥离二层帧头，读取数据包的目的 IP 地址；\n2. 查表选路：按最长前缀匹配查询路由表，确定下一跳与出接口（无匹配路由则丢弃数据包）；\n3. 重封装转发：将 TTL 减 1，按出接口协议重新封装二层帧头后转发至下一跳。",
       "keypoints": [
         {
           "label": "① 解封装与提取目的 IP：剥离二层帧头，查看数据包中的网络层目的 IP 地址",
@@ -7022,7 +7033,7 @@ window.SUBJECT_NETWORK = {
       "category": "动态路由 (RIP/OSPF/EIGRP)",
       "stem": "简述 RIP 协议的工作原理。",
       "standardAnswer": "RIP（Routing Information Protocol，路由信息协议）是典型的内部网关**距离矢量（Distance-Vector）**动态路由协议，其工作原理如下：\n1. 度量标准与初始建表：每台路由器维护一张路由表，以**跳数（Hop Count，即途经路由器的数量）**作为唯一度量值（直连网段为 0 跳，每经过一台路由器加 1），并记录到达目的网络的跳数与下一跳地址。\n2. 周期性整表通告：路由器默认每隔 **30 秒**周期性地向所有相邻路由器发送（RIPv1 用广播，RIPv2 用组播 `224.0.0.9`）自己完整的路由表信息。\n3. 距离矢量学习与更新（Bellman-Ford 算法）：相邻路由器收到更新报文后，将跳数加 1 并与本地路由表对比——若发现新目的网络、或新路径跳数更少、或来自原下一跳的跳数变化，则更新本地路由表。\n4. 拓扑收敛与跳数限制：当链路故障或拓扑变化时，通过老化计时器（180s）、水平分割、触发更新等机制使全网重新收敛；RIP 规定**最大有效跳数为 15 跳**（`16 跳`表示目标网络不可达），收敛较慢，仅适用于中小型网络。",
-      "partialSample": "1.距离矢量计跳数；2.30秒发整表；3.选少跳更新(最大15跳)",
+      "partialSample": "1. RIP 基于距离矢量算法，以跳数（途经路由器数量）作为度量值；\n2. 路由器每隔 30 秒周期性地向相邻路由器发送整张路由表；\n3. 收到更新后对比并采用跳数更少的路径更新本地路由表，其收敛较慢且最大有效跳数为 15 跳（16 跳不可达）。",
       "keypoints": [
         {
           "label": "① 协议属性与度量值：基于距离矢量算法，以跳数（经过路由器的数量）作为度量值",
@@ -7073,7 +7084,7 @@ window.SUBJECT_NETWORK = {
       "category": "动态路由 (RIP/OSPF/EIGRP)",
       "stem": "简述 OSPF 协议的工作原理。",
       "standardAnswer": "OSPF（Open Shortest Path First，开放式最短路径优先）是典型的**链路状态（Link-State）**内部网关路由协议，其工作原理分四步：\n1. 发现并建立邻居关系：每台开启 OSPF 的路由器通过接口周期性发送 `Hello` 报文（组播 `224.0.0.5`），发现直连邻居并协商参数建立邻居/邻接关系。\n2. 生成并泛洪 LSA（链路状态通告）：每台路由器生成描述自身接口状态、链路开销（Cost，与带宽成反比）及相连网段的 `LSA`（链路状态通告），并将 LSA 在所属区域（Area）内泛洪扩散。\n3. 同步 LSDB 并运行 SPF 算法生成路由表：同一区域内的所有路由器收集 LSA 构建出完全一致的**链路状态数据库（LSDB，全网拓扑图）**，随后每台路由器以自己为根独立运行 **Dijkstra（迪杰斯特拉 SPF）最短路径优先算法**，计算出无环最短路径树，并将最优路径装入路由表。\n4. 触发增量维护与多区域扩展：运行稳定后仅在网络拓扑变化时立即触发增量 LSA 更新并快速重算 SPF，具有收敛速度快、无自环、支持多区域分层划分、适用于大中型网络的特点。",
-      "partialSample": "1.Hello建邻居；2.泛洪LSA同步LSDB；3.SPF算路；4.触发分区",
+      "partialSample": "1. 建立邻居：发送 Hello 报文发现并建立邻居关系；\n2. 同步数据库：生成链路状态通告（LSA）在区域内泛洪，构建一致的链路状态数据库（LSDB）；\n3. 计算路由：以自身为根运行 SPF（Dijkstra）算法计算最短路径树并生成路由表；\n4. 触发与分区：拓扑变化时触发更新快速收敛，并支持多区域（Area）划分。",
       "keypoints": [
         {
           "label": "① 建立邻居：是链路状态路由协议，通过发送 Hello 报文发现并建立邻居关系",
@@ -7125,7 +7136,7 @@ window.SUBJECT_NETWORK = {
       "category": "访问控制列表 (ACL)",
       "stem": "基本（标准）ACL 与高级（扩展）ACL 的区别是什么？",
       "standardAnswer": "基本（标准）ACL 与高级（扩展）ACL 在匹配维度、编号范围及应用场景上的核心区别如下：\n1. 规则匹配的参数内容不同：\n   - 基本（标准）ACL：**仅根据数据包的源 IP 地址**进行匹配过滤（只判断“谁在发起访问”），颗粒度较粗。\n   - 高级（扩展）ACL：可同时基于**源 IP 地址、目的 IP 地址、协议类型（TCP/UDP/ICMP 等）以及源/目的端口号**（如 HTTP `eq 80`、Telnet `eq 23`）进行多维精确过滤（同时控制“谁、访问谁、通过什么协议和端口怎么访问”）。\n2. 编号范围不同：\n   - 华为设备：基本 ACL 编号范围为 `2000 ~ 2999`，高级 ACL 编号范围为 `3000 ~ 3999`；\n   - 思科设备：标准 ACL 编号范围为 `1 ~ 99`（及 `1300 ~ 1999`），扩展 ACL 编号范围为 `100 ~ 199`（及 `2000 ~ 2699`）。\n3. 应用场景与部署位置不同：\n   - 基本（标准）ACL 配置简单，适用于整网段粗粒度访问限制（如限制管理网段或路由过滤），为防误杀其他目标流量，部署时应**尽量靠近目的端**；\n   - 高级（扩展）ACL 适用于复杂精细的企业服务器与业务端口安全访问控制，部署时应**尽量靠近源端**以尽早拦截非法流量。",
-      "partialSample": "1.标准ACL(1-99)只查源IP近目的；2.扩展(100-199)查五元组近源端",
+      "partialSample": "1. 匹配依据：标准 ACL 仅检查源 IP 地址；扩展 ACL 同时检查源 IP、目的 IP、协议类型（TCP/UDP）和端口号；\n2. 编号范围：思科标准 ACL 为 1~99、扩展为 100~199（华为基本为 2000~2999、高级为 3000~3999）；\n3. 应用与位置：标准 ACL 用于整网段控制（靠近目的端），扩展 ACL 用于精细服务器访问控制（靠近源端）。",
       "keypoints": [
         {
           "label": "① 基本/标准 ACL 匹配依据：仅检查数据包的源 IP 地址",
@@ -7179,7 +7190,7 @@ window.SUBJECT_NETWORK = {
       "category": "网络地址转换 (NAT)",
       "stem": "简述静态 NAT 和动态 NAT 的工作原理及各自的应用环境。",
       "standardAnswer": "1. 静态 NAT：\n   - 工作原理：由管理员手工将内部网络中的**私有 IP 地址**与外部网络中的**公有 IP 地址**建立**一对一的永久固定映射**（例如内网 `192.168.1.10` 始终固定映射为公网 `202.10.10.10`），不会随会话结束而释放，无法节省公网 IP 数量。\n   - 应用环境：适用于需要让外部公网用户能够通过固定公有 IP 地址**主动、持续、稳定地访问内部特定服务器**的场景（如企业对外的 Web 服务器、邮件服务器或 FTP 服务器）。\n2. 动态 NAT：\n   - 工作原理：预先在路由器上定义一个由多个公有 IP 组成的**公有 IP 地址池**；当内部主机发起访问外部网络的请求时，路由器从地址池中动态选取一个当前空闲的公有 IP 建立临时映射，会话超时结束后回收归还地址池（配合端口复用的 PAT/NAPT 更可让多台内网主机共享同一公有 IP）。\n   - 应用环境：适用于企业内网**有大量普通终端主机需要临时、按需主动访问外部互联网**，而公有 IP 地址资源有限、需要动态共享复用的办公上网场景。",
-      "partialSample": "1.静态一对一供外网访内网服务器；2.动态地址池供内网共享上网",
+      "partialSample": "1. 工作原理：\n  ① 静态 NAT：将内部私有 IP 与外部公有 IP 建立手工一对一固定映射；\n  ② 动态 NAT：定义公有 IP 地址池，内网访问外网时动态分配空闲公有 IP 建立临时映射。\n2. 应用环境：\n  ① 静态 NAT：适用于外网用户稳定访问内网特定服务器（如 Web 或邮件服务器）；\n  ② 动态 NAT：适用于大量内部主机临时访问外网、按需共享公有 IP 上网。",
       "keypoints": [
         {
           "label": "① 静态 NAT 原理：内部私有 IP 与外部公有 IP 建立手工一对一固定映射",
@@ -7232,7 +7243,7 @@ window.SUBJECT_NETWORK = {
       "category": "IP 地址与子网划分",
       "stem": "已知某主机的 IP 地址和子网掩码，请完整说明如何计算出所在子网的网络地址、广播地址、可用主机 IP 地址范围及可用主机数量的方法，并举一实例进行演示计算。",
       "standardAnswer": "一、标准四步二进制与块大小计算法：\n1. 计算网络地址（按位逻辑“与 AND”）：\n   将 IP 地址与子网掩码均转换为 32 位二进制（掩码连续为 `1` 的部分对应网络位，连续为 `0` 的部分对应主机位，记主机位数为 `h`），对二者执行逐位**逻辑“与（AND）”运算**（全 1 得 1，有 0 得 0，等价于将 IP 地址的主机位全部清 `0`），转回十进制即得**网络地址**。\n2. 计算广播地址（主机位全置 `1`）：\n   保持上述网络地址的前 `32 - h` 位网络位不变，将最后 `h` 位**主机位全部置为 `1`**（或用“下一子网网络地址 - 1”），转回十进制即得该子网的直接**广播地址**。\n3. 计算可用主机 IP 地址范围：\n   扣除全 `0` 网络地址和全 `1` 广播地址，最小可用 IP = **网络地址 + 1**，最大可用 IP = **广播地址 - 1**，区间即为可用主机范围。\n4. 计算子网可用主机数：\n   公式为 **`2^h - 2`**（其中 `h` 为掩码二进制中 `0` 的个数即主机位数，减 `2` 是减去网络地址和广播地址）。\n\n二、速算实例（以 `192.168.100.138/26`，子网掩码 `255.255.255.192` 为例）：\n- 前 3 字节掩码均为 `255`（保持 `192.168.100` 不变），第 4 字节掩码 `192 = 11000000`，即网络位 26 位，主机位数 `h = 6`（子网块大小 `256 - 192 = 64`）；\n- 第 4 字节 `138 = 10001010` 与 `11000000` 按位“与”得 `10000000 = 128` → **网络地址**：`192.168.100.128`；\n- 将后 6 位主机位全置 `1` 得 `10111111 = 191`（或 `128 + 64 - 1 = 191`） → **广播地址**：`192.168.100.191`；\n- **可用主机 IP 范围**：`192.168.100.129 ~ 192.168.100.190`；\n- **可用主机数量**：`2^6 - 2 = 64 - 2 = 62` 台。",
-      "partialSample": "1.IP与掩码AND得网络；2.主机位全1得广播；3.2^h-2(例192.168.100.138/26得.128/.191/62台)",
+      "partialSample": "1. 计算方法：\n  ① 网络地址：将 IP 地址与子网掩码转二进制按位逻辑“与（AND）”（主机位全置 0）；\n  ② 广播地址：保持网络位不变，将主机位全部置 1；\n  ③ 可用范围与数量：可用范围为“网络地址 + 1”至“广播地址 - 1”，可用主机数为 2^h - 2（h 为主机位数）。\n2. 实例计算：对 192.168.100.138/26（掩码 255.255.255.192，h=6），求得网络地址为 192.168.100.128，广播地址为 192.168.100.191，可用主机 62 台。",
       "keypoints": [
         {
           "label": "① 网络地址算法：IP 与子网掩码转二进制按位逻辑“与（AND）”（主机位全置 0）",
@@ -7285,7 +7296,7 @@ window.SUBJECT_NETWORK = {
       "category": "设备基础与 IOS 配置",
       "stem": "重点实验综合：请梳理交换机和路由器的基础配置、VLAN 配置、VLAN 间路由配置、OSPF 配置、ACL 配置的核心命令，并写出查看路由表的命令以及路由表中包含的主要字段。",
       "standardAnswer": "一、五大核心实验 IOS 命令速查：\n1. 交换机与路由器基础配置：\n   `enable`（进特权模式） → `configure terminal`（进全局配置） → `hostname R1`（改主机名） → `enable secret <密码>`（特权加密口令） → `interface g0/0` + `ip address 192.168.1.1 255.255.255.0` + `no shutdown`（配接口 IP 并开启） → 特权模式下 `write memory`（或 `copy running-config startup-config` 保存配置）。\n2. VLAN 与 Trunk 配置（交换机）：\n   - 创建命名：`vlan 10` → `name Sales`；\n   - 接入端口：`interface f0/1` → `switchport mode access` → `switchport access vlan 10`；\n   - 中继端口：`interface g0/1` → `switchport mode trunk`。\n3. VLAN 间路由配置：\n   - 单臂路由（路由器子接口）：`interface g0/0`（`no shutdown`），`interface g0/0.10` → `encapsulation dot1Q 10` → `ip address 192.168.10.254 255.255.255.0`；\n   - 三层交换机 SVI：全局 `ip routing` → `interface vlan 10` → `ip address 192.168.10.254 255.255.255.0` + `no shutdown`。\n4. OSPF 动态路由配置：\n   `router ospf 1` → `router-id 1.1.1.1` → `network 192.168.10.0 0.0.0.255 area 0`（宣告直连网段与反掩码进骨干区域 0）。\n5. ACL 访问控制列表配置与应用：\n   - 标准 ACL：`access-list 1 permit 192.168.10.0 0.0.0.255`；\n   - 扩展 ACL：`access-list 100 deny tcp host 192.168.10.2 host 192.168.20.10 eq 80` + `access-list 100 permit ip any any`；\n   - 接口绑定：`interface g0/0` → `ip access-group 100 in`。\n\n二、查看路由表的命令及路由表五大核心字段：\n1. 查看路由表命令：思科 IOS 为 **`show ip route`**（华为 VRP 为 `display ip routing-table`）。\n2. 路由表中包含的五大主要字段：\n   ① **路由来源代码（Protocol / Code）**：如 `C`（直连）、`S`（静态）、`R`（RIP）、`O`（OSPF）、`*`（候选默认路由）；\n   ② **目的网络地址与子网掩码（Destination Network / Prefix）**：如 `192.168.20.0/24`；\n   ③ **管理距离与度量值（`[AD/Metric]`）**：如 OSPF `[110/2]`、RIP `[120/1]`（管理距离代表协议优先级，Metric 代表路径开销/跳数）；\n   ④ **下一跳 IP 地址（Next-Hop）**：以 `via x.x.x.x` 标识的数据包转发下一站路由器接口 IP；\n   ⑤ **出接口（Exit Interface）及路由更新时间**：如 `FastEthernet0/0`、`GigabitEthernet0/1`。",
-      "partialSample": "1.vlan/trunk/dot1Q/SVI；2.router ospf与access-list；3.show ip route查源/目的网/AD度量/下一跳/出接口",
+      "partialSample": "1. 核心配置命令：\n  ① 基础与 VLAN：enable、configure terminal，创建 vlan 并配置 switchport mode access/trunk；\n  ② VLAN 间路由：单臂路由子口配 encapsulation dot1Q，或三层交换机开启 ip routing 配 interface vlan（SVI）；\n  ③ OSPF 与 ACL：用 router ospf 配 network 宣告区域，用 access-list 定义规则并用 ip access-group 绑接口。\n2. 查看路由表命令：在特权模式下执行 show ip route（华为用 display ip routing-table）。\n3. 路由表主要字段：包含路由来源代码、目的网络与掩码、管理距离与度量值（AD/Metric）、下一跳 IP 及出接口。",
       "keypoints": [
         {
           "label": "① 基础与 VLAN/VLAN 间路由命令：enable/configure terminal/no shutdown、vlan、switchport mode access/trunk、encapsulation dot1Q 或 SVI（ip routing + interface vlan）",
@@ -12121,7 +12132,7 @@ window.SUBJECT_NETWORK = {
       ],
       "stem": "某实验室网络拓扑及地址规划如上图与上表所示，内部网有 4 个部门，要求通过三层交换机 SW1 实现 IP 互访。请回答并补全以下配置：\n（1）交换机或路由器的首次设置必须通过该设备的什么端口进行连接设置？\n（2）补全 SW1 的 VLAN 划分命令或注释：\n  Switch>enable  // 进入 ①____ 模式\n  Switch#configure terminal  // 进入 ②____ 模式\n  Switch(config)# ③____  // 设置交换机名称为 SW1\n  SW1(config)#vlan 10  // ④____\n  SW1(config-vlan)#vlan 20 / vlan 30 / vlan 40 -> exit\n  SW1(config)#int range f0/1-5  // ⑤____\n  SW1(config-if-range)# ⑥____  // 把 1-5 接口划入 VLAN 10\n（3）补全 SW1 三层路由与 SVI 网关配置命令：\n  SW1(config)#ip routing\n  SW1(config)#int vlan 10\n  SW1(config-if)#ip add ⑦____  // 配置 VLAN 10 网关地址\n  SW1(config-if)#exit\n  SW1(config)#int ⑧____  // 进入 VLAN 20 虚拟接口并配网关 192.168.20.1/24",
       "standardAnswer": "（1）首次本地初始化连接端口：Console（控制台）端口。\n（2）SW1 基础与 VLAN 划分补全：\n① 特权（或特权执行）模式\n② 全局配置模式\n③ hostname SW1\n④ 创建 VLAN 10 并进入 VLAN 配置模式\n⑤ 批量进入 FastEthernet 0/1 至 0/5 接口范围配置模式\n⑥ switchport mode access ； switchport access vlan 10\n（3）SW1 三层 SVI 网关配置补全：\n⑦ 192.168.10.1 255.255.255.0\n⑧ vlan 20",
-      "partialSample": "1.Console口；2.特权enable→全局conf t；3.hostname SW1、vlan 10、f0/1-5；4.switchport access vlan 10；5.192.168.10.1与int vlan 20",
+      "partialSample": "1. 首次连接端口：必须通过设备的 Console（控制台）端口进行本地连接设置。\n2. VLAN 划分命令与注释补全：① 特权模式；② 全局配置模式；③ hostname SW1；④ 创建 VLAN 10；⑤ 批量进入 f0/1~5 接口；⑥ switchport mode access 与 switchport access vlan 10。\n3. 三层 SVI 网关补全：⑦ 192.168.10.1 255.255.255.0；⑧ vlan 20（即 int vlan 20）。",
       "keypoints": [
         {
           "label": "① 首次连接端口：Console（控制台）端口",
@@ -12188,7 +12199,7 @@ window.SUBJECT_NETWORK = {
       "figureCaption": "题 430 拓扑图：交换机 S1（fa0/1 接 PC1 VLAN10，fa0/11 接 PC2 VLAN20，fa0/24 Trunk）连路由器 R1（fa0/0）",
       "stem": "根据上方拓扑结构完成单臂路由（Router-on-a-Stick）完整配置步骤与 IOS 命令：\n（1）修改交换机 S1 名称，创建 VLAN 10 与 VLAN 20，并将 `fa0/1`（PC1：`172.16.10.1/24`）划入 VLAN 10、将 `fa0/11`（PC2：`172.16.20.2/24`）划入 VLAN 20；\n（2）将 S1 与 R1 直连的 `fa0/24` 端口配置封装为 Trunk；\n（3）在路由器 R1（`fa0/0`）上启用物理接口，创建子接口封装 `dot1Q` 并配置各 VLAN 网关 IP（如 `.254`）；\n（4）说明测试 PC1 与 PC2 跨 VLAN 连通性的方法。",
       "standardAnswer": "1. 交换机 S1 改名、创建 VLAN 与划分接入端口：\nSwitch> enable\nSwitch# configure terminal\nSwitch(config)# hostname S1\nS1(config)# vlan 10\nS1(config-vlan)# vlan 20\nS1(config-vlan)# exit\nS1(config)# interface fa0/1\nS1(config-if)# switchport mode access\nS1(config-if)# switchport access vlan 10\nS1(config-if)# interface fa0/11\nS1(config-if)# switchport mode access\nS1(config-if)# switchport access vlan 20\nS1(config-if)# exit\n\n2. S1 上联端口 fa0/24 配置为 Trunk：\nS1(config)# interface fa0/24\nS1(config-if)# switchport mode trunk\nS1(config-if)# switchport trunk allowed vlan 10,20\n\n3. 路由器 R1 激活物理母接口并配置 dot1Q 子接口网关：\nR1(config)# interface fa0/0\nR1(config-if)# no shutdown\nR1(config-if)# interface fa0/0.10\nR1(config-subif)# encapsulation dot1Q 10\nR1(config-subif)# ip address 172.16.10.254 255.255.255.0\nR1(config-subif)# interface fa0/0.20\nR1(config-subif)# encapsulation dot1Q 20\nR1(config-subif)# ip address 172.16.20.254 255.255.255.0\n\n4. 连通性验证：\n将 PC1 网关设为 172.16.10.254、PC2 网关设为 172.16.20.254，在 PC1 终端执行 `ping 172.16.20.2`，收到应答即跨 VLAN 互通成功。",
-      "partialSample": "1.hostname改名，vlan 10/20划fa0/1与11；2.fa0/24设trunk；3.fa0/0 no shutdown；4.子口dot1Q配172.16网关；5.ping 172.16.20.2",
+      "partialSample": "1. S1 改名与划分 VLAN：用 hostname S1 改名，创建 vlan 10 和 vlan 20，将 fa0/1 用 switchport access vlan 10 划入 VLAN 10、fa0/11 划入 VLAN 20。\n2. S1 上联 Trunk 配置：进入 interface fa0/24，执行 switchport mode trunk 开启中继。\n3. R1 单臂路由配置：\n  ① 进入物理口 fa0/0 执行 no shutdown 激活端口；\n  ② 创建子接口 fa0/0.10 与 fa0/0.20，分别配置 encapsulation dot1Q 10 和 172.16.10.254 网关、encapsulation dot1Q 20 和 172.16.20.254 网关。\n4. 连通性测试方法：为两台 PC 配好默认网关后，在 PC1 上执行 ping 172.16.20.2 验证互通。",
       "keypoints": [
         {
           "label": "① S1 基础与 VLAN 接入：hostname 改名、创建 vlan 10/20，fa0/1 划入 vlan 10、fa0/11 划入 vlan 20",
@@ -12263,7 +12274,7 @@ window.SUBJECT_NETWORK = {
       "figureCaption": "题 431 拓扑图：R1—R2（含 loop 2: 2.2.2.2/24）—R3 多网段互联与 ACL 访问控制",
       "stem": "按照上方网络拓扑（PC1：`10.1.1.0/24`，PC2：`172.16.1.0/24`，R1-R2：`192.168.12.0/24`，R2 Loopback2：`2.2.2.2/24`，R2-R3：`192.168.23.0/24`，PC3：`172.16.3.0/24`），写出满足以下要求的核心配置命令：\n（1）为各路由器接口规划 IP 并任选一种动态路由协议（如 OSPF）实现全网可达；\n（2）利用**标准 ACL** 拒绝 PC2 所在网段（`172.16.1.0/24`）访问路由器 R2，同时只允许主机 PC3（设 IP 为 `172.16.3.1`）访问路由器 R2 的 Telnet 服务；\n（3）利用**扩展 ACL** 拒绝 PC3 所在网段（`172.16.3.0/24`）ping 路由器 R2（保留其他协议通信）。",
       "standardAnswer": "1. 接口 IP 规划与 OSPF 全网互通配置：\n- R1：fa0/0 配 10.1.1.254/24，fa0/1 配 172.16.1.254/24，S0/0/0 配 192.168.12.1/24（均 no shutdown）；\n  R1(config)# router ospf 1\n  R1(config-router)# network 10.1.1.0 0.0.0.255 area 0\n  R1(config-router)# network 172.16.1.0 0.0.0.255 area 0\n  R1(config-router)# network 192.168.12.0 0.0.0.255 area 0\n- R2：S0/0/0 配 192.168.12.2/24，S0/0/1 配 192.168.23.1/24，interface loopback 2 配 2.2.2.2/24；\n  R2(config)# router ospf 1\n  R2(config-router)# network 192.168.12.0 0.0.0.255 area 0\n  R2(config-router)# network 192.168.23.0 0.0.0.255 area 0\n  R2(config-router)# network 2.2.2.0 0.0.0.255 area 0\n- R3：S0/0/1 配 192.168.23.2/24，fa0/1 配 172.16.3.254/24；\n  R3(config)# router ospf 1\n  R3(config-router)# network 192.168.23.0 0.0.0.255 area 0\n  R3(config-router)# network 172.16.3.0 0.0.0.255 area 0\n\n2. 标准 ACL 控制访问与 VTY Telnet 白名单（在 R2 上配置）：\n- 拒绝 PC2 网段访问 R2：\n  R2(config)# access-list 10 deny 172.16.1.0 0.0.0.255\n  R2(config)# access-list 10 permit any\n  R2(config)# interface s0/0/0\n  R2(config-if)# ip access-group 10 in\n- 仅允许主机 PC3（172.16.3.1）Telnet 登录 R2：\n  R2(config)# enable secret cisco\n  R2(config)# access-list 20 permit host 172.16.3.1\n  R2(config)# line vty 0 4\n  R2(config-line)# password cisco\n  R2(config-line)# login\n  R2(config-line)# access-class 20 in\n\n3. 扩展 ACL 拒绝 PC3 网段（172.16.3.0/24）ping R2（不影响 Telnet 等其他流量）：\n  R3(config)# access-list 100 deny icmp 172.16.3.0 0.0.0.255 192.168.23.0 0.0.0.255 echo\n  R3(config)# access-list 100 deny icmp 172.16.3.0 0.0.0.255 2.2.2.0 0.0.0.255 echo\n  R3(config)# access-list 100 deny icmp 172.16.3.0 0.0.0.255 192.168.12.0 0.0.0.255 echo\n  R3(config)# access-list 100 permit ip any any\n  R3(config)# interface fa0/1\n  R3(config-if)# ip access-group 100 in",
-      "partialSample": "1.router ospf配network area 0；2.标准ACL deny 172.16.1.0；3.line vty配access-class限172.16.3.1；4.扩展ACL deny icmp 172.16.3.0",
+      "partialSample": "1. 接口 IP 与动态路由：配好各接口 IP，启用 router ospf 1 并用 network 命令将各直连网段宣告进 area 0 实现全网可达。\n2. 标准 ACL 访问与 Telnet 控制：\n  ① 配标准 ACL（access-list 10 deny 172.16.1.0 0.0.0.255 加 permit any）绑在接口阻断 PC2 网段；\n  ② 配标准 ACL 允许 172.16.3.1，在 line vty 0 4 下用 access-class 调用限制 Telnet。\n3. 扩展 ACL 禁 Ping：配置 access-list 100 deny icmp 172.16.3.0 0.0.0.255 any echo 加 permit ip any any 并应用到入接口。",
       "keypoints": [
         {
           "label": "① 全网动态路由配置：配置各接口 IP，使用 OSPF（router ospf + network ... area 0）或 RIPv2/EIGRP 实现全网可达",
@@ -12325,7 +12336,7 @@ window.SUBJECT_NETWORK = {
       "figureCaption": "题 432（图 31-1）单臂路由拓扑：R1（f0/0.10、f0/0.20）— S1（f0/24 Trunk，VLAN 10/20）",
       "stem": "交换机 S1 与路由器 R1 通过 `f0/24` 相连，采用单臂路由实现 VLAN 间通信（拓扑如上图：VLAN 10 为 `f0/1~f0/2`、`192.168.0.0/24`、网关 `.254`；VLAN 20 为 `f0/3~f0/4`、`192.168.1.0/24`、网关 `.254`）。请回答问题（1）~（4）：\n（1）写出 S1 创建 VLAN 10/20 并批量划入端口时各行的 CLI 模式提示符（`S1____#`）：\n  `vlan 10` -> `name vlan10` -> `vlan 20` -> `name vlan20` -> `exit` -> `interface range f0/1-2` -> `switchport mode access` -> `switchport access vlan 10`\n（2）写出 S1 将 `f0/24` 配置为 Trunk 并放行 VLAN 10,20 时的提示符与命令（`interface f0/24` -> `switchport mode trunk` -> `switchport trunk allowed vlan 10,20`）；\n（3）写出在 R1 上配置物理接口 `f0/0` 及两个子接口（**写出子接口名**）时的 CLI 模式提示符（`R1____#`）：`interface f0/0` / `no shutdown` / `interface f0/0.10` / `encapsulation dot1Q 10` / `ip address ...`；\n（4）配置完成后若 PC1 无法 ping 通 PC2，请至少列出两项关键排查内容。",
       "standardAnswer": "（1）S1 创建 VLAN 与批量划分端口的 CLI 提示符：\n- `S1(config)#` vlan 10\n- `S1(config-vlan)#` name vlan10 / vlan 20 / name vlan20 / exit\n- `S1(config)#` interface range f0/1-2\n- `S1(config-if-range)#` switchport mode access / switchport access vlan 10（随后 `interface range f0/3-4` 同样进入 `S1(config-if-range)#` 划入 vlan 20）\n\n（2）S1 配置 f0/24 Trunk 的 CLI 提示符与命令：\n- `S1(config)#` interface f0/24\n- `S1(config-if)#` switchport mode trunk\n- `S1(config-if)#` switchport trunk allowed vlan 10,20\n\n（3）R1 两个子接口名称及 CLI 提示符：\n- 两个子接口名称为：`f0/0.10`、`f0/0.20`\n- `R1(config)#` interface f0/0\n- `R1(config-if)#` no shutdown\n- `R1(config)#`（或 `R1(config-if)#`）interface f0/0.10\n- `R1(config-subif)#` encapsulation dot1Q 10\n- `R1(config-subif)#` ip address 192.168.0.254 255.255.255.0（`f0/0.20` 同为 `R1(config-subif)#`）\n\n（4）PC1 无法 ping 通 PC2 的排查内容（任列两项及以上）：\n① 检查终端侧：PC1、PC2 的 IP 地址、子网掩码及**默认网关**（`192.168.0.254` / `192.168.1.254`）是否配置正确，主机防火墙是否禁用了 ICMP 回显；\n② 检查交换机侧：S1 的 `f0/1~f0/2`、`f0/3~f0/4` 是否正确划入对应 VLAN，`f0/24` 是否已开启 `trunk` 模式且 `allowed vlan` 放行了 VLAN 10 和 20；\n③ 检查路由器侧：R1 物理母接口 `f0/0` 是否已执行 `no shutdown` 处于 UP 状态，子接口 `f0/0.10` / `f0/0.20` 的 `encapsulation dot1Q` VLAN ID 与网关 IP 是否对应无误。",
-      "partialSample": "1.(config)/(config-vlan)/(config-if-range)；2.f0/24设trunk；3.f0/0.10与f0/0.20(config-subif)；4.查网关/trunk/no shutdown/dot1Q",
+      "partialSample": "1. S1 划分 VLAN 提示符：创建 VLAN 时依次为 (config) 与 (config-vlan)，执行 interface range 批量划端口时为 (config-if-range)。\n2. S1 配置 Trunk 提示符与命令：在 (config) 下进 f0/24 变为 (config-if)，执行 switchport mode trunk 并放行 VLAN 10,20。\n3. R1 接口名与提示符：物理口 f0/0 在 (config-if) 下执行 no shutdown；子接口名为 f0/0.10 和 f0/0.20，提示符均为 (config-subif)。\n4. 跨 VLAN 不通排查要点：\n  ① 检查 PC 默认网关与掩码是否正确；\n  ② 检查 S1 的 Trunk 是否放行对应 VLAN；\n  ③ 检查 R1 母接口是否 no shutdown 及子接口 dot1Q 封装是否正确。",
       "keypoints": [
         {
           "label": "① S1 VLAN 与批量端口提示符：(config)、(config-vlan) 与 (config-if-range)",
@@ -12417,7 +12428,7 @@ window.SUBJECT_NETWORK = {
       ],
       "stem": "某公司使用三层交换机 S1 实现两个 VLAN 间路由（拓扑与规划如上图与上表）。请补全以下问题（1）~（3）：\n（1）新交换机首次上电、尚未配置任何 IP 地址时，最适合采用什么配置方式？\n（2）补全 S1 配置中 ①~⑥ 处的内容：\n  Switch> enable  // 进入 ①____ 模式\n  Switch# configure terminal  // 进入 ②____ 模式\n  Switch(config)# hostname S1\n  S1(config)# ③____  // 创建 VLAN 10（随后 name office -> exit）\n  S1(config)# interface range f0/1-4 -> switchport mode access\n  S1(config-if-range)# ④____  // 将 f0/1~f0/4 划入 VLAN 10\n  S1(config)# ⑤____  // 开启三层交换机的路由功能\n  S1(config)# ⑥____  // 创建并进入 VLAN 10 的虚拟接口（SVI），配置 192.168.0.254/24 并 no shutdown\n（3）补全 VLAN 20 网关配置及查看路由表命令：\n  S1(config)# interface vlan 20\n  S1(config-if)# ⑦____  // 配置 VLAN 20 的网关地址\n  S1(config-if)# no shutdown\n  S1# ⑧____  // 查看路由表，确认直连路由",
       "standardAnswer": "（1）首次上电配置方式：通过 Console 口（控制台端口）本地连接配置。\n（2）S1 基础、VLAN 与 SVI 配置补全：\n① 特权（或特权执行）模式\n② 全局配置模式\n③ vlan 10\n④ switchport access vlan 10\n⑤ ip routing\n⑥ interface vlan 10\n（3）VLAN 20 网关与路由表核验命令补全：\n⑦ ip address 192.168.1.254 255.255.255.0\n⑧ show ip route",
-      "partialSample": "1.Console口，特权与全局模式；2.vlan 10与switchport access vlan 10；3.ip routing与int vlan 10；4.192.168.1.254与show ip route",
+      "partialSample": "1. 首次上电配置方式：通过 Console（控制台）端口本地连接配置。\n2. S1 配置 ①~⑥ 补全：① 特权模式；② 全局配置模式；③ vlan 10；④ switchport access vlan 10；⑤ ip routing；⑥ interface vlan 10。\n3. 网关与查路由表 ⑦~⑧ 补全：⑦ ip address 192.168.1.254 255.255.255.0；⑧ show ip route。",
       "keypoints": [
         {
           "label": "① 首次上电方式与模式识别：通过 Console 口本地配置；特权模式与全局配置模式",
@@ -12475,7 +12486,7 @@ window.SUBJECT_NETWORK = {
       "category": "路由原理与管理距离综合论述",
       "stem": "简述静态路由与动态路由的主要区别，并说明管理距离（AD）的作用；写出直连路由、静态路由、RIP、EIGRP（内部）和 OSPF 的默认管理距离。",
       "standardAnswer": "1. 静态路由与动态路由的主要区别：\n- 静态路由由网络管理员手工逐条配置，优点是配置简单直观、不发送路由更新报文、占用链路带宽与设备 CPU/内存开销极小、路径可控且安全性高；缺点是不能自动感知和适应网络拓扑变化，适合小型、稳定或末节网络。\n- 动态路由通过路由器运行路由协议自动交互拓扑/路由信息并计算维护路由表，优点是在链路故障或拓扑变化时能够自动重算收敛、可扩展性强，适合中大型及拓扑变化频繁的网络；缺点是配置较复杂且需消耗一定的网络带宽、内存与 CPU 资源。\n\n2. 管理距离（Administrative Distance，AD）的作用：\n管理距离（取值 0~255）用于衡量**不同路由信息来源（不同路由协议）的可信度/优先级**，数值越小表示可信度越高、越优先。当路由器从多种不同路由来源学到去往同一目标前缀（相同掩码长度）的多条路由时，优先选择管理距离最小的路由装入路由表。\n\n3. 常见路由来源的默认管理距离（Cisco IOS）：\n- 直连路由（Connected）：`0`\n- 静态路由（Static）：`1`\n- EIGRP（内部路由）：`90`\n- OSPF：`110`\n- RIP：`120`",
-      "partialSample": "1.静态手配省资源，动态自动收敛；2.AD优先级越小越优：直连0、静态1、EIGRP 90、OSPF 110、RIP 120",
+      "partialSample": "1. 静态与动态路由的区别：\n  ① 静态路由由管理员手工配置，省资源但不能自动收敛，适合小型稳定网络；\n  ② 动态路由通过路由协议自动学习与收敛，扩展性强但消耗一定资源，适合中大型网络。\n2. 管理距离（AD）的作用：衡量不同路由来源的可信度与优先级，AD 数值越小越优先选入路由表。\n3. 默认管理距离：直连路由为 0，静态路由为 1，内部 EIGRP 为 90，OSPF 为 110，RIP 为 120。",
       "keypoints": [
         {
           "label": "① 静态与动态路由对比：手工配置/省资源/不自动收敛(小型稳定网) vs 协议自动学习收敛/耗资源(中大型网)",
@@ -12528,7 +12539,7 @@ window.SUBJECT_NETWORK = {
       "category": "OSPF 链路状态机制深度论述",
       "stem": "简述 OSPF 协议的基本工作原理（请从邻居建立、链路状态数据库同步、路由计算和区域划分四个方面展开说明）。",
       "standardAnswer": "OSPF（开放式最短路径优先）是基于链路状态的内部网关协议，其核心工作原理可分为以下四个方面：\n\n1. 邻居发现与建立：\n运行 OSPF 的路由器在激活接口上周期性发送 `Hello` 报文（组播 `224.0.0.5`）以发现和维护直连邻居，协商区域 ID、认证及 Hello/Dead 计时器等参数（达到 `2-Way` 状态）；在广播多路访问网络中还会根据接口优先级与 Router ID 选举指定路由器（`DR`）和备份指定路由器（`BDR`），减少邻接关系数量。\n\n2. 链路状态数据库（LSDB）同步：\n建立邻接关系的路由器之间依次交换数据库描述报文（`DBD/DD`）、链路状态请求（`LSR`）、链路状态更新（`LSU`，携带各类 `LSA` 链路状态通告）和确认报文（`LSAck`），将链路状态信息在区域内泛洪，直至同一区域内所有路由器的 `LSDB` 完全一致，邻接状态达到 `Full`。\n\n3. 最短路径树与路由计算：\n每台路由器以自己为根节点，基于本地同步完成的 `LSDB` 独立运行 **Dijkstra（SPF，最短路径优先）算法**，以接口带宽累计开销（Cost）为度量值计算出一棵到达各目标网络的无环最短路径树，并将最优路径装入 IP 路由表；当拓扑变化时立即触发增量 LSA 更新与重算。\n\n4. 分层多区域划分（Area）：\n为适应中大型网络，OSPF 将自治系统划分为骨干区域（`Area 0`）和多个非骨干区域，非骨干区域通过区域边界路由器（`ABR`）与 `Area 0` 相连。详细拓扑 LSA 泛洪被严格限制在单个区域内部，从而显著减小了单台路由器的 `LSDB` 规模、降低了内存与 SPF 计算开销并加快了全网收敛速度。",
-      "partialSample": "1.Hello建邻居选DR；2.泛洪LSA同步LSDB；3.SPF算无环路由表；4.Area 0骨干分区缩规模",
+      "partialSample": "1. 邻居建立：发送 Hello 报文发现并维护邻居关系，在广播网络中选举 DR 和 BDR；\n2. 数据库同步：泛洪交互 LSA，同步构建全区域一致的链路状态数据库（LSDB）直至达到 Full 状态；\n3. 路由计算：以自身为根运行 Dijkstra（SPF 最短路径优先）算法计算无环最短路径树并生成路由表；\n4. 区域划分：采用骨干区域 Area 0 与非骨干区域分层结构（ABR 互联），缩小 LSDB 规模与泛洪范围。",
       "keypoints": [
         {
           "label": "① 邻居建立：发送 Hello 报文发现/维护邻居（广播多路访问网选举 DR/BDR）",
@@ -12581,7 +12592,7 @@ window.SUBJECT_NETWORK = {
       "category": "VLAN 间路由三种方案综合对比",
       "stem": "实现不同 VLAN 之间的通信有哪些常用方案？请比较传统多物理接口方式、单臂路由和三层交换机 SVI 方式的原理与特点。",
       "standardAnswer": "实现不同 VLAN 之间三层互通的常用方案主要有三种：**传统路由器多物理接口方式**、**单臂路由（Router-on-a-Stick）方式**和**三层交换机 SVI（交换虚拟接口）方式**。三者原理与特点对比如下：\n\n1. 传统多物理接口路由方式：\n- **原理**：路由器为每个 VLAN 分配一个独立的物理接口作为该 VLAN 的默认网关，分别连接交换机上归属对应 VLAN 的 Access 端口。\n- **特点**：配置简单直观、无需 802.1Q 标签封装；但每增加一个 VLAN 就必须消耗路由器和交换机各一个物理端口及一条网线，**物理接口消耗极大、扩展性极差**，仅适用于 VLAN 极少的早期极小型网络。\n\n2. 单臂路由（Router-on-a-Stick）方式：\n- **原理**：交换机与路由器之间仅用**一条物理链路**相连并配置为 `Trunk` 中继模式；在路由器单个物理接口下划分多个逻辑**子接口**（如 `f0/0.10`），分别封装对应 VLAN 的 `IEEE 802.1Q` 标签并配置网关 IP，跨 VLAN 流量经 Trunk 进入路由器完成软件路由后再从原链路返回。\n- **特点**：**显著节省了路由器与交换机的物理端口**；但所有跨 VLAN 流量均往返共享同一条物理链路并依赖路由器 CPU 软件转发，容易成为**带宽瓶颈**且存在单链路单点故障风险，适合中小型网络。\n\n3. 三层交换机 SVI（交换虚拟接口）方式：\n- **原理**：在三层交换机上启用 `ip routing`，为每个 VLAN 在设备内部创建逻辑虚拟接口 **SVI（`interface vlan <id>`）** 作为各 VLAN 网关，利用三层交换机专用 ASIC 硬件交换芯片（CEF“一次路由、多次交换”）直接在背板内部完成跨 VLAN 路由转发。\n- **特点**：无需外部路由器中转、不额外占用外部物理端口，具备**高背板带宽、微秒级低延迟的硬件线速转发能力**，扩展性与可靠性极高，是现代中大型企业与园区网的标准主流方案。",
-      "partialSample": "1.多物理口：耗端口扩展差；2.单臂路由：Trunk+dot1Q子口有瓶颈；3.三层SVI：硬件线速最优",
+      "partialSample": "1. 常用方案：主要有传统路由器多物理接口、单臂路由和三层交换机 SVI 三种方案。\n2. 三种方式的原理与特点比较：\n  ① 传统多物理接口：每 VLAN 独占一个路由器物理接口接交换机 Access 口，简单但严重浪费物理端口、扩展性差；\n  ② 单臂路由：单条 Trunk 链路配合路由器逻辑子接口封装 dot1Q，节省端口但单链路易成带宽瓶颈；\n  ③ 三层交换机 SVI：开启路由功能并配置 interface vlan 虚拟接口，由 ASIC 芯片硬件线速转发，最适合中大型网络。",
       "keypoints": [
         {
           "label": "① 列出三种常用方案：传统多物理接口路由、单臂路由、三层交换机 SVI 方式",
@@ -12671,7 +12682,7 @@ window.SUBJECT_NETWORK = {
       ],
       "stem": "已知某主机的 IP 地址为 `172.16.96.100`，子网掩码为 `255.255.248.0`（如上表所示）。请完整计算并写出该主机所在子网的：① 网络地址、② 主机位数、③ 广播地址、④ 第一个可用 IP 地址、⑤ 最后一个可用 IP 地址。",
       "standardAnswer": "1. 掩码二进制与位数分析：\n子网掩码 `255.255.248.0` 中，第 3 字节 `248 = 11111000₂`（含 5 个连续的 1），第 4 字节为 `00000000₂`，因此网络前缀长度为 `8 + 8 + 5 = 21` 位（`/21`），第 3 字节的子网块步长为 `256 - 248 = 8`。\n\n2. 五项计算结果：\n① 网络地址：`172.16.96.0`（第 3 字节 `96 ÷ 8 = 12` 整除，`96 & 248 = 96`，主机位全置 0）\n② 主机位数：`11`（`32 - 21 = 11` 位，可用主机数为 `2^11 - 2 = 2046` 台）\n③ 广播地址：`172.16.103.255`（下一子网为 `172.16.104.0`，主机位全置 1 得第 3 字节 `96 + 8 - 1 = 103`，第 4 字节 `255`）\n④ 第一个可用 IP 地址：`172.16.96.1`（网络地址加 1）\n⑤ 最后一个可用 IP 地址：`172.16.103.254`（广播地址减 1）",
-      "partialSample": "1.网络172.16.96.0；2.主机11位；3.广播172.16.103.255；4.可用172.16.96.1~172.16.103.254",
+      "partialSample": "1. 网络地址：掩码 255.255.248.0 对应 /21，按位与得网络地址为 172.16.96.0；\n2. 主机位数：32 - 21 = 11 位；\n3. 广播地址：主机位全置 1 得广播地址为 172.16.103.255；\n4. 第一个可用 IP 地址：172.16.96.1；\n5. 最后一个可用 IP 地址：172.16.103.254。",
       "keypoints": [
         {
           "label": "① 网络地址：172.16.96.0",
@@ -12720,6 +12731,7 @@ window.SUBJECT_NETWORK = {
     }
   ]
 };
+
 </script>
   <script>
 /**
@@ -14941,7 +14953,7 @@ window.SUBJECT_CRYPTO = {
       "category": "安全体系与访问控制",
       "stem": "简述X.800定义的5类安全服务。",
       "standardAnswer": "ITU-T X.800 安全体系结构定义的 5 类安全服务如下：\n1. 认证（鉴别，Authentication）：确认通信实体身份及数据源的真实性；\n2. 访问控制（Access Control）：防止对系统资源的非授权使用；\n3. 数据机密性（保密性，Data Confidentiality）：保护数据免遭非授权泄露与流量分析；\n4. 数据完整性（Data Integrity）：保证收到的数据未遭未授权修改、插入、删除或重放；\n5. 不可否认性（抗抵赖，Non-repudiation）：防止通信发送方或接收方事后否认已发生的消息传输行为。",
-      "partialSample": "1.认证；2.访问控制；3.机密性；4.完整性；5.抗抵赖",
+      "partialSample": "1. 认证（鉴别）服务：确认通信实体身份与数据源真实性；\n2. 访问控制服务：防止对系统资源的非授权使用；\n3. 数据机密性服务：保护数据免遭非授权泄露；\n4. 数据完整性服务：确保数据未遭非法篡改或重放；\n5. 不可否认性（抗抵赖）服务：防止收发双方事后否认已发生的通信行为。",
       "keypoints": [
         {
           "label": "① 认证（鉴别）与访问控制",
@@ -14990,7 +15002,7 @@ window.SUBJECT_CRYPTO = {
       "category": "安全体系与访问控制",
       "stem": "简述X.800定义的8种特定安全机制。",
       "standardAnswer": "X.800 定义的 8 种特定安全机制（可嵌入特定协议层实现安全服务）包括：\n1. 加密（Encipherment）；\n2. 数字签名（Digital Signature）；\n3. 访问控制（Access Control）；\n4. 数据完整性（Data Integrity）；\n5. 认证交换（Authentication Exchange）；\n6. 业务流填充（流量填充，Traffic Padding）；\n7. 路由控制（Routing Control）；\n8. 公证（Notarization）。",
-      "partialSample": "1.加密、数字签名；2.访问控制、完整性；3.认证交换、流填充；4.路由控制、公证",
+      "partialSample": "1. 加密机制；\n2. 数字签名机制；\n3. 访问控制机制；\n4. 数据完整性机制；\n5. 认证交换机制；\n6. 业务流填充机制；\n7. 路由控制机制；\n8. 公证机制。",
       "keypoints": [
         {
           "label": "① 加密与数字签名机制",
@@ -15041,7 +15053,7 @@ window.SUBJECT_CRYPTO = {
       "category": "数论与代数基础",
       "stem": "简述欧几里得算法的基本步骤，并用该算法求gcd(1970,1066)。",
       "standardAnswer": "1. 欧几里得算法基本步骤：对正整数 `a, b`，依据 `gcd(a, b) = gcd(b, a mod b)` 反复用除数除以余数做带余除法 `r_{k-1} = q_k × r_k + r_{k+1}`，当余数为 `0` 时，最后一个非零余数即为最大公约数。\n2. 计算 `gcd(1970, 1066)`：\n`1970 = 1 × 1066 + 904`；\n`1066 = 1 × 904 + 162`；\n`904 = 5 × 162 + 94`；\n`162 = 1 × 94 + 68`；\n`94 = 1 × 68 + 26`；\n`68 = 2 × 26 + 16`；\n`26 = 1 × 16 + 10`；\n`16 = 1 × 10 + 6`；\n`10 = 1 × 6 + 4`；\n`6 = 1 × 4 + 2`；\n`4 = 2 × 2 + 0`。\n余数为 0 时最后一个非零余数为 `2`，故 `gcd(1970, 1066) = 2`。",
-      "partialSample": "1.gcd(a,b)=gcd(b,a mod b)至余0；2.余904→162→94→68→26；3.gcd(1970,1066)=2",
+      "partialSample": "1. 基本步骤：依据 gcd(a, b) = gcd(b, a mod b) 反复进行辗转相除，当余数为 0 时，最后一个非零余数即为最大公约数。\n2. 求 gcd(1970, 1066)：由 1970 与 1066 依次辗转相除得余数 904、162、94、68、26、16、10、6、4、2、0，最后一个非零余数为 2，故 gcd(1970, 1066) = 2。",
       "keypoints": [
         {
           "label": "① 写出辗转相除原理 gcd(a,b)=gcd(b,a mod b) 及终止条件（最后一个非零余数）",
@@ -15084,7 +15096,7 @@ window.SUBJECT_CRYPTO = {
       "category": "数论与代数基础",
       "stem": "简述中国剩余定理的内容。",
       "standardAnswer": "中国剩余定理（CRT）：设正整数 `n_1, n_2, ..., n_k` 两两互素（即 `i ≠ j` 时 `gcd(n_i, n_j) = 1`），令总模数 `M = n_1 × n_2 × ... × n_k`，且 `M_i = M / n_i`，`M_i^{-1}` 为 `M_i` 模 `n_i` 的乘法逆元（满足 `M_i × M_i^{-1} ≡ 1 (mod n_i)`）。\n则对任意整数 `b_1, b_2, ..., b_k`，一元线性同余方程组 `m ≡ b_i (mod n_i)`（`i = 1, 2, ..., k`）在模 `M` 意义下存在唯一解：\n`m ≡ (b_1 M_1 M_1^{-1} + b_2 M_2 M_2^{-1} + ... + b_k M_k M_k^{-1}) (mod M)`。",
-      "partialSample": "1.模数两两互素；2.M=∏n_i，M_i=M/n_i及逆元；3.模M唯一解x≡∑a_iM_iy_i",
+      "partialSample": "1. 前提与定义：设正整数模数 n_1, n_2, …, n_k 两两互素，令总模数 M = ∏n_i，M_i = M / n_i，且 y_i 为 M_i 模 n_i 的乘法逆元；\n2. 定理结论：同余方程组 x ≡ b_i (mod n_i) 在模 M 下存在唯一解 x ≡ ∑(b_i × M_i × y_i) (mod M)。",
       "keypoints": [
         {
           "label": "① 前提条件：各模数 n_1..n_k 两两互素",
@@ -15126,7 +15138,7 @@ window.SUBJECT_CRYPTO = {
       "category": "对称密码体制",
       "stem": "简述流密码与分组密码的主要区别。",
       "standardAnswer": "流密码与分组密码的主要区别如下：\n1. 加密处理单元不同：流密码将明文按单个比特或字节逐位连续转换；分组密码将明文划分为固定长度的分组（如 64 bit 或 128 bit）整块加密。\n2. 记忆性（内部状态）不同：流密码是有记忆密码，输出依赖随时间变化的内部状态与密钥流；分组密码（基本模式）是无记忆变换，在固定密钥下对每个分组做相同的确定性映射。\n3. 设计核心不同：流密码核心是构造高伪随机性的密钥流发生器（如 LFSR）与明文异或；分组密码核心是通过代换与置换实现混淆和扩散（如 Feistel 或 SP 网络）。",
-      "partialSample": "1.逐位vs定长分块；2.有记忆vs无记忆；3.密钥流异或vs混淆扩散",
+      "partialSample": "1. 处理粒度不同：流密码按比特或字节逐位加密，分组密码将明文划分为固定长度分组整块加密；\n2. 记忆性不同：流密码依赖内部状态属有记忆变换，分组密码在固定密钥下属无记忆变换；\n3. 核心机制不同：流密码靠伪随机密钥流与明文异或，分组密码靠代换与置换实现混淆和扩散。",
       "keypoints": [
         {
           "label": "① 处理粒度差异（逐比特/字节 vs 固定长度分组）",
@@ -15170,7 +15182,7 @@ window.SUBJECT_CRYPTO = {
       "category": "对称密码体制",
       "stem": "简述同步流密码与自同步流密码的区别。",
       "standardAnswer": "同步流密码与自同步流密码的区别如下：\n1. 密钥流生成依赖性：同步流密码的密钥流完全独立于明文和密文消息流；自同步流密码的密钥流生成依赖于密钥以及固定数量的前驱密文字符。\n2. 同步特性：同步流密码要求收发双方保持严格同步，一旦丢失或插入字符导致失步，后续解密将全部失效，需额外重同步机制；自同步流密码在经过固定位数的密文传输后可自动恢复同步。\n3. 差错传播：同步流密码没有差错传播（1 比特密文翻转仅影响对应 1 比特明文）；自同步流密码存在有限位数的差错传播。",
-      "partialSample": "1.独立明密文vs依赖前密文；2.失步需重同步vs自同步；3.无vs有限差错传播",
+      "partialSample": "1. 密钥流依赖性：同步流密码的密钥流独立于明文和密文，自同步流密码的密钥流依赖于固定数量的前驱密文；\n2. 同步恢复能力：同步流密码失步后须靠额外机制重同步，自同步流密码经固定位数传输后可自动恢复同步；\n3. 差错传播：同步流密码没有差错传播，自同步流密码存在有限位数的差错传播。",
       "keypoints": [
         {
           "label": "① 密钥流是否独立于明文/密文（独立 vs 依赖前驱密文）",
@@ -15213,7 +15225,7 @@ window.SUBJECT_CRYPTO = {
       "category": "对称密码体制",
       "stem": "简述DES算法加密的三个主要步骤。",
       "standardAnswer": "DES 算法对 64 bit 明文分组加密包含以下三个主要步骤：\n1. 初始置换 `IP`：将输入的 64 位明文按固定置换表重排位置，拆分为左半部分 `L_0` 和右半部分 `R_0`（各 32 位）；\n2. 16 轮相同结构的 Feistel 乘积迭代运算：在第 `i` 轮（`1 ≤ i ≤ 16`）由 48 位轮子密钥 `K_i` 控制轮函数 `f`（含扩展置换 E、子密钥异或、8 个 S 盒非线性压缩代换、P 盒置换），执行 `L_i = R_{i-1}`、`R_i = L_{i-1} ⊕ f(R_{i-1}, K_i)`；\n3. 左右交换与逆初始置换 `IP^{-1}`：第 16 轮结束后交换左右两部分得到 `(R_{16}, L_{16})`，再经逆初始置换 `IP^{-1}` 输出 64 位密文分组。",
-      "partialSample": "1.初始置换IP；2.16轮Feistel迭代；3.逆置换IP^-1",
+      "partialSample": "1. 初始置换 IP：将 64 位输入明文按置换表重排，拆分为左右各 32 位；\n2. 16 轮 Feistel 迭代：在每轮 48 位子密钥控制下经轮函数（含 S 盒代换与 P 盒置换）完成 16 轮迭代运算；\n3. 逆初始置换 IP^-1：第 16 轮后交换左右半部，经逆初始置换输出 64 位密文。",
       "keypoints": [
         {
           "label": "① 初始置换 IP（64 位明文重排并分为左右各 32 位）",
@@ -15256,7 +15268,7 @@ window.SUBJECT_CRYPTO = {
       "category": "公钥密码体制",
       "stem": "什么是陷门单向函数？它与单向函数有何区别？",
       "standardAnswer": "1. 陷门单向函数定义：是一族带秘密参数（称为“陷门信息”）的可逆函数 `f_k(x)`。对定义域内任意 `x`，正向计算 `y = f_k(x)` 很容易；在不知道陷门信息 `k` 时，由 `y` 求逆计算 `x` 在计算上不可行；但一旦掌握秘密陷门信息 `k`，即可在多项式时间内高效求出 `x = f_k^{-1}(y)`。\n2. 与普通单向函数的区别：普通单向函数对所有人都无法高效求逆（无陷门，适用于单向杂凑函数）；陷门单向函数存在秘密陷门使其对陷门持有者高效可逆（适用于构造公钥密码体制，公钥对应正向函数、私钥对应陷门）。",
-      "partialSample": "1.正向易算无陷门难逆；2.掌握秘密陷门易求逆(普通单向函数无陷门)",
+      "partialSample": "1. 陷门单向函数定义：正向计算很容易，不知道秘密陷门信息时反向求逆在计算上不可行，但掌握秘密陷门后即可高效求逆的函数。\n2. 与单向函数的区别：普通单向函数无陷门、对任何人皆不可逆（用于单向杂凑），陷门单向函数含秘密陷门使其可逆（用于构造公钥密码）。",
       "keypoints": [
         {
           "label": "① 正向易算且无陷门信息时求逆计算不可行",
@@ -15300,7 +15312,7 @@ window.SUBJECT_CRYPTO = {
       "category": "公钥密码体制",
       "stem": "简述公钥密码体制的三项主要用途。",
       "standardAnswer": "公钥密码体制的三项主要用途包括：\n1. 加密/解密（数据保密通信）：发送方用接收方的公钥加密消息，接收方用自己的私钥解密，保护数据机密性；\n2. 数字签名（身份认证与抗抵赖）：发送方用自己的私钥对消息摘要签名，验证方用发送方公钥核验，提供完整性、数据源认证与不可否认性；\n3. 密钥交换（密钥分配与协商）：通信双方利用公钥机制（如 Diffie-Hellman 或用公钥加密传输会话密钥）在不安全信道上安全建立共享对称会话密钥。",
-      "partialSample": "1.加密解密保机密；2.数字签名抗抵赖；3.密钥交换",
+      "partialSample": "1. 加密/解密：用接收方公钥加密、私钥解密以保证数据保密通信；\n2. 数字签名：用发送方私钥签名、公钥验证以实现认证与抗抵赖；\n3. 密钥交换：在不安全信道上安全协商或分配对称会话密钥。",
       "keypoints": [
         {
           "label": "① 加密/解密（用接收方公钥加密保证机密性）",
@@ -15342,7 +15354,7 @@ window.SUBJECT_CRYPTO = {
       "category": "公钥密码体制",
       "stem": "简述Diffie-Hellman密钥交换协议的基本过程。",
       "standardAnswer": "Diffie-Hellman（DH）密钥交换协议的基本过程如下：\n1. 全局公开参数约定：通信双方 Alice 与 Bob 选定并公开一个大素数 `p` 以及模 `p` 的一个本原根（生成元）`g`；\n2. 生成并交换公开值：Alice 随机选取保密私钥 `x`（`1 < x < p-1`），计算公钥 `X = g^x mod p` 发送给 Bob；Bob 随机选取保密私钥 `y`（`1 < y < p-1`），计算公钥 `Y = g^y mod p` 发送给 Alice；\n3. 独立计算共享密钥：Alice 计算 `K = Y^x mod p`，Bob 计算 `K = X^y mod p`。由于 `(g^y)^x ≡ (g^x)^y ≡ g^(xy) (mod p)`，双方在不传输密钥本身的情况下获得相同的共享会话密钥 `K`。",
-      "partialSample": "1.公开素数p与本原根g；2.交换X=g^x mod p、Y=g^y mod p；3.算共享密钥K=g^(xy) mod p",
+      "partialSample": "1. 约定公开参数：通信双方选定并公开大素数 p 与模 p 的本原根 g；\n2. 交换公开值：Alice 选私钥 x 算 X = g^x mod p 发给 Bob，Bob 选私钥 y 算 Y = g^y mod p 发给 Alice；\n3. 计算共享密钥：Alice 算 Y^x mod p，Bob 算 X^y mod p，双方共同得到共享密钥 K = g^(xy) mod p。",
       "keypoints": [
         {
           "label": "① 公开参数：大素数 p 与本原根（生成元）g",
@@ -15386,7 +15398,7 @@ window.SUBJECT_CRYPTO = {
       "category": "杂凑函数与消息认证",
       "stem": "简述单向杂凑函数应满足的三条性质。",
       "standardAnswer": "密码学安全单向杂凑函数 `H(x)` 应满足以下三条核心安全性质（同时具备任意长输入压缩为定长输出且正向易计算的基本特征）：\n1. 单向性（抗原象攻击）：对任意给定的杂凑值 `y`，在计算上不可行找到输入 `x` 使得 `H(x) = y`；\n2. 抗弱碰撞性（抗第二原象攻击）：对任意给定的消息 `x`，在计算上不可行找到另一条不同消息 `x' ≠ x` 使得 `H(x') = H(x)`；\n3. 抗强碰撞性（抗碰撞攻击）：在计算上不可行找到任意一对不同的消息 `(x, x')`（`x ≠ x'`）使得 `H(x) = H(x')`。",
-      "partialSample": "1.单向性；2.抗弱碰撞；3.抗强碰撞",
+      "partialSample": "1. 单向性（抗原象攻击）：给定杂凑值 y，在计算上无法反推出输入 x 使 H(x) = y；\n2. 抗弱碰撞性（抗第二原象攻击）：给定消息 x，难以找到另一不同消息 x' 使 H(x') = H(x)；\n3. 抗强碰撞性：难以找到任意一对不同消息 (x, x') 使 H(x) = H(x')。",
       "keypoints": [
         {
           "label": "① 单向性（抗原象攻击：给定 y 难求 x 使 H(x)=y）",
@@ -15428,7 +15440,7 @@ window.SUBJECT_CRYPTO = {
       "category": "杂凑函数与消息认证",
       "stem": "简述MAC与MDC的区别及各自构造方法。",
       "standardAnswer": "1. MAC 与 MDC 的核心区别：\n   - 消息检测码 `MDC`（Manipulation Detection Code）运算**无密钥参与**，仅能生成公开摘要以检测篡改，自身需配合加密或数字签名等安全信道保护，否则攻击者可同时替换消息与 MDC；\n   - 消息认证码 `MAC`（Message Authentication Code）运算**有收发双方共享的秘密密钥参与**，无须额外加密即可同时验证数据完整性与数据源真实性。\n2. 各自构造方法：\n   - `MDC` 构造方法：直接采用无密钥单向杂凑算法（基于 Merkle-Damgård 迭代压缩结构或海绵结构，如 `MD5`、`SHA-256`、`SM3`）对消息计算摘要；\n   - `MAC` 构造方法：① 基于杂凑函数融合共享密钥构造（如 `HMAC`）；② 基于分组密码工作模式构造（如 `CBC-MAC`、`CMAC`）。",
-      "partialSample": "1.MAC带共享密钥可认证，MDC无密钥；2.MDC用SHA，MAC用HMAC/CBC-MAC",
+      "partialSample": "1. MAC 与 MDC 的区别：\n  ① MAC 有收发双方共享的秘密密钥参与，可直接认证数据源与完整性；\n  ② MDC 无密钥参与，仅生成公开摘要用于检测篡改。\n2. 各自构造方法：\n  ① MDC 直接采用 SHA-256、SM3 等单向杂凑函数构造；\n  ② MAC 采用带密钥杂凑（HMAC）或分组密码（CBC-MAC）构造。",
       "keypoints": [
         {
           "label": "① 密钥与功能区别（MAC 含共享密钥可认证源与完整性；MDC 无密钥）",
@@ -15471,7 +15483,7 @@ window.SUBJECT_CRYPTO = {
       "category": "数字签名",
       "stem": "简述数字签名应满足的四项基本要求。",
       "standardAnswer": "一个安全的数字签名体制应满足以下四项基本要求：\n1. 收方条件一（`R1-条件`，不可伪造性）：接收方能够确认或证实发送方的签名，但不能伪造签名；\n2. 发方条件（`S-条件`，发方不可否认性）：发送方发出签名的消息给接收方后，事后不能再否认他所签发的消息；\n3. 收方条件二（`R2-条件`，收方不可否认性）：接收方对已收到的签名消息不能否认（不能抵赖收到或讹称其他内容）；\n4. 第三者仲裁条件：第三者（如仲裁机构/法官）可以确认收发双方之间的消息传送，但不能伪造这一签名传送过程。",
-      "partialSample": "1.收方能验不能伪造；2.发方不否认；3.收方已收不否认；4.第三方能确认不能伪造",
+      "partialSample": "1. 接收方能够确认发送方的签名，但不能伪造签名（R1-条件）；\n2. 发送方发出签名消息后，事后不能再否认所签发的消息（S-条件）；\n3. 接收方对已收到的签名消息不能否认（R2-条件）；\n4. 第三方仲裁者可以确认双方的消息传送，但不能伪造签名。",
       "keypoints": [
         {
           "label": "① 收方能确认发方签名但不能伪造（R1-条件）",
@@ -15522,7 +15534,7 @@ window.SUBJECT_CRYPTO = {
       "category": "数字签名",
       "stem": "简述数字签名与消息认证的主要区别。",
       "standardAnswer": "数字签名与消息认证（如 MAC）的主要区别如下：\n1. 抗抵赖（不可否认性）能力不同：消息认证仅用于保护收发双方免受第三方篡改或伪造攻击，无法解决通信双方内部的欺骗与抵赖（因收发双方共享对称密钥，接收方也能自行计算出合法 MAC）；数字签名具备法律意义上的不可否认性，可防止发方抵赖或收方自造伪证。\n2. 密钥体制与第三方可验证性不同：消息认证通常采用对称共享密钥，第三方无法在不获知共享密钥的情况下公证是谁生成了认证码；数字签名采用非对称公私钥对，仅签名者持有私钥能签名，任何第三方均可凭公开公钥独立验证并裁决纠纷。",
-      "partialSample": "1.认证用对称密钥难防内部抵赖；2.签名用私钥可第三方公钥仲裁",
+      "partialSample": "1. 密钥机制不同：消息认证通常使用收发双方共享的对称密钥，数字签名使用非对称体制中签名者独有的私钥；\n2. 抗抵赖能力不同：消息认证仅防外部攻击，不能解决通信双方内部的欺骗与抵赖；数字签名具备不可否认性；\n3. 第三方仲裁不同：数字签名支持第三方凭公开公钥独立验证并裁决纠纷，对称消息认证则不能。",
       "keypoints": [
         {
           "label": "① 消息认证仅防外部第三方攻击，不能解决收发双方内部欺骗与抵赖",
@@ -15566,7 +15578,7 @@ window.SUBJECT_CRYPTO = {
       "category": "密码协议",
       "stem": "简述协议的三要素，并说明仲裁协议与裁决协议在第三方参与方式上的区别。",
       "standardAnswer": "1. 协议的三要素：\n   - 协议自始至终是一个有序的过程（每一步必须依次执行，前一步未完成不得执行后一步）；\n   - 协议至少需要两个或两个以上的参与者；\n   - 通过执行协议必须能够完成某项明确的任务。\n2. 仲裁协议与裁决协议在第三方参与方式上的区别：\n   - **仲裁协议**：可信第三方（仲裁者）**直接实时参与**协议执行的每一步通信，所有关键消息经仲裁者中转或监督，能事前防止欺骗发生，但第三方通信与计算负担重；\n   - **裁决协议**：可信第三方（裁决人）**不直接参与**常规协议执行步骤，双方自行直接交互；仅在事后发生纠纷时，双方将证据提交给裁决人由其公正裁断（不能事前防止欺骗，但可事后追责）。",
-      "partialSample": "1.三要素：有序、≥2参与方、完成任务；2.仲裁全程参与，裁决纠纷事后裁决",
+      "partialSample": "1. 协议的三要素：\n  ① 协议自始至终是一个有序的过程；\n  ② 协议至少需要两个参与者；\n  ③ 执行协议必须能完成某项明确的任务。\n2. 第三方参与方式的区别：\n  ① 仲裁协议：仲裁者直接全程参与协议执行的每一步，可事前防止欺骗；\n  ② 裁决协议：裁决人不直接参与常规执行，仅在发生纠纷时凭证据进行事后裁决。",
       "keypoints": [
         {
           "label": "① 完整答出协议三要素（有序过程、至少两个参与者、完成某项任务）",
@@ -15609,7 +15621,7 @@ window.SUBJECT_CRYPTO = {
       "category": "密码协议",
       "stem": "简述安全协议按功能分类的三种类型。",
       "standardAnswer": "安全协议（密码协议）按所实现的安全功能主要划分为以下三种类型：\n1. 密钥建立（密钥交换 / 密钥分配）协议：在通信实体间安全生成、分发或协商共享会话密钥（如 Diffie-Hellman 协议、大嘴青蛙协议）；\n2. 认证协议（身份认证与消息认证协议）：用于确认通信对端真实身份及消息新鲜性、完整性，防止假冒与重放；\n3. 认证与密钥建立（认证密钥协商）协议（注：部分教材亦将第三类归纳为电子商务/应用层专门安全协议，如电子支付 SET、公平交换与秘密分拆协议，实际传输协议如 Needham-Schroeder、Kerberos、IKE/TLS 同时融合身份认证与密钥协商两项功能）。",
-      "partialSample": "1.密钥建立协议；2.身份认证协议；3.认证与密钥建立组合协议",
+      "partialSample": "1. 密钥建立（密钥交换/分配）协议：用于在通信双方间安全生成或协商会话密钥；\n2. 身份认证协议：用于确认通信对端的真实身份及消息新鲜性；\n3. 认证与密钥建立组合协议：在单套协议中同时完成身份认证与共享会话密钥协商（如 Kerberos、IKE）。",
       "keypoints": [
         {
           "label": "① 密钥建立 / 密钥交换（密钥分配）协议",
@@ -15651,7 +15663,7 @@ window.SUBJECT_CRYPTO = {
       "category": "密码协议",
       "stem": "简述对密码协议的四类攻击。",
       "standardAnswer": "针对密码协议的常见攻击主要分为以下四类：\n1. 被动攻击（窃听攻击）：攻击者仅在信道上监听并记录协议交互消息进行密码与流量分析，不篡改或干扰协议正常执行（对应仅已知协议/密文消息的窃听）；\n2. 主动攻击（外部篡改/伪造/中断）：攻击者主动介入通信信道，通过截获、篡改、删除、伪造消息或实施中间人攻击改变协议流向；\n3. 重放与并行会话（交错）攻击：攻击者截获先前合法协议执行过的旧消息在后续会话中重放，或在多个并发会话间交错拼接消息（反射攻击、类型缺陷攻击）骗取认证；\n4. 协议内部合法参与者的欺骗攻击：协议的一方（或合谋方）虽为合法主体，但背离诚实约定企图欺骗对方或事后抵赖。",
-      "partialSample": "1.被动窃听；2.主动攻击(篡改假冒)；3.重放与交错；4.内部欺骗",
+      "partialSample": "1. 被动攻击：仅在信道上窃听记录协议消息并进行流量分析；\n2. 主动攻击：外部攻击者主动截获、篡改、伪造消息或实施中间人攻击；\n3. 重放与并行会话交错攻击：截获旧消息重放，或在多会话间交错拼接消息骗取认证；\n4. 内部参与者欺骗攻击：合法参与方背离诚实约定企图欺骗对方或事后抵赖。",
       "keypoints": [
         {
           "label": "① 被动攻击（窃听协议消息与流量分析）",
@@ -15700,7 +15712,7 @@ window.SUBJECT_CRYPTO = {
       "category": "PKI与密钥管理",
       "stem": "简述PKI的六大组成部分。",
       "standardAnswer": "公钥基础设施（PKI）的六大组成部分如下：\n1. 证书机构 `CA`（Certification Authority）：PKI 的核心信任实体，负责签发、管理与撤销数字证书；\n2. 注册机构 `RA`（Registration Authority）：负责审核申请者真实身份并受理证书注册或撤销申请；\n3. 证书发布库（目录服务器，如 LDAP）：集中或分布式存储并发布数字证书及证书撤销列表（CRL）供用户查询；\n4. 密钥备份与恢复系统：对用户的**加密密钥**进行安全备份与恢复（签名私钥不备份）；\n5. 证书撤销处理系统：处理私钥泄露或身份变更时的证书作废与状态查询（如 `CRL`、`OCSP`）；\n6. `PKI` 应用接口系统：为上层各类安全应用提供标准化的密码服务与证书调用接口（API）。",
-      "partialSample": "1.CA；2.RA；3.证书发布库；4.密钥备份恢复；5.CRL撤销；6.应用接口",
+      "partialSample": "1. 证书机构（CA）：负责签发、管理与撤销数字证书；\n2. 注册机构（RA）：负责审核申请者的真实身份；\n3. 证书发布库：采用目录服务存储并发布证书与撤销列表；\n4. 密钥备份与恢复系统：安全备份并恢复用户的加密密钥；\n5. 证书撤销处理系统：通过 CRL 或 OCSP 处理作废证书；\n6. PKI 应用接口：为上层应用提供标准化的证书与密码调用接口。",
       "keypoints": [
         {
           "label": "① 证书机构 CA 与注册机构 RA",
@@ -15749,7 +15761,7 @@ window.SUBJECT_CRYPTO = {
       "category": "PKI与密钥管理",
       "stem": "简述数字证书的验证原理。",
       "standardAnswer": "数字证书的验证原理包含签名真伪完整性核验与状态有效性核验：\n1. 签发构造基础：CA 签发证书时，对除末尾“CA 的签名”字段外的所有证书主体字段计算单向杂凑值 `MDC`，再用 CA 私钥对 `MDC` 签名写入证书签名字段。\n2. 状态与有效期检查：验证者检查当前时间处于证书有效期内，并通过 `CRL`（证书撤销列表）或 `OCSP` 确认该证书序列号未被撤销。\n3. 签名与杂凑比对验证：验证者获取签发该证书的合法 CA 公钥，解密“CA 的签名”字段还原出原始摘要 `MDC`；同时使用相同杂凑算法对证书除签名字段外的主体内容重新计算摘要 `MDC'`。若 `MDC' = MDC`，则证实证书确由该 CA 签发且主体身份与公钥绑定信息完整未遭篡改。",
-      "partialSample": "1.查有效期与CRL；2.CA公钥验证还原MDC；3.重算MDC'比对",
+      "partialSample": "1. 检查状态：核实当前时间处于证书有效期内，并通过 CRL 或 OCSP 确认证书未被撤销；\n2. 验证签名：使用签发该证书的 CA 公钥解密签名字段，还原出原始杂凑值 MDC；\n3. 重算比对：对除签名外的证书主体重新计算杂凑值 MDC'，若与原 MDC 一致则证书合法完整。",
       "keypoints": [
         {
           "label": "① 检查证书有效期及撤销状态（未出现在 CRL 中或经 OCSP 验证有效）",
@@ -15791,7 +15803,7 @@ window.SUBJECT_CRYPTO = {
       "category": "PKI与密钥管理",
       "stem": "简述网络加密的四种方式，并指出端到端加密的特点与缺点。",
       "standardAnswer": "1. 网络加密的四种方式：\n   ① 链路加密；② 节点加密；③ 端到端加密；④ 混合加密（链路加密与端到端加密相结合）。\n2. 端到端加密的特点：\n   数据在发送源主机（应用层或传输层）完成加密，全程以密文形式穿过所有中间路由节点，直至目的终端才解密；中间节点无需配备密码机，即使中间节点不可信也不会泄露报文正文，硬件成本低、用户可控性强。\n3. 端到端加密的主要缺点：\n   为使沿途中间路由节点能够正确选路转发，消息报头（源/目的地址与路由控制信息）不能加密而必须以明文传送，因此**不能防止业务流分析攻击**。",
-      "partialSample": "1.链路/节点/端到端/混合加密；2.端到端中间节点全程密文；3.缺：报头明文怕流量分析",
+      "partialSample": "1. 网络加密的四种方式：包括链路加密、节点加密、端到端加密和混合加密。\n2. 端到端加密的特点与缺点：\n  ① 特点：数据在发送源端加密、目的端才解密，中间路由节点全程传输密文且无需密码设备；\n  ② 缺点：消息报头（源目地址）必须明文传输以供中间节点选路，因此不能防止业务流量分析攻击。",
       "keypoints": [
         {
           "label": "① 完整列出四种网络加密方式（链路、节点、端到端、混合加密）",
@@ -15834,7 +15846,7 @@ window.SUBJECT_CRYPTO = {
       "category": "PKI与密钥管理",
       "stem": "简述密钥的层次结构，按从高到低列出5种密钥。",
       "standardAnswer": "密钥管理采用分层保护原则（高层密钥仅用于加密保护或派生下一层密钥，不直接加密业务数据）。按安全层级从高到低依次为以下 5 种密钥：\n1. **基本密钥**（最高层根基密钥，用于导出或保护主机主密钥）；\n2. **主机主密钥**（驻留于主机/硬件安全模块物理安全区内，保护下层密钥加密密钥）；\n3. **密钥加密密钥**（次主密钥 / KEK，在密钥分发传输中专门加密保护会话密钥）；\n4. **会话密钥**（单次通信会话持续期内使用的临时密钥，会话结束即销毁）；\n5. **工作密钥**（最底层直接对具体业务数据块执行加解密或计算 MAC 的业务密钥，更新最频繁）。",
-      "partialSample": "1.基本密钥→主机主密钥→密钥加密密钥→会话密钥→工作密钥；2.分层保护",
+      "partialSample": "1. 密钥层次结构原理：采用分层保护思想，高层密钥仅用于加密保护下层密钥，只有最底层密钥才直接加密业务数据。\n2. 从高到低的 5 种密钥：依次为 ① 基本密钥、② 主机主密钥、③ 密钥加密密钥、④ 会话密钥、⑤ 工作密钥。",
       "keypoints": [
         {
           "label": "① 列出全部 5 种密钥名称（基本密钥、主机主密钥、密钥加密密钥、会话密钥、工作密钥）",
@@ -15875,7 +15887,7 @@ window.SUBJECT_CRYPTO = {
       "category": "防火墙与入侵检测",
       "stem": "简述防火墙必须满足的三项要求及默认规则。",
       "standardAnswer": "1. 防火墙必须满足的三项基本要求（设计准则）：\n   ① 内部网络和外部网络之间的**所有数据流必须经过防火墙**（物理与逻辑上的唯一必经关卡，无旁路）；\n   ② **只有符合安全策略的数据流**才能被允许通过防火墙；\n   ③ **防火墙自身必须具有极高的可靠性与抗渗透能力**（即防火墙系统本身对入侵免疫）。\n2. 防火墙的两类默认规则：\n   - **默认拒绝策略**（白名单原则）：凡是未被安全规则显式允许的通信一律禁止（安全性高，工程首选）；\n   - **默认允许策略**（黑名单原则）：凡是未被安全规则显式禁止的通信一律放行（易漏防未知威胁）。",
-      "partialSample": "1.流量必经、合安全策略通过、自身免疫；2.默认拒绝与默认允许",
+      "partialSample": "1. 必须满足的三项要求：\n  ① 内外网间所有数据流必须经过防火墙；\n  ② 只有符合安全策略的数据流才能通过；\n  ③ 防火墙自身必须对渗透攻击免疫。\n2. 两类默认规则：\n  ① 默认拒绝：凡未被明确允许的通信一律禁止（安全性高）；\n  ② 默认允许：凡未被明确禁止的通信一律放行。",
       "keypoints": [
         {
           "label": "① 要求一与二：内外网所有数据流必经防火墙，且仅符合安全策略的数据流可通过",
@@ -15917,7 +15929,7 @@ window.SUBJECT_CRYPTO = {
       "category": "防火墙与入侵检测",
       "stem": "简述静态包过滤防火墙与电路级网关的主要区别。",
       "standardAnswer": "静态包过滤防火墙与电路级网关的主要区别如下：\n1. 工作 OSI 层次不同：静态包过滤工作在 **OSI 网络层**（兼顾传输层端口号）；电路级网关工作在 **OSI 会话层**。\n2. 状态与握手检查深度不同：静态包过滤孤立地逐包检查 IP 头与 TCP/UDP 头（源/目的 IP、端口、标志位），不跟踪会话上下文状态，易受伪造包与碎片攻击；电路级网关除基本包过滤外，还严格检查 **TCP 握手信息（SYN、ACK 标志）及序列号合法性**，维护活动会话表。\n3. 连接转发方式不同：静态包过滤直接路由转发原始数据包，内外网主机直接建立连接；电路级网关截断内外网直连，由网关作为会话中继代理将内网连接与外网连接拼接为虚电路，隐藏内网拓扑。",
-      "partialSample": "1.网络层vs会话层；2.逐包查IP端口vs验TCP握手；3.直转vs虚电路中继",
+      "partialSample": "1. 工作层次不同：静态包过滤工作在网络层，电路级网关工作在会话层；\n2. 检查机制不同：静态包过滤孤立逐包查 IP 与端口，电路级网关还严格检查 TCP 握手（SYN/ACK）与序列号合法性；\n3. 连接方式不同：静态包过滤直接路由转发数据包，电路级网关建立虚电路充当会话中继代理以隐藏内网。",
       "keypoints": [
         {
           "label": "① 工作层次对比（静态包过滤在网络层 vs 电路级网关在会话层）",
@@ -15960,7 +15972,7 @@ window.SUBJECT_CRYPTO = {
       "category": "防火墙与入侵检测",
       "stem": "简述异常检测与误用检测的原理差异。",
       "standardAnswer": "入侵检测系统（IDS）中异常检测与误用检测的原理差异如下：\n1. **异常检测**（Anomaly Detection，基于行为）：\n   - 原理：先通过统计学习建立用户或系统的**正常行为描述库**（正常基线轮廓），运行时将当前观测活动与正常轮廓比对，若偏离程度超过阈值即判定为入侵；\n   - 优缺点：无需预先知道攻击签名，**能检测未知的新型（零日）攻击**，但正常行为建模难、**误报率较高**。\n2. **误用检测**（Misuse Detection，基于特征/签名）：\n   - 原理：预先收集已知攻击模式建立**异常行为（入侵特征/攻击签名）描述库**，将待检网络包或日志与特征库进行模式匹配，命中特征即报警；\n   - 优缺点：对已知攻击**检测准确率高、误报率低**，但**无法检测特征库以外的未知新型攻击**（漏报未知攻击，需持续更新特征库）。",
-      "partialSample": "1.异常检测比正常行为(查未知误报高)；2.误用检测配攻击特征(误报低漏未知)",
+      "partialSample": "1. 异常检测：基于系统正常行为描述库，偏离正常阈值即判为入侵，能发现未知攻击但误报率较高；\n2. 误用检测：基于已知入侵特征描述库进行匹配，对已知攻击准确率高、误报率低，但无法检测未知攻击。",
       "keypoints": [
         {
           "label": "① 异常检测原理：基于正常行为描述库（基线），偏离正常阈值即判为异常",
@@ -16002,7 +16014,7 @@ window.SUBJECT_CRYPTO = {
       "category": "IPSec与VPN",
       "stem": "简述IPSec的三个组成协议及其功能。",
       "standardAnswer": "IPSec 协议簇主要由以下三个核心协议组成：\n1. **认证头协议 `AH`**（Authentication Header）：为 IP 数据包提供无连接的数据完整性校验、数据源身份认证以及抗重放攻击保护，但**不提供数据加密（机密性）服务**；\n2. **封装安全载荷协议 `ESP`**（Encapsulating Security Payload）：提供数据机密性（加密保护），并可同时（可选）提供数据源认证、数据完整性校验与抗重放保护；\n3. **因特网密钥交换协议 `IKE`**（Internet Key Exchange）：在通信双方之间完成身份认证、自动协商建立与维护安全关联（`SA`），并安全动态地生成和分发 AH/ESP 所需的会话密钥。",
-      "partialSample": "1.AH认证不加密；2.ESP加密兼认证；3.IKE协商SA与密钥",
+      "partialSample": "1. 认证头协议（AH）：提供数据源认证、数据完整性与抗重放保护，但不提供数据加密；\n2. 封装安全载荷协议（ESP）：提供数据加密（机密性）以及可选的认证与完整性保护；\n3. 因特网密钥交换协议（IKE）：负责身份认证、自动协商安全关联（SA）并动态分发密钥。",
       "keypoints": [
         {
           "label": "① AH（认证头）：提供数据源认证、完整性与抗重放，不提供加密",
@@ -16044,7 +16056,7 @@ window.SUBJECT_CRYPTO = {
       "category": "数论与代数基础",
       "stem": "用中国剩余定理解同余方程组：m≡2 (mod 3)，m≡3 (mod 5)，m≡2 (mod 7)。要求写出求解过程。",
       "standardAnswer": "解：已知模数 `n_1 = 3, n_2 = 5, n_3 = 7` 两两互素，`b_1 = 2, b_2 = 3, b_3 = 2`。\n1. 计算总模数与各 `M_i`：\n   `M = 3 × 5 × 7 = 105`；\n   `M_1 = 105 / 3 = 35`，`M_2 = 105 / 5 = 21`，`M_3 = 105 / 7 = 15`。\n2. 求各 `M_i` 模 `n_i` 的乘法逆元 `M_i^{-1}`：\n   `35 ≡ 2 (mod 3)`，由 `2 × 2 = 4 ≡ 1 (mod 3)` 得 `M_1^{-1} = 2`；\n   `21 ≡ 1 (mod 5)`，得 `M_2^{-1} = 1`；\n   `15 ≡ 1 (mod 7)`，得 `M_3^{-1} = 1`。\n3. 代入中国剩余定理公式合成：\n   `m ≡ b_1 M_1 M_1^{-1} + b_2 M_2 M_2^{-1} + b_3 M_3 M_3^{-1}`\n   `  = 2 × 35 × 2 + 3 × 21 × 1 + 2 × 15 × 1`\n   `  = 140 + 63 + 30 = 233 ≡ 23 (mod 105)`。\n验算：`23 = 7×3 + 2 ≡ 2 (mod 3)`，`23 = 4×5 + 3 ≡ 3 (mod 5)`，`23 = 3×7 + 2 ≡ 2 (mod 7)`，成立。故解为 `m ≡ 23 (mod 105)`（最小非负整数解为 `23`）。",
-      "partialSample": "1.M=105，M_i=35,21,15；2.逆元2,1,1，和=233；3.m≡23(mod 105)",
+      "partialSample": "1. 计算模数：M = 3×5×7 = 105，得 M_1 = 35、M_2 = 21、M_3 = 15；\n2. 求逆元与求和：各乘法逆元依次为 2、1、1，求和得 2×35×2 + 3×21×1 + 2×15×1 = 140 + 63 + 30 = 233；\n3. 取模化简：233 mod 105 = 23，故方程组通解为 m ≡ 23 (mod 105)。",
       "keypoints": [
         {
           "label": "① 算出 M = 105 及 M_1 = 35, M_2 = 21, M_3 = 15",
@@ -16087,7 +16099,7 @@ window.SUBJECT_CRYPTO = {
       "category": "对称密码体制",
       "stem": "恺撒密码将字母按顺序推后3位加密。请用恺撒密码对明文 students 进行加密，写出密文（小写字母）。",
       "standardAnswer": "恺撒密码加密变换为 `C = (P + 3) mod 26`（按字母表顺序向后推移 3 位）。对明文 `students` 逐字母变换如下：\n- `s` → `v`\n- `t` → `w`\n- `u` → `x`\n- `d` → `g`\n- `e` → `h`\n- `n` → `q`\n- `t` → `w`\n- `s` → `v`\n因此加密所得小写密文为：`vwxghqwv`。",
-      "partialSample": "1.后移3位(P+3) mod 26；2.密文：vwxghqwv",
+      "partialSample": "1. 加密规则：按 C = (P + 3) mod 26 将明文 students 各字母依次向后推移 3 位（如 s 变为 v、t 变为 w）；\n2. 加密密文：所得小写密文为 vwxghqwv。",
       "keypoints": [
         {
           "label": "① 完整准确写出密文字符串 vwxghqwv",
@@ -16120,7 +16132,7 @@ window.SUBJECT_CRYPTO = {
       "category": "对称密码体制",
       "stem": "简述DES与AES的主要参数对比，并说明AES一轮运算包含的四个步骤。",
       "standardAnswer": "1. DES 与 AES 的主要参数对比：\n   - **网络结构**：DES 采用 **Feistel 网络**（加解密对合）；AES 采用 **SP（代换-置换）网络**；\n   - **分组长度**：DES 为 `64 bit`；AES 固定为 `128 bit`；\n   - **密钥长度**：DES 有效密钥为 `56 bit`（含 8 位校验共 64 bit）；AES 支持 `128 / 192 / 256 bit` 三种长度；\n   - **迭代轮数**：DES 固定 `16` 轮；AES 随密钥长度分别为 `10 / 12 / 14` 轮。\n2. AES 标准一轮运算包含的四个步骤：\n   ① **字节代换**（`SubBytes`）：通过非线性 S 盒对状态矩阵每个字节独立做代换（提供混淆）；\n   ② **行移位**（`ShiftRows`）：对状态矩阵第 0~3 行分别循环左移 0、1、2、3 个字节；\n   ③ **列混淆**（`MixColumns`）：在有限域 `GF(2^8)` 上对状态矩阵每列做矩阵乘法线性混合（最后第 10/12/14 轮省略该步）；\n   ④ **轮密钥加**（`AddRoundKey`）：将状态矩阵与当前 128 位轮子密钥逐比特异或。",
-      "partialSample": "1.DES(64组/56钥/16轮)vs AES(128组/128,192,256钥/10-14轮)；2.字节代换→行移位→列混淆→轮密钥加",
+      "partialSample": "1. DES 与 AES 主要参数对比：\n  ① DES 采用 Feistel 结构，分组 64 位、密钥 56 位、迭代 16 轮；\n  ② AES 采用 SP 结构，分组 128 位，支持 128/192/256 位密钥，对应迭代 10/12/14 轮。\n2. AES 一轮运算的四个步骤：\n  ① 字节代换（SubBytes）；\n  ② 行移位（ShiftRows）；\n  ③ 列混淆（MixColumns）；\n  ④ 轮密钥加（AddRoundKey）。",
       "keypoints": [
         {
           "label": "① DES 参数（64 bit 分组、56 bit 密钥、16 轮、Feistel 结构）",
@@ -16171,7 +16183,7 @@ window.SUBJECT_CRYPTO = {
       "category": "公钥密码体制",
       "stem": "设RSA算法中p=5，q=11，e=3，对26个字母中的第12个字母L加密。求公开密钥、私有密钥及密文字母，要求有计算过程。",
       "standardAnswer": "解：已知 `p = 5, q = 11, e = 3`。\n1. 计算模数与欧拉函数：\n   `n = p × q = 5 × 11 = 55`；\n   `φ(n) = (p - 1)(q - 1) = 4 × 10 = 40`。\n2. 求公开密钥与私有密钥：\n   公开密钥为 `(e, n) = (3, 55)`；\n   由 `e × d ≡ 1 (mod φ(n))` 即 `3d ≡ 1 (mod 40)`，因 `3 × 27 = 81 = 2 × 40 + 1 ≡ 1 (mod 40)`，解得 `d = 27`，故私有密钥为 `(d, n) = (27, 55)`（或写 `d = 27`）。\n3. 对第 12 个字母 `L` 加密：\n   按题述序号编码 `A=1, B=2, ..., L=12`（明文数值 `m = 12`）：\n   `c = m^e mod n = 12^3 mod 55 = 1728 mod 55`。\n   因 `55 × 31 = 1705`，`1728 - 1705 = 23`，得 `c = 23`，对应字母表第 23 个字母 **`W`**。\n   （注：若按 `A=0..Z=25` 编码使 `L=11`，则 `11^3 mod 55 = 1331 mod 55 = 11` 仍为 `L`；题干明确指“第 12 个字母 L”，标准序号取 `m = 12` 得密文数值 `23`、密文字母 `W`。）",
-      "partialSample": "1.n=55,φ(n)=40,公钥(3,55)；2.d=27；3.12^3 mod 55=23(密文W)",
+      "partialSample": "1. 求公开密钥：计算 n = 5×11 = 55，φ(n) = 4×10 = 40，得公开密钥为 (3, 55)；\n2. 求私有密钥：由 3d ≡ 1 (mod 40) 解得私钥 d = 27（即 (27, 55)）；\n3. 求密文字母：第 12 个字母 L 对应 m = 12，算得 c = 12^3 mod 55 = 1728 mod 55 = 23，对应第 23 个字母即密文 W。",
       "keypoints": [
         {
           "label": "① 算出 n = 55 与 φ(n) = 40，写出公钥 (3, 55)",
@@ -16215,7 +16227,7 @@ window.SUBJECT_CRYPTO = {
       "category": "公钥密码体制",
       "stem": "设p=23，g=5，Alice选私钥x=6，Bob选私钥y=15，用Diffie-Hellman协议协商共享密钥。写出双方交换的公钥及共享密钥。",
       "standardAnswer": "解：已知公开参数 `p = 23, g = 5`，Alice 私钥 `x = 6`，Bob 私钥 `y = 15`。\n1. 计算双方交换的公开密钥：\n   - Alice 发送给 Bob 的公钥 `X = g^x mod p = 5^6 mod 23`：\n     因 `5^2 = 25 ≡ 2 (mod 23)`，故 `5^6 = (5^2)^3 ≡ 2^3 = 8 (mod 23)`，即 `X = 8`；\n   - Bob 发送给 Alice 的公钥 `Y = g^y mod p = 5^15 mod 23`：\n     因 `5^12 = (5^6)^2 ≡ 8^2 = 64 ≡ 18 (mod 23)`，`5^3 = 125 ≡ 10 (mod 23)`，故 `5^15 ≡ 18 × 10 = 180 = 7 × 23 + 19 ≡ 19 (mod 23)`，即 `Y = 19`。\n2. 计算双方协商出的共享密钥 `K`：\n   - Alice 计算：`K = Y^x mod p = 19^6 mod 23 ≡ (-4)^6 mod 23 = 4096 mod 23 = 2`（`178 × 23 = 4094`）；\n   - Bob 计算：`K = X^y mod p = 8^15 mod 23 = 2^45 mod 23`，因 `2^11 = 2048 = 89 × 23 + 1 ≡ 1 (mod 23)`，故 `2^45 = (2^11)^4 × 2 ≡ 2 (mod 23)`。\n综上：Alice 公钥为 `8`，Bob 公钥为 `19`，共享会话密钥为 `2`。",
-      "partialSample": "1.X=5^6 mod 23=8；2.Y=5^15 mod 23=19；3.K=19^6 mod 23=2",
+      "partialSample": "1. 双方交换的公钥：\n  ① Alice 计算并发送公钥 X = 5^6 mod 23 = 8；\n  ② Bob 计算并发送公钥 Y = 5^15 mod 23 = 19。\n2. 协商的共享密钥：双方计算共享密钥 K = 19^6 mod 23 = 8^15 mod 23 = 2。",
       "keypoints": [
         {
           "label": "① 算出 Alice 交换公钥 X = 5^6 mod 23 = 8",
@@ -16257,7 +16269,7 @@ window.SUBJECT_CRYPTO = {
       "category": "数字签名",
       "stem": "在RSA签名体制中，设p=5，q=11，e=3，对消息m=8签名。求私有密钥d及签名s，并验证签名。",
       "standardAnswer": "解：已知 `p = 5, q = 11, e = 3`，待签消息 `m = 8`。\n1. 求私有密钥 `d`：\n   `n = p × q = 55`，`φ(n) = (5 - 1)(11 - 1) = 40`。\n   由 `e × d ≡ 1 (mod 40)` 即 `3d ≡ 1 (mod 40)`，因 `3 × 27 = 81 ≡ 1 (mod 40)`，得私有密钥 `d = 27`。\n2. 计算数字签名 `s`：\n   `s = m^d mod n = 8^27 mod 55`。\n   用平方乘求模：`8^2 = 64 ≡ 9 (mod 55)`；`8^4 ≡ 9^2 = 81 ≡ 26 (mod 55)`；`8^8 ≡ 26^2 = 676 ≡ 16 (mod 55)`；`8^16 ≡ 16^2 = 256 ≡ 36 (mod 55)`。\n   因 `27 = 16 + 8 + 2 + 1`，故 `s ≡ 36 × 16 × 9 × 8 = 576 × 72 ≡ 26 × 17 = 442 = 8 × 55 + 2 ≡ 2 (mod 55)`，得签名 `s = 2`。\n3. 验证签名：\n   计算 `m' = s^e mod n = 2^3 mod 55 = 8 mod 55 = 8`。\n   因 `m' = m = 8`，等式成立，签名验证通过。",
-      "partialSample": "1.n=55,φ(n)=40,d=27；2.签名s=8^27 mod 55=2；3.验签2^3 mod 55=8=m",
+      "partialSample": "1. 求私有密钥 d：计算 n = 55，φ(n) = 4×10 = 40，由 3d ≡ 1 (mod 40) 解得 d = 27；\n2. 求签名 s：对 m = 8 计算签名 s = 8^27 mod 55 = 2；\n3. 验证签名：计算 s^e mod n = 2^3 mod 55 = 8 = m，与原消息相等，验证通过。",
       "keypoints": [
         {
           "label": "① 算出 n = 55, φ(n) = 40 并求得私钥 d = 27",
@@ -16299,7 +16311,7 @@ window.SUBJECT_CRYPTO = {
       "category": "密码协议",
       "stem": "在两方秘密分拆协议中，设消息M=11010010，Trent生成的随机比特串R=01101101。计算S并说明重组过程。",
       "standardAnswer": "解：已知消息 `M = 11010010`，随机比特串 `R = 01101101`。\n1. 计算分拆串 `S`（按位模 2 加 / 异或 `S = M ⊕ R`，相同为 0、相异为 1）：\n   `M = 1 1 0 1 0 0 1 0`\n   `R = 0 1 1 0 1 1 0 1`\n   `S = 1 0 1 1 1 1 1 1`，即 `S = 10111111`。\n   Trent 将 `R = 01101101` 发给 Alice，将 `S = 10111111` 发给 Bob（单独任何一方均无法获知 `M` 的任何信息）。\n2. 秘密重组过程：\n   当 Alice 和 Bob 共同合作恢复秘密时，将两人持有的份额再次按位异或：\n   `S ⊕ R = (M ⊕ R) ⊕ R = M ⊕ (R ⊕ R) = M ⊕ 0 = 10111111 ⊕ 01101101 = 11010010 = M`，完整还原出原始秘密消息 `M`。",
-      "partialSample": "1.分拆S=M⊕R=10111111；2.重组M=S⊕R=11010010",
+      "partialSample": "1. 计算分拆串 S：按位异或得 S = M ⊕ R = 11010010 ⊕ 01101101 = 10111111。\n2. 秘密重组过程：两方汇总各自持有的份额再次按位异或，计算 S ⊕ R = 10111111 ⊕ 01101101 = 11010010，即可恢复原消息 M。",
       "keypoints": [
         {
           "label": "① 运用异或公式 S = M ⊕ R 正确算出 S = 10111111",
@@ -16332,7 +16344,7 @@ window.SUBJECT_CRYPTO = {
       "category": "密码协议",
       "stem": "写出大嘴青蛙协议（单钥三方协议）的三个执行步骤，并说明该协议实现的功能。",
       "standardAnswer": "设通信双方 Alice、Bob 分别与可信第三方（KDC）Trent 预先共享对称主密钥 `K_A` 和 `K_B`。\n1. 大嘴青蛙协议的三个执行步骤：\n   - **步骤 1（Alice 生成会话密钥并发给 Trent）**：Alice 随机选取会话密钥 `K`，附上当前时间戳 `T_A` 与通信目标身份 `B`，用 `K_A` 加密后连同自身标识 `A` 发送给 Trent：`Alice → Trent: A, E_{K_A}(T_A, B, K)`；\n   - **步骤 2（Trent 验证并转发给 Bob）**：Trent 用 `K_A` 解密报文并核验时间戳 `T_A` 新鲜有效后，换上自己的时间戳 `T_T`、发送方标识 `A` 与会话密钥 `K`，用与 Bob 共享的 `K_B` 加密后发给 Bob：`Trent → Bob: E_{K_B}(T_T, A, K)`；\n   - **步骤 3（Bob 解密获取密钥并建立保密会话）**：Bob 用 `K_B` 解密报文，验证时间戳 `T_T` 有效并确认通信对端为 `A`，提取出共享会话密钥 `K`，随后 Alice 与 Bob 使用 `K` 加密后续会话数据。\n2. 协议实现的功能：\n   借助可信第三方 Trent，仅用两条协议传输消息即完成了**将会话密钥 `K` 由发起方 Alice 安全传递到接收方 Bob（密钥传递/分配）**，并实现了带时间戳新鲜性检验的对端身份认证。",
-      "partialSample": "1.Alice用K_A加密(T_A,B,K)发Trent；2.Trent用K_B转Bob；3.Bob解密得会话密钥K(三方密钥分配)",
+      "partialSample": "1. 三个执行步骤：\n  ① Alice 生成会话密钥 K，用共享密钥 K_A 加密 (T_A, B, K) 后连同身份 A 发给 Trent；\n  ② Trent 解密核验时间戳后，用共享密钥 K_B 加密新时间戳、身份 A 与密钥 K 转发给 Bob；\n  ③ Bob 用 K_B 解密验证并获得会话密钥 K。\n2. 协议实现的功能：由一方生成会话密钥，经单钥可信第三方协助安全传递会话密钥给通信对端并完成认证。",
       "keypoints": [
         {
           "label": "① 步骤1：Alice 产生会话密钥 K，用 K_A 加密 (T_A, B, K) 连同身份 A 发给 Trent",
@@ -16420,7 +16432,7 @@ window.SUBJECT_CRYPTO = {
         ]
       ],
       "standardAnswer": "已知接口 `1` 连接外部网络（入站方向），接口 `2` 连接内部网络（出站方向），且 4 条规则动作均为**“拒绝”**，逐条过滤意图解释如下：\n1. **规则 1（接口 1，源 IP `202.115.0.0`，源/目的端口 `*`，目的 IP `*`）**：拒绝来自外部网络源地址（或网段）`202.115.0.0` 的一切数据包进入内部网络；\n2. **规则 2（接口 1，源/目的 IP `*`，目的端口 `23`）**：拒绝外部网络任何主机访问内部网络任何主机的 `23` 号端口，即**禁止外网用户对内网主机发起 `Telnet` 远程登录连接**；\n3. **规则 3（接口 2，源 IP `*`，目的 IP `172.16.5.8`，端口 `*`）**：拒绝内部网络任何主机访问外部目标主机 `172.16.5.8` 的一切网络服务；\n4. **规则 4（接口 2，源/目的 IP `*`，目的端口 `80`）**：拒绝内部网络任何主机访问外部网络任何主机的 `80` 号端口，即**禁止内网用户向外网发起 `HTTP`（Web 网页浏览）访问**。",
-      "partialSample": "1.禁外网202.115.0.0入内网；2.禁外访内23(Telnet)；3.禁内访172.16.5.8；4.禁内访外80(Web)",
+      "partialSample": "1. 规则 1：禁止外部网络源地址 202.115.0.0 的所有数据包进入内网；\n2. 规则 2：禁止外网访问内网 23 端口，即禁止外部发起 Telnet 远程登录；\n3. 规则 3：禁止内网任何主机访问外部目的地址 172.16.5.8；\n4. 规则 4：禁止内网主机访问外网 80 端口，即禁止内网访问外部 HTTP/Web 网站。",
       "keypoints": [
         {
           "label": "① 规则1：禁止外网源地址 202.115.0.0 的所有数据包进入内网",
@@ -16469,7 +16481,7 @@ window.SUBJECT_CRYPTO = {
       "category": "PKI与密钥管理",
       "stem": "某网络有n=10个节点，采用链路加密。计算所需密码机数量N（公式N=2×C(n,2)），并说明链路加密在中间节点的处理方式及安全隐患。",
       "standardAnswer": "解：1. 计算所需密码机数量 `N`：\n   在 `n = 10` 个节点的全连通网络中，共有通信链路条数 `C(10, 2) = 10 × 9 / 2 = 45` 条。\n   链路加密要求在每条通信链路的两端各配置一台密码机，故所需密码机总数为：\n   `N = 2 × C(10, 2) = 2 × 45 = 90`（台）。\n2. 链路加密在中间节点的处理方式：\n   数据包每到达一个中间转发节点时，必须先由入链路密码机用上一跳链路密钥**解密还原为明文**，由节点读取明文报头完成路由选路后，再由出链路密码机用下一跳链路密钥**重新加密**发出。\n3. 安全隐患：\n   消息在所经过的每一个中间节点内部均**短暂以明文形式暴露**在节点内存中；一旦任意一个中间节点物理失守、被入侵或管理员不可信，通信机密性即告泄露（要求所有中间节点绝对可信，且密码机部署与密钥管理开销巨大）。",
-      "partialSample": "1.C(10,2)=45，N=90台；2.中间节点先解密再加密；3.患：中间节点存明文易泄密",
+      "partialSample": "1. 所需密码机数量：链路数 C(10, 2) = 45 条，每条链路两端各配一台，共需 N = 2×45 = 90 台；\n2. 中间节点处理方式：数据包到达中间节点后，须先用入链路密钥解密选路，再用下一跳链路密钥重新加密转发；\n3. 存在的安全隐患：消息在每个中间节点内部均短暂以明文形式存在，一旦任一中间节点被攻破就会导致泄密。",
       "keypoints": [
         {
           "label": "① 正确算出链路数 C(10,2)=45 及密码机总数 N = 90 台",
@@ -16511,7 +16523,7 @@ window.SUBJECT_CRYPTO = {
       "category": "安全体系与访问控制",
       "stem": "综合论述网络安全攻击的分类：指出被动攻击与主动攻击各包含哪些类型，并说明二者的本质区别与典型防护思路。",
       "standardAnswer": "1. 被动攻击与主动攻击的具体类型：\n   - **被动攻击**包含 2 类：① **消息内容泄露**（搭线窃听获知敏感通信内容）；② **业务流量分析**（通过观测加密报文的源目地址、频度与长度推断通信双方身份与活动规律）。\n   - **主动攻击**包含 4 类：① **伪装（假冒）**（某实体假扮另一合法实体发送消息或获取特权）；② **重放**（截获合法历史数据单元并在稍后重新发送以产生非授权效果）；③ **消息篡改**（对合法消息部分内容进行修改、延迟或乱序重排）；④ **拒绝服务（DoS）**（耗尽目标资源或阻断信道，破坏系统正常可用性）。\n2. 二者的本质区别：\n   被动攻击仅对传输信道做非侵入式监听观测，**不修改任何数据也不影响系统资源的正常运作**，主要威胁信息的**机密性**；主动攻击直接介入通信或目标系统，**对数据流进行篡改、伪造或阻断**，主要破坏信息的**完整性、真实性（认证）与可用性**。\n3. 典型防护思路：\n   - 被动攻击不留痕迹、**极难被检测，但完全可以有效预防**——核心思路是“重点在防”，采用高强度**数据加密**（防内容泄露）配合**链路加密/流量填充**（防流量分析）；\n   - 主动攻击因物理与开放网络介质难以绝对杜绝介入、**难以彻底预防，但容易被检测**——核心思路是“重在检测与恢复”，综合运用**消息认证码（MAC）、数字签名、时间戳/随机数序列号（抗重放）、访问控制、防火墙与入侵检测系统（IDS）**及时发现篡改伪造并阻断恢复。",
-      "partialSample": "1.被动(窃听/流量分析)不修改损机密性重加密防；2.主动(伪装/重放/篡改/拒绝服务)损完整性重签名IDS检",
+      "partialSample": "1. 攻击包含的类型：\n  ① 被动攻击：包括消息内容泄露（窃听）与业务流量分析；\n  ② 主动攻击：包括伪装（假冒）、重放、消息篡改与拒绝服务。\n2. 本质区别：被动攻击不修改数据也不干扰系统，主要破坏机密性；主动攻击篡改数据或中断服务，主要破坏完整性、真实性与可用性。\n3. 典型防护思路：被动攻击难检测，重在采用加密事前预防；主动攻击难绝对预防，重在结合认证、数字签名与 IDS 及时检测恢复。",
       "keypoints": [
         {
           "label": "① 被动攻击两类：消息内容泄露（窃听）与业务流量分析",
@@ -16562,7 +16574,7 @@ window.SUBJECT_CRYPTO = {
       "category": "公钥密码体制",
       "stem": "设p=5，q=11，n=55。要求：(1)计算φ(n)；(2)验证e=3是否合法；(3)求d；(4)用RSA对m=7加密并解密验证。",
       "standardAnswer": "解：已知 `p = 5, q = 11, n = 55`。\n(1) 计算欧拉函数 `φ(n)`：\n    `φ(55) = (p - 1)(q - 1) = (5 - 1) × (11 - 1) = 4 × 10 = 40`。\n(2) 验证 `e = 3` 是否合法：\n    RSA 要求 `1 < e < φ(n)` 且 `gcd(e, φ(n)) = 1`。现 `1 < 3 < 40`，且 `40 = 13 × 3 + 1`、`gcd(3, 40) = 1`（3 与 40 互素），故 `e = 3` 合法。\n(3) 求私钥指数 `d`：\n    由 `e × d ≡ 1 (mod φ(n))` 即 `3d ≡ 1 (mod 40)`，因 `3 × 27 = 81 = 2 × 40 + 1 ≡ 1 (mod 40)`，得 `d = 27`。\n(4) 对 `m = 7` 加密并解密验证：\n    - 加密：`c = m^e mod n = 7^3 mod 55 = 343 mod 55`。因 `55 × 6 = 330`，`343 - 330 = 13`，得密文 `c = 13`；\n    - 解密验证：`m' = c^d mod n = 13^27 mod 55`。\n      平方乘求模：`13^2 = 169 ≡ 4 (mod 55)`；`13^4 ≡ 16 (mod 55)`；`13^8 ≡ 256 ≡ 36 (mod 55)`；`13^16 ≡ 36^2 = 1296 = 23 × 55 + 31 ≡ 31 (mod 55)`。\n      因 `27 = 16 + 8 + 2 + 1`，故 `13^27 ≡ 31 × 36 × 4 × 13 = 1116 × 52 ≡ 16 × 52 = 832 = 15 × 55 + 7 ≡ 7 (mod 55)`。\n      得 `m' = 7 = m`，加解密验证一致。",
-      "partialSample": "1.φ(55)=40；2.gcd(3,40)=1合法；3.d=27；4.密c=7^3 mod 55=13，解13^27 mod 55=7",
+      "partialSample": "1. 计算 φ(n)：φ(55) = (5 - 1)×(11 - 1) = 40；\n2. 验证 e=3 合法性：因 1 < 3 < 40 且 gcd(3, 40) = 1（互素），故 e = 3 合法；\n3. 求私钥 d：由 3d ≡ 1 (mod 40) 解得 d = 27；\n4. 加密与解密验证：对 m = 7 加密得 c = 7^3 mod 55 = 343 mod 55 = 13，解密算 13^27 mod 55 = 7，验证正确。",
       "keypoints": [
         {
           "label": "① 算出 φ(55) = 40",
@@ -16612,7 +16624,7 @@ window.SUBJECT_CRYPTO = {
       "category": "对称密码体制",
       "stem": "综合比较流密码与分组密码：从加密方式、典型算法、安全性依赖、差错传播四个方面进行对比，并说明AES相较DES的优势。",
       "standardAnswer": "1. 流密码与分组密码四维度综合对比：\n   - **加密方式**：流密码以比特或字节为单位，由带记忆的内部状态连续生成密钥流与明文逐位异或加密；分组密码将明文切分为定长数据块（64/128 bit），在固定密钥控制下对每块做无记忆的多轮代换-置换迭代变换。\n   - **典型算法**：流密码代表有 `RC4`、GSM `A5/1`、我国 4G 国际标准祖冲之密码 `ZUC`；分组密码代表有 `DES`、`3DES`、`AES`、我国商用密码 `SM4`。\n   - **安全性依赖**：流密码取决于伪随机密钥流发生器的**极大周期、高线性复杂度、良好随机统计特性与抗相关性分析能力**；分组密码取决于非线性组件（S 盒）提供的**混淆**与线性层提供的**雪崩扩散效应**，以抵抗差分密码分析与线性密码分析。\n   - **差错传播**：同步流密码**无差错传播**（密文 1 bit 翻转仅导致明文对应 1 bit 出错，但对丢位失步敏感）；自同步流密码及分组密码（ECB/CBC 等模式）**存在显著差错传播**（1 bit 密文错误会导致整块 64/128 bit 甚至相邻分组解密全部乱码）。\n2. AES 相较 DES 的核心优势：\n   ① **密钥空间大幅跃升**：DES 仅 `56 bit` 密钥易被暴力穷举攻破，AES 支持 `128 / 192 / 256 bit` 密钥，彻底抵御穷举搜索；\n   ② **分组长度翻倍**：由 DES 的 `64 bit` 增至 `128 bit`，有效防范基于生日悖论的分组碰撞攻击；\n   ③ **结构并行度与软硬件性能更优**：AES 采用简洁规整的有限域 `GF(2^8)` SP 网络结构，在现代 8 位至 64 位处理器及硬件指令集（AES-NI）上的吞吐率与资源效率远优于大量比特级置换的 DES。",
-      "partialSample": "1.逐位密钥流(RC4)无差错传播vs定长块(AES)混淆整块差错传播；2.AES 128/256抗56穷举、SP高速",
+      "partialSample": "1. 流密码与分组密码四方面对比：\n  ① 加密方式：流密码用有记忆密钥流逐比特异或，分组密码对定长数据块做无记忆多轮变换；\n  ② 典型算法：流密码有 RC4、A5/1、ZUC，分组密码有 DES、AES、SM4；\n  ③ 安全性依赖：流密码依赖密钥流大周期与高线性复杂度，分组密码依赖混淆与扩散；\n  ④ 差错传播：同步流密码无差错传播，分组密码密文出错会导致整块差错传播。\n2. AES 相较 DES 的优势：采用 128 位大分组与 128/192/256 位长密钥彻底抵御 DES 56 位穷举攻击，且 SP 结构软硬件运行速度更快、效率更高。",
       "keypoints": [
         {
           "label": "① 加密方式对比（逐比特有记忆密钥流异或 vs 定长块无记忆多轮迭代变换）",
@@ -16665,7 +16677,7 @@ window.SUBJECT_CRYPTO = {
       "category": "公钥密码体制",
       "stem": "综合论述RSA公钥密码算法：说明其数学基础、密钥生成与加解密过程、安全性依据及速度特点。",
       "standardAnswer": "1. 数学基础：\n   RSA 建立在初等数论的**欧拉定理**（若 `gcd(a, n) = 1`，则 `a^φ(n) ≡ 1 (mod n)`）、费马小定理、中国剩余定理以及求解模线性同余逆元的**扩展欧几里得算法**之上。\n2. 密钥生成与加解密过程：\n   - **密钥生成**：① 随机选取两个保密大素数 `p` 和 `q`；② 计算公开模数 `n = p × q` 及秘密欧拉函数 `φ(n) = (p - 1)(q - 1)`；③ 选公开加密指数 `e` 满足 `1 < e < φ(n)` 且 `gcd(e, φ(n)) = 1`；④ 用扩展欧几里得算法求解密指数 `d ≡ e^{-1} (mod φ(n))`（使 `e × d ≡ 1 mod φ(n)`）；⑤ 发布公钥 `(e, n)`，秘密保存私钥 `(d, n)` 并销毁 `p, q, φ(n)`。\n   - **加密过程**：将明文分组表示为整数 `m`（`0 ≤ m < n`），计算密文 `c = m^e mod n`。\n   - **解密过程**：接收方利用私钥计算 `m = c^d mod n = m^(ed) mod n`（由 `ed = kφ(n) + 1` 及欧拉定理/CRT 保证还原出原明文 `m`）。\n3. 安全性依据：\n   RSA 的安全性基于**大合数 `n` 的素因子分解困难性**——敌手已知 `(e, n)`，若能将 `n` 分解出 `p, q` 即可算出 `φ(n)` 进而求出私钥 `d`；目前对数千比特大整数（如 2048/3072 bit）分解在计算上不可行。\n4. 速度特点：\n   由于涉及几千比特大整数的模幂运算，RSA **加解密运算量大，软件与硬件速度比 DES/AES 等对称密码慢 2~3 个数量级**。因此实际工程中不直接用 RSA 加密海量业务数据，而是用于**传递对称会话密钥（混合加密）**与**对消息摘要做数字签名**。",
-      "partialSample": "1.欧拉定理与大整数分解；2.n=pq,φ=(p-1)(q-1),c=m^e,m=c^d；3.速度慢用于传会话密钥与签名",
+      "partialSample": "1. 数学基础：建立在数论欧拉定理与扩展欧几里得求模逆元算法之上；\n2. 密钥生成与加解密：选大素数 p、q 算 n = pq 与 φ(n) = (p-1)(q-1)，选互素的 e 求逆元 d；加密算 c = m^e mod n，解密算 m = c^d mod n；\n3. 安全性依据：基于大整数（大合数 n = pq）素因子分解的计算困难性；\n4. 速度特点：大数模幂运算速度慢于对称密码，故常用于传递对称会话密钥和数字签名。",
       "keypoints": [
         {
           "label": "① 数学基础：欧拉定理 a^φ(n)≡1(mod n) 与扩展欧几里得求模逆元",
@@ -16715,7 +16727,7 @@ window.SUBJECT_CRYPTO = {
       "category": "杂凑函数与消息认证",
       "stem": "综合论述加密与认证的区别，并说明杂凑函数在数字签名、消息篡改检测和伪随机数发生器三方面的应用。",
       "standardAnswer": "1. 加密与认证的本质区别：\n   - **安全目标不同**：加密旨在提供**数据机密性**，防止被动窃听者获知明文内容；认证旨在提供**数据完整性与数据源真实性**，防止主动攻击者篡改、伪造、插入或重放消息。\n   - **相互不可替代**：单纯加密不一定具备认证能力（例如流密码密文被攻击者按位翻转后仍能正常解密，但明文已被篡改而不自知）；反之，单纯认证（如明文附带 MAC）可确保报文未被篡改且来源可信，但报文内容本身对外完全公开不保密。\n2. 杂凑函数在三方面的核心应用：\n   ① **数字签名（先杂凑后签名）**：公钥签名运算慢，先用杂凑函数将任意长原始文件压缩为定长短摘要（如 256 bit），再仅用私钥对摘要 `H(M)` 签名，既大幅提升签验效率，又消除教材 RSA 的乘法同态伪造隐患；\n   ② **消息篡改检测（完整性校验）**：在软件分发、文件存储或通信传输中生成无密钥 `MDC`（结合安全信道发布校验值）或带共享密钥的 `HMAC`，借助雪崩效应与抗碰撞性，任何 1 比特篡改都会使重算摘要剧烈变化而被立即检出；\n   ③ **伪随机数发生器（PRNG / 密钥派生）**：利用杂凑函数的单向性（抗原象）与伪随机雪崩扩散特性，对高熵秘密种子与递增计数器/状态连续迭代 `R_i = H(seed || i)`，生成统计均匀且攻击者无法由已知输出反推内部种子状态的密码学安全伪随机序列。",
-      "partialSample": "1.加密保机密性vs认证保完整性；2.数字签名先摘要；3.比对MDC检篡改；4.迭代种子生伪随机",
+      "partialSample": "1. 加密与认证的区别：加密保护数据机密性以防被动窃听，认证保护数据完整性与数据源真实性以防主动篡改伪造，二者功能互补不可互替。\n2. 杂凑函数在三方面的应用：\n  ① 数字签名：先将长消息压缩为定长短摘要 H(M) 再签名，大幅提升签验效率；\n  ② 消息篡改检测：通过比对收发前后的 MDC 或 HMAC 摘要，可检出任意比特篡改；\n  ③ 伪随机数发生器：利用单向性迭代运算种子（seed），生成不可预测且不可反推种子的伪随机流。",
       "keypoints": [
         {
           "label": "① 加密与认证的区别（机密性防窃听 vs 完整性与源真实性防篡改伪造，二者不可互替）",
@@ -16768,7 +16780,7 @@ window.SUBJECT_CRYPTO = {
       "category": "数字签名",
       "stem": "综合论述数字签名：说明其四项基本要求、与公钥加密及消息认证的区别，并列举三种特殊功能签名及其特点。",
       "standardAnswer": "1. 数字签名的四项基本要求：\n   ① 收方能够确认发方的签名，但不能伪造（`R1-条件`）；\n   ② 发方发出签名消息后，事后不能再否认所签发的消息（`S-条件`）；\n   ③ 收方对已收到的签名消息不能否认（`R2-条件`）；\n   ④ 第三者可以确认收发双方的消息传送，但不能伪造这一过程。\n2. 与公钥加密及消息认证的区别：\n   - **与公钥加密的区别**：目的与密钥使用方向相反——公钥加密用**接收方公钥**加密、接收方私钥解密，保护**机密性**（一对多可发、仅一人能读）；数字签名用**发送方私钥**签名、发送方公钥验证，保护**真实性、完整性与不可否认性**（仅一人能签、所有人可验）。\n   - **与消息认证的区别**：消息认证基于收发双方**共享对称密钥**，仅防外部篡改，因收方也能生成合法 MAC 故无法防止双方内部欺骗与抵赖；数字签名基于发方独有私钥，支持**第三方公开验证与纠纷仲裁**。\n3. 三种特殊功能数字签名及其特点：\n   ① **盲签名**：消息拥有者先用盲因子遮蔽消息，使签名者在**不知晓文件具体内容**的情况下完成签名，适用于匿名电子现金与电子投票；\n   ② **群签名**：群内合法成员可**匿名代表整个群体**签名，验证者凭群公钥只能确认签名出自该群而无法获知具体成员身份，必要时仅群管理员可打开签名追责，适用于匿名项目投标；\n   ③ **不可否认签名**：验证签名时**必须有签名者本人的在线合作参与**才能完成验证，防止数字作品被恶意复制散布与私下转验，同时配有否认协议防止签名者无理抵赖。",
-      "partialSample": "1.不能伪造、发方不能否认、第三方可验；2.接收方公钥保密vs发送方私钥抗抵赖(异于消息认证对称钥)；3.盲签名、群签名、不可否认签名",
+      "partialSample": "1. 四项基本要求：\n  ① 收方能验证发送方签名但不能伪造；\n  ② 发方发出签名后事后不能否认；\n  ③ 收方对已收到的签名消息不能否认；\n  ④ 第三方能确认双方消息传送但不能伪造。\n2. 与公钥加密及消息认证的区别：\n  ① 与公钥加密区别：公钥加密用接收方公钥保机密，数字签名用发送方私钥保认证与抗抵赖；\n  ② 与消息认证区别：消息认证用共享对称密钥难防内部抵赖，数字签名支持第三方凭公钥仲裁。\n3. 三种特殊签名及特点：\n  ① 盲签名：签名者不知消息具体内容，用于保护隐私；\n  ② 群签名：成员可匿名代表群体签名，群管理员可追查真实身份；\n  ③ 不可否认签名：验证签名时必须经过签名者合作。",
       "keypoints": [
         {
           "label": "① 四项基本要求（收方能验不能伪造 R1、发方不否认 S、收方不否认已收 R2、第三者可确认不伪造）",
@@ -16819,7 +16831,7 @@ window.SUBJECT_CRYPTO = {
       "category": "PKI与密钥管理",
       "stem": "综合论述PKI信任体系：说明数字证书的构造与验证原理、证书链的层级验证过程，以及RA与CA的职责边界。",
       "standardAnswer": "1. 数字证书的构造与验证原理：\n   - **构造**：X.509 数字证书将主体身份标识与主体公钥安全绑定。CA 签发证书时，对除末尾“CA 的签名”字段外的全部主体字段（版本号、序列号、签名算法、颁发者、有效期、主体名、主体公钥、扩展项）做单向杂凑生成 `MDC`，再用 **CA 私钥**对 `MDC` 数字签名后填入“CA 的签名”字段。\n   - **验证**：依赖方先检查当前时间在证书有效期内，且通过 `CRL`（证书撤销列表）或 `OCSP` 确认证书序列号未被吊销；再用 **CA 公钥**解密“CA 的签名”还原 `MDC`，同时对证书主体字段重算杂凑值 `MDC'`，若 `MDC' = MDC` 则证书合法可信。\n2. 证书链的层级验证过程：\n   大规模 PKI 采用树状层次信任结构（`根 CA → 中间子 CA → 终端实体`）。验证目标用户证书时，验证者从本地预置且绝对可信的**自签名根 CA 证书（信任锚）公钥**出发，先验证下一级中间 CA 证书的签名与有效期/CRL 状态以确认中间 CA 公钥合法，再逐级向下用上一级 CA 公钥验证下一级证书，直至成功核验目标终端证书，构成完整闭合的信任链。\n3. RA 与 CA 的职责边界：\n   - **注册机构 `RA`**：面向用户的业务受理与审核前端，负责审查核验申请人的真实身份资料、受理证书注册与吊销申请并将审核通过的请求提交给 CA；**RA 不持有 CA 签名私钥，严禁代替 CA 签发证书**。\n   - **证书机构 `CA`**：PKI 的核心签发与信任权威，在严密物理与密码保护下保管 CA 私钥，依据 RA 审核结果**正式签发数字证书、维护并签发证书撤销列表（CRL）**。",
-      "partialSample": "1.主体MDC用CA私钥签、CA公钥验；2.根CA逐级验至终端；3.RA审核身份不签发，CA签发证书",
+      "partialSample": "1. 数字证书构造与验证原理：\n  ① 构造：CA 对证书主体计算摘要 MDC，并用 CA 私钥签名生成证书；\n  ② 验证：先核查有效期与 CRL，再用 CA 公钥还原 MDC 并与重算的主体摘要比对。\n2. 证书链层级验证过程：从本地可信根 CA 自签名证书出发，用上级 CA 公钥逐级向下验证子 CA 证书，直至确认终端用户证书合法。\n3. RA 与 CA 职责边界：RA 负责前端申请者身份审核受理但无权签发证书；CA 保管私钥专门负责正式签发与吊销证书。",
       "keypoints": [
         {
           "label": "① 证书构造与验证原理（除签名字段外做 Hash 得 MDC 并用 CA 私钥签名；查有效期/CRL 并用 CA 公钥还原比对 MDC'=MDC）",
@@ -16863,7 +16875,7 @@ window.SUBJECT_CRYPTO = {
       "category": "IPSec与VPN",
       "stem": "综合论述IPSec VPN：说明IPSec的组成协议、两种工作模式的封装差异，以及TLS VPN与IPSec VPN的比较结论。",
       "standardAnswer": "1. IPSec 的三个组成协议：\n   - **认证头 `AH`**：提供数据源认证、无连接数据完整性与抗重放保护，**不提供数据加密**；\n   - **封装安全载荷 `ESP`**：提供数据加密（机密性）以及可选的数据源认证、完整性与抗重放保护；\n   - **因特网密钥交换 `IKE`**：自动完成通信双方身份认证、协商建立安全关联（`SA`）并动态分发更新会话密钥。\n2. 两种工作模式的封装差异：\n   - **传输模式（Transport Mode）**：仅对原 IP 数据包的**上层有效载荷（如 TCP/UDP 段）**进行加密或认证，**保留原始 IP 报头不变**，将 AH/ESP 头直接插入原 IP 头与传输层头之间；开销小，主要用于**端主机到端主机**的直接安全通信，但暴露原主机 IP 地址。\n   - **隧道模式（Tunnel Mode）**：将**整个原始 IP 数据包（包含原内部 IP 报头与载荷）**作为一个整体全部加密/认证封装，并在最外层加上**全新的外部安全网关 IP 报头**；可彻底隐藏内部私有网络拓扑与真实源目 IP，主要用于**网关到网关（站点到站点 VPN）**或远程主机到企业网关的安全隧道。\n3. TLS VPN 与 IPSec VPN 的比较结论：\n   - **工作层次与透明性**：IPSec VPN 工作在网络层（第 3 层），对所有基于 IP 的上层应用透明提供整网级互通，最适合**固定分支机构站点间的网对网互联**，但远程移动终端往往需安装配置专用客户端且易受 NAT 穿越阻碍；\n   - **客户端部署与访问粒度**：TLS（SSL）VPN 工作在传输层与应用层之间，最大优势是**用户无需安装配置专门客户端软件**（利用通用 Web 浏览器即可零客户端接入），NAT 穿透性好且支持细粒度到具体 Web/应用URL级别的权限控制，最适合**移动办公人员远程安全接入**。",
-      "partialSample": "1.AH认证、ESP加密、IKE协商；2.传输模式保留原IP头(主机)，隧道模式封整个IP加新IP头(网关)；3.IPSec联站点，TLS免客户端宜远程",
+      "partialSample": "1. IPSec 组成协议：\n  ① AH：提供数据源认证与完整性保护，不提供加密；\n  ② ESP：提供数据加密（机密性）及可选认证与完整性保护；\n  ③ IKE：负责自动协商安全关联（SA）并动态分发密钥。\n2. 两种工作模式的封装差异：\n  ① 传输模式：保留原 IP 报头不变、仅保护上层载荷，适用于主机到主机；\n  ② 隧道模式：封装整个原 IP 包并添加新的外部网关 IP 报头，适用于网关到网关。\n3. TLS VPN 与 IPSec VPN 比较：IPSec VPN 在网络层对全应用透明，适合固定站点互联；TLS VPN 基于浏览器无需安装专用客户端且支持细粒度控制，更适合远程移动接入。",
       "keypoints": [
         {
           "label": "① IPSec 三大协议（AH 只认证不加密、ESP 加密与可选认证、IKE 协商 SA 与密钥）",
@@ -16908,6 +16920,7 @@ window.SUBJECT_CRYPTO = {
     }
   ]
 };
+
 </script>
   <script>
 /**
@@ -24211,7 +24224,7 @@ window.SUBJECT_WEB = {
       "category": "语义化与表单校验",
       "stem": "简述 HTML5 语义化结构标签体系与表单原生验证机制：\n(1) 说明 `<header>`、`<nav>`、`<main>`、`<article>`、`<aside>`、`<footer>` 六大语义化结构标签各自的页面职责；\n(2) 阐述使用语义化标签替代全篇 `<div>` 的三大核心优势；\n(3) 说明表单原生验证属性 `required`、`minlength`、`pattern` 与 `type=\"email\"` 的校验作用及提交拦截机制，并写出简短示例。",
       "standardAnswer": "(1) 六大语义化结构标签职责：\n- `<header>`：定义页面或内容区块的页眉（常放品牌 Logo、主标题）。\n- `<nav>`：定义主导航链接区域（顶部菜单、目录或面包屑导航）。\n- `<main>`：定义当前文档唯一的主体核心内容区（每页仅限一个非隐藏 `<main>`）。\n- `<article>`：定义可独立分发或复用的完整内容块（如博客文章、新闻帖子）。\n- `<aside>`：定义与主内容间接相关的侧边栏或附属信息（推荐阅读、目录栏）。\n- `<footer>`：定义页面或章节底部页脚（版权声明、备案号、友情链接）。\n\n(2) 语义化三大核心优势：\n① **利于 SEO（搜索引擎优化）**：爬虫能精准识别文档层级权重，提升检索排名；\n② **提升无障碍访问（A11y）**：便于屏幕阅读器识别地标区域，辅助视障用户导航；\n③ **增强代码可读性与可维护性**：告别“div 嵌套地狱”，团队协作结构一目了然。\n\n(3) 表单原生验证属性与校验机制：\n- `required`：必填校验，值为空时禁止提交表单；\n- `minlength=\"6\"`：限制输入字符的最小长度；\n- `pattern=\"^[A-Za-z0-9]{4,12}$\"`：按指定正则表达式校验输入格式；\n- `type=\"email\"`：自动校验输入是否符合 `用户名@域名` 邮箱格式。\n- **校验触发机制**：点击提交触发 `submit` 前，浏览器自动执行约束验证；若任一控件未通过，自动拦截提交、聚焦首个非法控件并弹出原生提示气泡（可配合 CSS `:valid` / `:invalid` 伪类或 JS `form.checkValidity()` 定制交互，在 `<form novalidate>` 下可关闭原生气泡）。\n```html\n<form action=\"/register\" method=\"post\">\n  \u003c!-- 必填且自动校验邮箱格式 -->\n  <input type=\"email\" name=\"email\" required />\n  \u003c!-- 必填、最少6位且匹配字母数字正则 -->\n  <input type=\"password\" name=\"pwd\"\n         required minlength=\"6\"\n         pattern=\"^[A-Za-z0-9]{6,16}$\" />\n  <button type=\"submit\">立即注册</button>\n</form>\n```",
-      "partialSample": "1.header/nav/main/article/aside/footer；2.利SEO、无障碍、易维护；3.required/minlength/pattern/email提交前自动拦(:invalid)",
+      "partialSample": "1. 六大语义化标签职责：<header> 为页眉、<nav> 为导航栏、<main> 为唯一主体区、<article> 为独立文章内容块、<aside> 为侧边附属栏、<footer> 为页脚。\n2. 语义化三大优势：\n  ① 有利于搜索引擎优化（SEO）；\n  ② 提升屏幕阅读器无障碍访问体验；\n  ③ 增强代码可读性与可维护性。\n3. 原生表单验证与拦截：required 必填、minlength 限最短长度、pattern 匹配正则、type=\"email\" 校验邮箱；提交前浏览器会自动拦截非法输入，可配合 :invalid 伪类或 checkValidity() 提示（如 <input type=\"email\" required>）。",
       "techTokens": [
         "<header>",
         "<nav>",
@@ -24269,7 +24282,7 @@ window.SUBJECT_WEB = {
       "category": "CSS盒模型与清浮动",
       "stem": "结合 CSS 盒模型与浮动布局原理回答下列问题：\n(1) 对比标准盒模型（`box-sizing: content-box`）与怪异/IE 盒模型（`box-sizing: border-box`）的宽度计算差异；若某元素设置 `width: 200px; padding: 20px; border: 5px solid #333; margin: 10px`，分别计算两种模式下元素可见框宽度与外部布局总占宽；\n(2) 解释子元素设置 `float: left` 后未设高度的父容器发生“高度塌陷”的原因；\n(3) 写出基于 BFC 与 `.clearfix::after` 伪元素的两种主流清除浮动方案代码。",
       "standardAnswer": "(1) 标准盒模型与 IE/怪异盒模型宽度计算差异：\n- **标准盒模型（`box-sizing: content-box`，默认值）**：CSS `width` 仅指内容区（content）宽度。\n  - 元素可见框宽度 = `200 + 20×2 + 5×2 = 250px`；\n  - 含外边距布局总占宽 = `250 + 10×2 = 270px`。\n- **怪异/IE 盒模型（`box-sizing: border-box`）**：CSS `width` 已包含 `content + padding + border`（此时内容区宽度被内缩为 `200 - 40 - 10 = 150px`）。\n  - 元素可见框宽度 = `200px`；\n  - 含外边距布局总占宽 = `200 + 10×2 = 220px`。\n\n(2) 父容器高度塌陷原因：\n子元素设置 `float: left/right` 后会**脱离普通文档流**（半脱离），未显式指定 `height` 的块级父容器在计算自身高度时无法感知浮动子元素的高度，导致父容器高度塌陷（计算高度坍缩为 `0`），进而使后续标准流兄弟元素向上错位重叠。\n\n(3) 两种主流清除浮动 CSS 方案：\n```css\n/* 方案一：触发父容器 BFC（推荐无副作用的 flow-root） */\n.parent-bfc {\n  display: flow-root; /* 或 overflow: hidden; */\n}\n\n/* 方案二：经典 .clearfix 伪元素闭合浮动（无溢出裁剪风险） */\n.clearfix::after {\n  content: \"\";\n  display: block;\n  clear: both;\n  height: 0;\n  visibility: hidden;\n}\n```",
-      "partialSample": "1.content-box(250/270)vs border-box(200/220)；2.float脱离文档流塌陷；3.BFC(flow-root)或::after{content:\"\";display:block;clear:both}",
+      "partialSample": "1. 盒模型差异与计算：\n  ① content-box 的 width 仅指内容区，算得可见宽 250px、外部总占宽 270px；\n  ② border-box 的 width 含内边距与边框，算得可见宽 200px、外部总占宽 220px。\n2. 高度塌陷原因：子元素设置 float 后脱离标准文档流，未设高度的父容器无法感知其高度而发生塌陷。\n3. 清除浮动方案：\n  ① 触发 BFC：给父容器设 display: flow-root（或 overflow: hidden）；\n  ② 伪元素闭合：.clearfix::after { content: \"\"; display: block; clear: both; }。",
       "techTokens": [
         "content-box",
         "border-box",
@@ -24325,7 +24338,7 @@ window.SUBJECT_WEB = {
       "category": "CSS优先级与层叠",
       "stem": "详述 CSS 选择器优先级（Specificity）权重计算与层叠判定规则：\n(1) 按优先级从高到低列出完整层级（涵盖 `!important`、行内样式、ID、类/伪类/属性、标签/伪元素、通配符 `*` 与继承样式）及四元组 `(a, b, c, d)` 计分规则；\n(2) 说明关系组合符（空格、`>`、`+`、`~`）与否定伪类 `:not()` 对权重的影响；\n(3) 计算并比较 `#nav .item a:hover` 与 `#nav ul li.active a` 的权重高低；若 `.menu .link` 与 `nav [data-link]:hover` 同时作用于同一 `<a>` 元素，说明最终谁生效及原因。",
       "standardAnswer": "(1) CSS 优先级从高到低层级与四元组 `(a, b, c, d)` 规则：\n1. **`!important` 声明**：凌驾于一切选择器权重之上（最高优先级）；\n2. **行内样式 `style=\"...\"`**：记为 `(1, 0, 0, 0)`；\n3. **ID 选择器（如 `#app`）**：每出现 1 个，`b` 位加 1，记 `(0, 1, 0, 0)`；\n4. **类 `.cls`、伪类 `:hover`、属性选择器 `[type]`**：每出现 1 个，`c` 位加 1，记 `(0, 0, 1, 0)`；\n5. **标签选择器 `div`、伪元素 `::before`/`::after`**：每出现 1 个，`d` 位加 1，记 `(0, 0, 0, 1)`；\n6. **通配符 `*`**：权重为 `(0, 0, 0, 0)`，不增加任何位数；\n7. **继承样式**：无自身直接匹配权重（低于通配符 `*` 的直接命中）。\n*注：四元组从左至右逐位比较（`a → b → c → d`），低位数量再多也不会向高位十进制进位！*\n\n(2) 组合符与 `:not()` 权重规则：\n- 后代空格、子代 `>`、相邻兄弟 `+`、通用兄弟 `~` 等组合符权重均为 `0`；\n- `:not(X)` 伪类本身不计权重，括号内参数 `X` 按其实际选择器类型正常计分。\n\n(3) 实例计算与同权重层叠判定：\n- `#nav .item a:hover`：含 1 个 ID（`#nav`）、2 个类/伪类（`.item`、`:hover`）、1 个标签（`a`），权重为 **`(0, 1, 2, 1)`**；\n- `#nav ul li.active a`：含 1 个 ID（`#nav`）、1 个类（`.active`）、3 个标签（`ul, li, a`），权重为 **`(0, 1, 1, 3)`**；\n- 比较 `c` 位 `2 > 1`，故 **`#nav .item a:hover` 优先级更高**。\n- 对比 `.menu .link` `(0, 0, 2, 0)` 与 `nav [data-link]:hover` `(0, 0, 2, 1)`：后者多了标签 `nav`（`d` 位 `1 > 0`），故 **`nav [data-link]:hover` 优先**；若去掉 `nav` 变为 `[data-link]:hover` `(0, 0, 2, 0)`，则两者权重完全相等，按 **CSS 层叠“后声明覆盖前声明（就近覆盖）”** 原则，样式表中书写在后面的规则最终生效。\n```css\n/* 权重均为 (0, 0, 2, 0) 时，后声明者胜出 */\n.menu .link { color: #2563eb; }\n[data-link]:hover { color: #dc2626; } /* 同权重后写生效 */\n```",
-      "partialSample": "1.!important>行内>ID>类/伪类>标签>通配>继承；2.四元组不进位(:not算内部)(0,1,2,1)>(0,1,1,3)；3.同权后写覆盖",
+      "partialSample": "1. 优先级层级与四元组：从高到低为 !important > 行内样式 > ID 选择器 > 类/伪类/属性选择器 > 标签/伪元素选择器 > 通配符 * > 继承样式；按 (a, b, c, d) 逐位比较且绝不进位。\n2. 组合符与 :not() 规则：关系组合符（空格、>、+、~）不增加权重，否定伪类 :not() 本身不计权、仅计括号内选择器的权重。\n3. 实例权重与层叠判定：\n  ① #nav .item a:hover 为 (0, 1, 2, 1)，高于 #nav ul li.active a 的 (0, 1, 1, 3)；\n  ② .menu .link 为 (0, 0, 2, 0)，低于 nav [data-link]:hover 的 (0, 0, 2, 1)（若同权重则按书写先后由后声明的规则覆盖生效）。",
       "techTokens": [
         "!important",
         ":hover",
@@ -24380,7 +24393,7 @@ window.SUBJECT_WEB = {
       "category": "弹性与网格布局居中",
       "stem": "对比 CSS3 现代布局体系并完成居中方案编写：\n(1) 从布局维度、核心容器属性与适用场景对比 Flexbox 弹性布局与 CSS Grid 网格布局；\n(2) 已知父容器 `<div class=\"parent\"><div class=\"box\">内容</div></div>`（父容器有固定高度，`.box` 宽高未知），写出 3 种令 `.box` 在父容器内**水平垂直同时居中**的主流 CSS 方案。",
       "standardAnswer": "(1) Flexbox 与 CSS Grid 核心体系对比：\n- **布局维度与定位**：\n  - **Flexbox（一维布局）**：每次重点沿单根轴线（水平主轴或垂直主轴）分配空间与对齐项目，适合内容驱动型组件；\n  - **Grid（二维布局）**：同时划分“行（row）与列（column）”二维网格轨道，适合布局驱动型整体页面骨架。\n- **核心属性体系**：\n  - Flex 容器：`display: flex`、`flex-direction`（主轴方向）、`flex-wrap`（换行）、`justify-content`（主轴对齐）、`align-items`（交叉轴对齐）；项目属性 `flex: 1`（`flex-grow / flex-shrink / flex-basis` 简写）。\n  - Grid 容器：`display: grid`、`grid-template-columns` / `grid-template-rows`（轨道划分，支持 `fr` 弹性份数与 `repeat()`）、`gap`（行列间距）、`grid-template-areas`；项目属性 `grid-column` / `grid-row`（跨轨合并）。\n- **典型分工**：导航条、按钮组、单行自适应工具栏优先用 **Flex**；多列等宽响应式卡片墙、仪表盘整体大布局优先用 **Grid**（两者常嵌套配合）。\n\n(2) 未知宽高子盒子水平垂直居中的 3 种主流方案：\n```css\n/* 方案一：Flexbox 主轴 + 交叉轴双居中（最通用） */\n.parent {\n  display: flex;\n  justify-content: center;\n  align-items: center;\n}\n\n/* 方案二：CSS Grid 单属性极简居中 */\n.parent {\n  display: grid;\n  place-items: center; /* align-items + justify-items */\n}\n\n/* 方案三：子绝父相 + transform 位移自身宽高 50% */\n.parent {\n  position: relative;\n}\n.box {\n  position: absolute;\n  top: 50%;\n  left: 50%;\n  transform: translate(-50%, -50%);\n}\n```",
-      "partialSample": "1.Flex一维，Grid二维；2.居中：①flex双center ②grid place-items:center ③absolute+50%+translate(-50%,-50%)",
+      "partialSample": "1. Flexbox 与 Grid 对比：\n  ① Flexbox 是一维弹性布局（用 justify-content、align-items 对齐），适合单行或单列局部组件；\n  ② Grid 是二维网格布局（用 grid-template-columns 等划分行列），适合页面整体二维骨架。\n2. 三种水平垂直居中方案：\n  ① Flex 方案：父容器设 display: flex; justify-content: center; align-items: center；\n  ② Grid 方案：父容器设 display: grid; place-items: center；\n  ③ 定位平移方案：子元素设 position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%)。",
       "techTokens": [
         "display: flex",
         "justify-content",
@@ -24439,7 +24452,7 @@ window.SUBJECT_WEB = {
       "category": "JS数据类型与判等",
       "stem": "系统阐述 JavaScript 数据类型体系、类型检测与相等性判定规则：\n(1) 列出 JS 原始（基本）类型与引用类型，并说明两者在内存存储及变量赋值拷贝上的本质差异；\n(2) 对比 `typeof`、`instanceof` 与 `Object.prototype.toString.call()` 三种类型检测手段的优缺点；\n(3) 对比宽松相等 `==` 与严格相等 `===` 的判定规则，并给出典型陷阱示例。",
       "standardAnswer": "(1) 数据类型分类与内存拷贝差异：\n- **原始（基本）数据类型（7 种）**：`number`、`string`、`boolean`、`undefined`、`null`、`symbol`、`bigint`。按值直接存储在**栈内存**，变量赋值时复制独立的值副本，互不影响。\n- **引用数据类型（`object` 统称）**：含普通对象 `Object`、数组 `Array`、函数 `Function`、`Date`、`RegExp` 等。实体存于**堆内存**，栈中仅保存堆内存引用地址；直接赋值只复制地址指针，多变量共享同一对象（修改属性会相互影响）。\n\n(2) 三大类型检测手段对比：\n- **`typeof`**：能精准识别除 `null` 外的原始类型及函数（`typeof fn === 'function'`）；**局限**：历史 Bug 导致 `typeof null === 'object'`，且无法区分数组、正则与普通对象（均返回 `'object'`）。\n- **`instanceof`**：通过检查右侧构造函数的 `prototype` 是否在左侧对象的原型链上来判断具体引用类型（如 `[] instanceof Array` 为 `true`）；**局限**：不能检测基本类型字面量，且跨 `iframe` 多全局环境会失效。\n- **`Object.prototype.toString.call(val)`**：读取内部标签返回 `\"[object Type]\"`（如 `\"[object Null]\"`、`\"[object Array]\"`），是跨环境精准识别**所有原始与引用类型**的终极通用方案（判断数组亦可直接用 `Array.isArray()`）。\n\n(3) `==` 与 `===` 判等规则差异：\n- **宽松相等 `==`**：若两侧类型不同会先执行**隐式类型转换**再比较（如 `null == undefined` 为 `true`；布尔与字符串转数值导致 `0 == ''`、`false == '0'` 均为 `true`），极易引发隐蔽逻辑漏洞。\n- **严格相等 `===`**：**不进行任何类型转换**，先比类型后比值，类型不同直接返回 `false`（注意特殊边界：`NaN === NaN` 为 `false`，`+0 === -0` 为 `true`；ES6 `Object.is(NaN, NaN)` 返回 `true`）。\n```javascript\nconsole.log(typeof null); // 'object' (历史遗留陷阱)\nconsole.log(Object.prototype.toString.call([]));\n// 输出: '[object Array]'\nconsole.log(0 == '');  // true  (隐式转数字 0 == 0)\nconsole.log(0 === ''); // false (number !== string)\n```",
-      "partialSample": "1.7原始存栈，引用存堆；2.typeof null为object，用instanceof/Object.prototype.toString.call；3.==隐式转换，===严等(NaN)",
+      "partialSample": "1. 类型体系与内存差异：number、string、boolean、undefined、null、symbol、bigint 共 7 种原始类型按值存于栈内存；Object 等引用类型实体存于堆内存、栈中仅存地址指针。\n2. 三种类型检测对比：\n  ① typeof 测原始类型与函数便捷，但 typeof null 会误判为 'object' 且无法区分数组；\n  ② instanceof 基于原型链检测对象实例；\n  ③ Object.prototype.toString.call() 可精准识别所有内置类型。\n3. 相等判定规则：== 比较前会做隐式类型转换易生陷阱，=== 不做转换要求类型与值严格相等（注意特例 NaN === NaN 为 false）。",
       "techTokens": [
         "typeof",
         "instanceof",
@@ -24494,7 +24507,7 @@ window.SUBJECT_WEB = {
       "category": "块作用域与this",
       "stem": "深入对比 ES6 变量声明机制与箭头函数特性：\n(1) 从作用域范围、变量提升（Hoisting）、暂时性死区（TDZ）、重复声明及全局对象挂载方面对比 `var` 与 `let` / `const`（并说明为何 `const` 声明的对象仍能修改内部属性）；\n(2) 对比普通函数与 ES6 箭头函数在 `this` 绑定机制上的核心差异，并列出箭头函数的三大使用限制。",
       "standardAnswer": "(1) `var` 与 ES6 `let` / `const` 核心差异：\n- **作用域范围**：`var` 仅具函数作用域或全局作用域（会穿透 `if`/`for` 花括号）；`let` 与 `const` 具有**块级作用域**（严格限制在 `{}` 内）。\n- **变量提升与暂时性死区（TDZ）**：`var` 存在变量提升并自动初始化为 `undefined`，声明前访问不报错；`let`/`const` 虽被词法环境感知但**未初始化**，从块顶部到声明语句前形成**暂时性死区（TDZ）**，提前访问直接抛出 `ReferenceError`。\n- **重复声明与全局挂载**：同一作用域内 `var` 允许重复声明且全局声明会挂载到 `window`；`let`/`const` 禁止重复声明，也不会挂载到 `window`。\n- **`const` 常量本质**：声明时必须初始化，锁死的是**栈内存中的变量值或引用地址不可变**；若 `const obj = {}` 保存的是对象引用，只要不更换 `obj` 指向的地址，修改堆内存中对象的属性（如 `obj.a = 1`）完全合法（若需彻底冻结属性需用 `Object.freeze(obj)`）。\n\n(2) 普通函数与箭头函数 `this` 绑定差异及使用限制：\n- **普通函数（动态 `this`）**：`this` 在**函数被调用时**动态决定——独立调用指向 `window`（严格模式为 `undefined`），`obj.fn()` 指向 `obj`，`call/apply/bind` 显式指定，`new Fn()` 指向新实例。\n- **箭头函数（词法静态 `this`）**：箭头函数**没有自己的 `this` 绑定**，其内部 `this` 在**函数定义时**静态捕获并永久继承外层最近非箭头函数作用域的 `this`。\n- **箭头函数三大使用限制**：\n  ① 不能作为构造函数使用 `new` 调用（无 `prototype` 属性，调用即抛 `TypeError`）；\n  ② 没有自身的 `arguments` 伪数组对象（需改用剩余参数 `...args`）；\n  ③ `call()`、`apply()`、`bind()` 无法改变箭头函数的 `this` 指向（故不宜用作依赖动态 `this` 的对象方法或 DOM 事件回调）。\n```javascript\nconst timer = {\n  count: 0,\n  start() {\n    // 箭头函数静态继承 start() 的 this (即 timer 实例)\n    setTimeout(() => {\n      this.count++;\n    }, 100);\n  }\n};\n```",
-      "partialSample": "1.let/const块级作用域有TDZ，const锁引用地址；2.箭头函数静态继承词法this，禁new/arguments/call",
+      "partialSample": "1. 变量声明机制对比：let 与 const 具有块级作用域且存在暂时性死区（TDZ，声明前访问抛 ReferenceError），禁止重复声明且不挂载到 window；const 锁死的是栈内存引用地址，因此对象内部属性仍可修改。\n2. 箭头函数 this 与限制：\n  ① this 差异：普通函数在调用时动态绑定 this，箭头函数没有自己的 this，在定义时静态继承外层词法 this；\n  ② 三大限制：不能用 new 作构造函数、没有 arguments 对象、不能用 call/apply/bind 改变 this。",
       "techTokens": [
         "let",
         "const",
@@ -24552,7 +24565,7 @@ window.SUBJECT_WEB = {
       "category": "本地存储与模块化",
       "stem": "综合对比浏览器客户端存储方案与 JavaScript 模块化规范：\n(1) 从存储容量、生命周期、标签页共享作用域及是否随 HTTP 请求自动发送四个维度对比 `localStorage`、`sessionStorage` 与 `Cookie`，并写出 `localStorage` 存取 JS 对象的标准代码；\n(2) 从导入导出语法、加载解析时机及导出值机制对比 CommonJS 与 ES6 Module（ESM）。",
       "standardAnswer": "(1) `localStorage`、`sessionStorage` 与 `Cookie` 四维全面对比：\n- **存储容量**：`Cookie` 极小（约 `4KB`）；`localStorage` 与 `sessionStorage` 均约 `5MB`。\n- **生命周期**：`localStorage` **永久持久化保存**（除非代码调用 `removeItem`/`clear` 或用户手动清除）；`sessionStorage` 仅在**当前会话窗口有效**，关闭当前标签页或浏览器即自动销毁；`Cookie` 默认随浏览器关闭失效，设 `Expires`/`Max-Age` 后按过期时间存活。\n- **作用域范围**：`localStorage` 与 `Cookie` 在**同源（协议+域名+端口相同）所有标签页间共享**；`sessionStorage` 既要求同源，又**严格隔离在当前独立标签页**内。\n- **HTTP 通信开销**：`Cookie` 每次同源 HTTP 请求都会自动附带在 `Cookie` 请求头中发往服务端；Web Storage 纯存于本地客户端，**绝不随 HTTP 请求自动发送**。\n```javascript\n// Web Storage 只能存字符串，对象须配 JSON 序列化\nconst profile = { id: 101, theme: 'dark' };\nlocalStorage.setItem('profile', JSON.stringify(profile));\nconst saved = JSON.parse(\n  localStorage.getItem('profile') || 'null'\n);\n```\n\n(2) CommonJS 与 ES6 Module（ESM）模块化核心差异：\n- **语法关键字**：CommonJS 使用 `module.exports` / `exports` 导出、`require()` 导入；ESM 使用 `export` / `export default` 导出、`import ... from` 导入（浏览器 `<script type=\"module\">` 原生支持）。\n- **加载与分析时机**：CommonJS 是**运行时动态同步加载**；ESM 是**编译时静态解析**，便于打包工具做 Tree-Shaking 无用代码摇树优化。\n- **导出值机制**：CommonJS 导出的是**值的浅拷贝**（一旦导出，模块内部改写基本类型变量不影响外部已读值）；ESM 导出的是**值的动态只读引用（Live Binding）**，模块内部更新变量会实时同步反映到导入方。",
-      "partialSample": "1.Cookie(4KB随HTTP发)vs localStorage/sessionStorage(5MB本地JSON)；2.CJS(require运行时拷贝)vs ESM(import编译时静态引用)",
+      "partialSample": "1. 客户端存储对比与代码：\n  ① 四维差异：Cookie 约 4KB 且每次随 HTTP 请求自动发送；localStorage 与 sessionStorage 约 5MB 仅存本地（前者同源永久共享，后者仅当前标签页有效）；\n  ② 对象存取：用 localStorage.setItem('k', JSON.stringify(obj)) 与 JSON.parse(localStorage.getItem('k'))。\n2. 模块化规范对比：CommonJS 用 module.exports 和 require，属运行时动态加载、导出值的拷贝；ESM 用 export 和 import，属编译时静态分析、导出值的动态只读引用。",
       "techTokens": [
         "localStorage",
         "sessionStorage",
@@ -24610,7 +24623,7 @@ window.SUBJECT_WEB = {
       "category": "响应式导航与网格",
       "stem": "【HTML5 + CSS3 响应式导航与三列卡片网格编写】请编写完整的 HTML5 结构与 CSS3 样式代码，实现课程门户首页核心布局：\n(1) 使用语义化标签 `<header>`（左侧站点名 `.logo` + 右侧 `<nav>` 导航链接组）与 `<main>`（含 `.card-grid` 容器及 3 张 `<article class=\"card\">` 课程卡片）；\n(2) 使用 Flexbox 实现顶部 `<header>` 左右两端对齐与垂直居中，导航项水平间距均匀；\n(3) 使用 CSS Grid 实现 `.card-grid` 在桌面端呈 **3 列等宽网格**（间距 `20px`），通过 `@media (max-width: 768px)` 在移动端自动切换为 **1 列布局**，并为 `.card:hover` 添加平滑上浮阴影过渡动效。",
       "standardAnswer": "**核心实现思路**：\n- 结构层采用 `<header>`、`<nav>`、`<main>`、`<article>` 语义化骨架；\n- 导航栏一维水平排版采用 `display: flex` + `justify-content: space-between`；\n- 卡片区二维网格采用 `display: grid` + `repeat(3, 1fr)`，在常态 `.card` 声明 `transition` 配合 `:hover` 上浮，并在 `@media` `768px` 断点改单列 `1fr`。\n\n```html\n<!DOCTYPE html>\n<html lang=\"zh-CN\">\n<head>\n  <meta charset=\"UTF-8\" />\n  <meta name=\"viewport\"\n        content=\"width=device-width, initial-scale=1.0\" />\n  <title>Web程序设计课程门户</title>\n  <style>\n    * { box-sizing: border-box; margin: 0; padding: 0; }\n\n    /* (2) Flexbox 顶部导航两端对齐 + 垂直居中 */\n    .site-header {\n      display: flex;\n      justify-content: space-between;\n      align-items: center;\n      padding: 16px 24px;\n      background-color: #1e293b;\n      color: #ffffff;\n    }\n    .site-nav {\n      display: flex;\n      gap: 20px;\n    }\n    .site-nav a {\n      color: #e2e8f0;\n      text-decoration: none;\n    }\n\n    /* (3) Grid 桌面端三列等宽卡片网格 + hover 平滑上浮 */\n    .main-wrap {\n      max-width: 1100px;\n      margin: 24px auto;\n      padding: 0 16px;\n    }\n    .card-grid {\n      display: grid;\n      grid-template-columns: repeat(3, 1fr);\n      gap: 20px;\n    }\n    .card {\n      padding: 20px;\n      border: 1px solid #e2e8f0;\n      border-radius: 10px;\n      background-color: #ffffff;\n      transition: transform 0.25s ease, box-shadow 0.25s ease;\n    }\n    .card:hover {\n      transform: translateY(-6px);\n      box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12);\n    }\n\n    /* 移动端断点 (<=768px) 响应式切换为单列 */\n    @media screen and (max-width: 768px) {\n      .card-grid {\n        grid-template-columns: 1fr;\n      }\n    }\n  </style>\n</head>\n<body>\n  \u003c!-- (1) HTML5 语义化头部与主内容区 -->\n  <header class=\"site-header\">\n    <strong class=\"logo\">WebCourse</strong>\n    <nav class=\"site-nav\">\n      <a href=\"#html\">HTML5</a>\n      <a href=\"#css\">CSS3</a>\n      <a href=\"#js\">JavaScript</a>\n    </nav>\n  </header>\n\n  <main class=\"main-wrap\">\n    <section class=\"card-grid\">\n      <article class=\"card\">\n        <h3>语义化结构</h3>\n        <p>掌握 HTML5 标准文档骨架与表单验证。</p>\n      </article>\n      <article class=\"card\">\n        <h3>现代弹性网格</h3>\n        <p>熟练组合 Flexbox 与 CSS Grid 响应式排版。</p>\n      </article>\n      <article class=\"card\">\n        <h3>DOM 与异步交互</h3>\n        <p>精通事件委托、ES6 模块化与异步请求。</p>\n      </article>\n    </section>\n  </main>\n</body>\n</html>\n```",
-      "partialSample": "1.<header>/<nav>/<main>/<article>；2.flex+space-between；3.grid repeat(3,1fr)；4.@media 768px改1fr与:hover transition+transform",
+      "partialSample": "1. 语义化 HTML 结构：顶部用 <header> 包裹站点名与 <nav> 导航链接，主体用 <main> 包裹网格容器及 3 张 <article class=\"card\"> 课程卡片。\n2. Flexbox 顶部导航：对 header 设置 display: flex; justify-content: space-between; align-items: center 实现左右两端对齐与垂直居中。\n3. Grid 响应式网格与动效：容器设 display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px；卡片配 transition 并在 :hover 时用 transform 上浮，通过 @media (max-width: 768px) 改为 grid-template-columns: 1fr 单列布局。",
       "techTokens": [
         "<header>",
         "<nav>",
@@ -24669,7 +24682,7 @@ window.SUBJECT_WEB = {
       "category": "DOM事件流与委托",
       "stem": "【DOM 事件流与事件委托实战编程】已知页面存在动态待办列表 `<ul id=\"todo-list\">`，其中每个 `<li class=\"todo-item\">` 内包含文本 `<span class=\"todo-text\">任务名</span>` 与删除按钮 `<button type=\"button\" class=\"del-btn\">删除</button>`：\n(1) 利用**事件冒泡与事件委托**，仅在父元素 `#todo-list` 上绑定**一个** `click` 事件监听器：点击 `.del-btn` 时移除其所在的 `<li>` 节点；点击 `.todo-text` 时切换所属 `<li>` 的 `done` 完成状态类名（确保后续动态新增的 `<li>` 无需重新绑定也能生效）；\n(2) 说明事件对象中 `e.target` 与 `e.currentTarget` 的指向区别；\n(3) 对比 `e.preventDefault()` 与 `e.stopPropagation()` 的职责差异。",
       "standardAnswer": "(1) 基于事件委托的待办列表交互完整实现：\n```javascript\nconst todoList = document.getElementById('todo-list');\n\n// 仅在父容器 ul 上绑定 1 个监听器（利用事件冒泡统一代理）\ntodoList.addEventListener('click', (e) => {\n  // 向上匹配实际触发源所在的按钮或文本及所属 li\n  const delBtn = e.target.closest('.del-btn');\n  if (delBtn && todoList.contains(delBtn)) {\n    const li = delBtn.closest('.todo-item');\n    if (li) li.remove(); // 移除对应待办项\n    return;\n  }\n\n  const textEl = e.target.closest('.todo-text');\n  if (textEl && todoList.contains(textEl)) {\n    const li = textEl.closest('.todo-item');\n    // 切换完成样式类名 done\n    if (li) li.classList.toggle('done');\n  }\n});\n\n// 附：动态新增待办项（无需重复绑定事件即可自动拥有交互）\nfunction addTodoItem(title) {\n  const li = document.createElement('li');\n  li.className = 'todo-item';\n  const span = document.createElement('span');\n  span.className = 'todo-text';\n  span.textContent = title; // 防 XSS 注入\n  const btn = document.createElement('button');\n  btn.type = 'button';\n  btn.className = 'del-btn';\n  btn.textContent = '删除';\n  li.append(span, btn);\n  todoList.appendChild(li);\n}\n```\n\n(2) `e.target` 与 `e.currentTarget` 指向区别：\n- **`e.target`**：指向**真正触发事件的最内层具体元素**（如用户实际点击的 `<button class=\"del-btn\">` 或 `<span>`）；\n- **`e.currentTarget`**：始终指向**当前绑定该事件监听器的元素**（本例中恒为父容器 `<ul id=\"todo-list\">`，普通函数回调中与 `this` 一致）。\n\n(3) `e.preventDefault()` 与 `e.stopPropagation()` 职责差异：\n- **`e.preventDefault()`**：取消浏览器的**默认行为**（如阻止 `<a>` 标签跳转、阻止 `<form>` 表单默认刷新提交），但**不会阻止**事件继续冒泡；\n- **`e.stopPropagation()`**：阻断事件在 DOM 树中的**继续传播**（阻止继续向上冒泡或向下捕获），但**不会取消**元素的浏览器默认行为。",
-      "partialSample": "1.#todo-list绑addEventListener('click')委托；2.e.target删li或classList.toggle('done')；3.target触发vs currentTarget绑定；4.preventDefault禁默认，stopPropagation阻冒泡",
+      "partialSample": "1. 事件委托交互实现：\n  ① 仅在父容器上调用 document.getElementById('todo-list').addEventListener('click', ...) 统一代理点击事件；\n  ② 通过 e.target 判断触发源，点击 .del-btn 时调用 li.remove() 删除节点，点击 .todo-text 时调用 li.classList.toggle('done') 切换状态。\n2. 事件对象属性区别：e.target 指向实际触发事件的最深层子元素，而 e.currentTarget 始终指向绑定监听器的父容器。\n3. 事件方法职责差异：e.preventDefault() 用于取消浏览器默认行为，e.stopPropagation() 用于阻止事件继续向上冒泡传播。",
       "techTokens": [
         "addEventListener",
         "e.target",
@@ -24727,7 +24740,7 @@ window.SUBJECT_WEB = {
       "category": "表单校验与防提交",
       "stem": "【表单前端综合校验与防默认提交交互编程】现有用户注册表单 `<form id=\"reg-form\">`，内含邮箱输入框 `#email`、密码框 `#password`、确认密码框 `#confirm-pwd` 及提示区 `<p id=\"msg\"></p>`。请编写完整的 JavaScript 交互脚本：\n(1) 监听表单的 `submit` 事件并拦截浏览器默认刷新跳转；\n(2) 读取各输入值并去除首尾空白（密码保留原值或按需校验），依次完成三项校验：① 邮箱格式合法；② 密码长度不少于 8 位且**同时包含英文字母与数字**；③ 确认密码与密码完全一致；若任一校验失败，在 `#msg` 中输出具体错误原因并中止后续流程；\n(3) 全部校验通过后，在 `#msg` 显示成功提示，并组装 `{ email, password, createdAt }` 用户注册数据对象输出至控制台。",
       "standardAnswer": "**核心实现思路**：\n- 在 `<form>` 上监听 `submit` 事件（兼容按钮点击与回车提交），首行调 `e.preventDefault()` 阻断页面默认刷新；\n- 对邮箱使用 `.trim()` 去空白后做正则 `.test()` 校验，对密码分别校验长度 `>= 8`、含字母 `/[A-Za-z]/`、含数字 `/\\d/` 及两次输入严格全等 `===`；\n- 使用 `textContent` 安全渲染提示文本（防 XSS），全部通过后组装 `{ email, password, createdAt }` 对象。\n\n```javascript\nconst regForm = document.getElementById('reg-form');\nconst emailInput = document.getElementById('email');\nconst pwdInput = document.getElementById('password');\nconst confirmInput = document.getElementById('confirm-pwd');\nconst msgEl = document.getElementById('msg');\n\n// 统一封装提示信息渲染辅助函数\nfunction showFeedback(text, isError = true) {\n  msgEl.textContent = text;\n  msgEl.style.color = isError ? '#dc2626' : '#16a34a';\n}\n\n// (1) 监听表单 submit 事件并阻止默认刷新提交\nregForm.addEventListener('submit', (e) => {\n  e.preventDefault();\n\n  const email = emailInput.value.trim();\n  const password = pwdInput.value;\n  const confirmPwd = confirmInput.value;\n\n  // (2) 逐项前端规则校验\n  // ① 校验标准邮箱格式\n  const emailReg = /^[\\w.-]+@[\\w.-]+\\.[A-Za-z]{2,}$/;\n  if (!emailReg.test(email)) {\n    showFeedback('请输入合法的电子邮箱地址！');\n    emailInput.focus();\n    return;\n  }\n\n  // ② 校验密码：至少 8 位，且同时包含字母与数字\n  const hasLetter = /[A-Za-z]/.test(password);\n  const hasDigit = /\\d/.test(password);\n  if (password.length < 8 || !hasLetter || !hasDigit) {\n    showFeedback('密码须至少 8 位且同时包含字母与数字！');\n    pwdInput.focus();\n    return;\n  }\n\n  // ③ 校验两次密码输入是否严格一致\n  if (password !== confirmPwd) {\n    showFeedback('两次输入的密码不一致，请重新核对！');\n    confirmInput.focus();\n    return;\n  }\n\n  // (3) 校验全部通过：组装提交载荷并给予正向反馈\n  const payload = {\n    email,\n    password,\n    createdAt: new Date().toISOString()\n  };\n  console.log('注册校验通过，待提交数据：', payload);\n  showFeedback('注册校验通过！正在提交数据...', false);\n});\n```",
-      "partialSample": "1.submit调preventDefault()；2.value.trim+正则.test验邮箱；3.密码>=8含字母数字且!==比对；4.textContent提示",
+      "partialSample": "1. 拦截默认提交：在表单上调用 addEventListener('submit', ...) 监听提交，首行执行 e.preventDefault() 阻止页面默认刷新。\n2. 三项输入校验：\n  ① 读取邮箱 .value.trim() 去空白，用含 @ 的正则表达式调用 .test() 验邮箱格式；\n  ② 校验密码 length < 8 或缺少字母与数字时拦截，并用 !== confirm 严格比对两次密码一致（失败时用 #msg 的 textContent 报错并 return）。\n3. 通过提示与输出：校验全部通过后用 textContent 显示成功提示，并组装 { email, password, createdAt } 对象输出至控制台。",
       "techTokens": [
         "addEventListener",
         "submit",
@@ -24786,7 +24799,7 @@ window.SUBJECT_WEB = {
       "category": "原型链与类继承",
       "stem": "【JavaScript 原型链与 ES6 Class 继承编程】请按面向对象规范完成类设计与原型链解析：\n(1) 使用 ES6 `class` 定义基类 `User`，在 `constructor(name, role = 'student')` 中初始化实例属性，并定义原型方法 `getInfo()` 返回 `\"用户: 姓名 (角色)\"`；\n(2) 使用 `extends` 定义子类 `Admin` 继承 `User`，在 `constructor(name, permissions = [])` 中调用 `super(name, 'admin')` 继承父类属性并初始化 `this.permissions`，重写 `getInfo()` 通过 `super.getInfo()` 复用父类结果并拼接权限列表；\n(3) 实例化 `const admin = new Admin('Alice', ['audit', 'publish'])`，用严格等式阐明 `prototype`、`__proto__`（`Object.getPrototypeOf`）与 `constructor` 三者的指向关系及原型链查找路径。",
       "standardAnswer": "(1)(2) ES6 `class` 基类 `User` 与子类 `Admin` 继承完整代码：\n```javascript\n// (1) 定义基类 User\nclass User {\n  constructor(name, role = 'student') {\n    this.name = name;\n    this.role = role;\n  }\n\n  // 定义在 User.prototype 上的共享原型方法\n  getInfo() {\n    return `用户: ${this.name} (${this.role})`;\n  }\n}\n\n// (2) 定义子类 Admin 继承自 User\nclass Admin extends User {\n  constructor(name, permissions = []) {\n    // 必须先调用 super() 初始化父类实例上下文，才能访问 this\n    super(name, 'admin');\n    this.permissions = permissions;\n  }\n\n  // 重写原型方法并借助 super.getInfo() 复用父类逻辑\n  getInfo() {\n    const base = super.getInfo();\n    return `${base} | 权限: ${this.permissions.join(', ')}`;\n  }\n}\n\nconst admin = new Admin('Alice', ['audit', 'publish']);\nconsole.log(admin.getInfo());\n// 输出: 用户: Alice (admin) | 权限: audit, publish\n```\n\n(3) `prototype`、`__proto__`（`Object.getPrototypeOf`）与 `constructor` 指向关系：\n- **显式原型与构造器互指**：每个类（构造函数）拥有 `prototype` 属性，其下的 `constructor` 指回类本身：\n  `Admin.prototype.constructor === Admin`（`true`），`User.prototype.constructor === User`（`true`）。\n- **实例隐式原型指向类显式原型**：实例的 `[[Prototype]]`（通过标准 `Object.getPrototypeOf(admin)` 或 `admin.__proto__` 访问）指向所属类的 `prototype`：\n  `Object.getPrototypeOf(admin) === Admin.prototype`（`true`）。\n- **子类原型继承父类原型（完整原型链）**：\n  `Object.getPrototypeOf(Admin.prototype) === User.prototype`（`true`），\n  `Object.getPrototypeOf(User.prototype) === Object.prototype`（`true`），\n  `Object.getPrototypeOf(Object.prototype) === null`（原型链终点为 `null`）。",
-      "partialSample": "1.class User配constructor/getInfo；2.Admin extends User调super()与super.getInfo()；3.__proto__指prototype至null",
+      "partialSample": "1. 定义基类 User：使用 class User 在 constructor 中初始化 name 与 role 属性，并定义 getInfo() 原型方法返回用户信息。\n2. 定义子类 Admin：使用 class Admin extends User，在 constructor 首行调用 super(name, 'admin') 继承属性，重写 getInfo() 调用 super.getInfo() 复用父类结果并拼接权限。\n3. 原型链指向关系：Admin.prototype.constructor === Admin，实例通过 Object.getPrototypeOf(admin)（即 __proto__）指向 Admin.prototype，再向上经 User.prototype、Object.prototype 直至终点 null。",
       "techTokens": [
         "class",
         "constructor",
@@ -24843,7 +24856,7 @@ window.SUBJECT_WEB = {
       "category": "异步请求与缓存降级",
       "stem": "【Promise / `async-await` 异步数据加载与 `localStorage` 缓存降级编程】请编写异步请求与离线容错函数 `loadCourseData(url)`：\n(1) 使用 `async / await` 与 `fetch(url)` 发起异步 GET 请求，检查 HTTP 响应状态 `res.ok`（若状态码非 200~299 则主动 `throw new Error`），并调用 `await res.json()` 解析返回数据；\n(2) 请求成功后，将最新 JSON 数据通过 `JSON.stringify()` 序列化存入 `localStorage`（键名为 `'course_cache'`），并返回 `{ source: 'network', data }`；\n(3) 使用 `try...catch` 捕获网络断连或 HTTP 异常：进入 `catch` 时从 `localStorage` 读取 `'course_cache'`，若存在有效缓存则通过 `JSON.parse()` 反序列化并返回 `{ source: 'cache', data }` 实现平滑降级；若无本地缓存则返回空兜底 `{ source: 'empty', data: [] }`。",
       "standardAnswer": "**核心实现思路**：\n- `fetch` 仅在断网时自动 `reject`，对 HTTP 404/500 状态仍会 `resolve`，故须显式判断 `if (!res.ok) throw new Error(...)` 主动抛错进入 `catch`；\n- 正常响应时用 `await res.json()` 解析并用 `JSON.stringify` 写入 `localStorage`；异常时从 `localStorage.getItem` 读取并用 `JSON.parse` 反序列化降级返回。\n\n```javascript\nconst CACHE_KEY = 'course_cache';\n\n/**\n * 异步加载课程数据，支持 localStorage 离线缓存平滑降级\n * @param {string} url 接口地址\n */\nasync function loadCourseData(url) {\n  try {\n    // (1) 发起 fetch 请求并校验 HTTP 2xx 成功状态\n    const res = await fetch(url);\n    if (!res.ok) {\n      throw new Error(`HTTP 请求失败，状态码: ${res.status}`);\n    }\n\n    // 注意 res.json() 返回的也是 Promise，必须加 await\n    const data = await res.json();\n\n    // (2) 序列化最新数据写入 localStorage 持久化缓存\n    localStorage.setItem(CACHE_KEY, JSON.stringify(data));\n    return { source: 'network', data };\n  } catch (err) {\n    console.warn('网络请求异常，尝试读取本地缓存降级：', err.message);\n\n    // (3) 异常降级：读取并安全反序列化 localStorage 缓存\n    const rawCache = localStorage.getItem(CACHE_KEY);\n    if (rawCache) {\n      try {\n        const cachedData = JSON.parse(rawCache);\n        return { source: 'cache', data: cachedData };\n      } catch (parseErr) {\n        // 损坏的脏缓存及时清理，防止反复解析报错\n        localStorage.removeItem(CACHE_KEY);\n      }\n    }\n\n    // 无可用缓存时返回安全空结构兜底，保障页面不白屏\n    return { source: 'empty', data: [] };\n  }\n}\n\n// 调用示例\nloadCourseData('/api/courses').then((result) => {\n  console.log(`数据来源: ${result.source}`, result.data);\n});\n```",
-      "partialSample": "1.async+try/catch调await fetch与res.json()；2.!res.ok则throw Error；3.JSON.stringify+localStorage.setItem；4.catch用localStorage.getItem+JSON.parse或[]",
+      "partialSample": "1. 异步请求与状态校验：声明 async function loadCourseData(url)，在 try 块内调用 await fetch(url)，若 !res.ok 则主动 throw new Error()，再调用 await res.json() 解析数据。\n2. 写入本地缓存：请求成功后调用 localStorage.setItem('course_cache', JSON.stringify(data)) 存入缓存并返回网络结果。\n3. 异常捕获与离线降级：在 catch 分支捕获异常并读取 localStorage.getItem('course_cache')，有缓存则用 JSON.parse() 反序列化降级返回，无缓存则返回空数组 [] 兜底。",
       "techTokens": [
         "async",
         "await",
@@ -24897,6 +24910,7 @@ window.SUBJECT_WEB = {
     }
   ]
 };
+
 </script>
   <script>
 /**
@@ -24908,6 +24922,7 @@ window.SUBJECT_BANKS = [
   window.SUBJECT_CRYPTO,
   window.SUBJECT_WEB
 ].filter(Boolean);
+
 </script>
   <script>
 /**
@@ -25231,6 +25246,7 @@ window.SUBJECT_BANKS = [
     formatRichText
   };
 })();
+
 </script>
   <script>
 /**
@@ -25608,6 +25624,7 @@ window.SUBJECT_BANKS = [
 
   window.QRCodeSVG = { toSvg, createMatrix };
 })();
+
 </script>
   <script>
 /**
@@ -26534,7 +26551,7 @@ window.SUBJECT_BANKS = [
             <span>当前字数：<strong id="short-char-count">${draftText.trim().length}</strong> 字 · 满分 <strong>${q.score.toFixed(1)}</strong> 分</span>
             <div class="sample-btns">
               <button type="button" class="mini-btn" id="btn-short-hint">${hintOpen ? "▴ 收起要点提示" : "◈ 提示采分维度"}</button>
-              <button type="button" class="mini-btn btn-mnemonic-fill" id="btn-short-sample-mid" title="一键填入高度总结极简提纲（平均约 18 个汉字，稳拿 80%+ 分）">✦ 填入极简速背版</button>
+              <button type="button" class="mini-btn btn-mnemonic-fill" id="btn-short-sample-mid" title="一键填入按设问分层、语句完整通顺的考场精简速背版（稳拿高分）">✦ 填入精简速背版</button>
               ${q.cheatTrick && q.cheatTrick.skeleton ? `<button type="button" class="mini-btn btn-cheat-fill" id="btn-short-cheat" title="一键填入考场万能偷鸡套壳代码/最短命令缩写（稳蹭 85%+ 分）">🦊 填入偷鸡套壳</button>` : ""}
               <button type="button" class="mini-btn" id="btn-short-clear">↺ 清空重默</button>
             </div>
@@ -26644,7 +26661,7 @@ window.SUBJECT_BANKS = [
     });
   }
 
-  /** 将高度总结极简提纲（如 1.破环防风暴；2.冗余备份）格式化为序号高亮、一眼入脑的 HTML */
+  /** 将按设问分层的精简速背版（1. 2. 大点对齐设问 + ① ② 缩进小点）格式化为层级清晰、一眼入脑的 HTML */
   function formatMemorySampleHtml(rawStr) {
     const escaped = String(rawStr || "")
       .replace(/&/g, "&amp;")
@@ -26652,8 +26669,8 @@ window.SUBJECT_BANKS = [
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
     return escaped
-      .replace(/(^|[；;\n]\s*)(\d+\.)/g, '$1<strong class="mem-lead">$2</strong> ')
-      .replace(/([；;])\s*/g, '$1 ');
+      .replace(/(^|[；;。\n]\s*)(\d+\.)(?!\d)\s*/g, '$1<strong class="mem-lead">$2</strong> ')
+      .replace(/([①②③④⑤⑥⑦⑧])\s*/g, '<span class="mem-sub">$1</span> ');
   }
 
   /** 构建判分反馈、采分点胶囊与标准答案卡片 */
@@ -26808,7 +26825,7 @@ window.SUBJECT_BANKS = [
         ? `
           <div class="memory-box">
             <div class="memory-box-header">
-              <span class="memory-box-title">⚡ 极简提纲速背 · 保 80%+ 分</span>
+              <span class="memory-box-title">⚡ 精简速背 · 按问分点完整句</span>
               <button type="button" class="mini-btn memory-copy-btn" id="btn-copy-mnemonic">复制背诵</button>
             </div>
             <div class="memory-box-body">${formatMemorySampleHtml(q.partialSample)}</div>
@@ -27042,7 +27059,7 @@ window.SUBJECT_BANKS = [
       copyMemBtn.onclick = async () => {
         try {
           await navigator.clipboard.writeText(q.partialSample);
-          showToast("✓ 极简提纲已复制，一眼秒背");
+          showToast("✓ 精简速背版已复制，语句通顺好拿分");
         } catch (_) {
           showToast("✓ 请长按速记卡片文字复制");
         }
@@ -27831,6 +27848,7 @@ window.SUBJECT_BANKS = [
     render();
   });
 })();
+
 </script>
   
 </body>

@@ -2004,8 +2004,10 @@ body {
   }
 
   .brand-title {
-    font-size: 22px;
-    letter-spacing: 0.8px;
+    font-size: clamp(18.5px, 5.1vw, 22px);
+    letter-spacing: 0.4px;
+    flex-shrink: 1;
+    min-width: 0;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -2029,8 +2031,8 @@ body {
   }
 
   .icon-btn {
-    padding: 5px 10px;
-    font-size: 12.5px;
+    padding: 5px 8px;
+    font-size: 12px;
     border-radius: 8px;
     min-height: 32px;
     touch-action: manipulation;
@@ -2041,10 +2043,11 @@ body {
     width: 100%;
     min-width: 0;
     max-width: 100%;
+    justify-content: flex-start;
     flex-wrap: nowrap;
     overflow-x: auto;
     gap: 6px;
-    padding-right: 16px;
+    padding-right: 12px;
     scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
   }
@@ -2754,14 +2757,16 @@ pre.code-block code {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
 }
 
 .memory-box-title {
-  font-size: 12.6px;
+  font-size: 12.4px;
   font-weight: 700;
   color: var(--accent-amber);
-  letter-spacing: 0.3px;
+  letter-spacing: 0.2px;
+  white-space: nowrap;
+  min-width: 0;
 }
 
 .memory-copy-btn {
@@ -2791,10 +2796,10 @@ pre.code-block code {
 }
 
 .memory-box-body {
-  font-size: 15px;
-  font-weight: 600;
+  font-size: 14.6px;
+  font-weight: 500;
   color: var(--text-primary);
-  line-height: 1.68;
+  line-height: 1.72;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   word-break: break-word;
@@ -2804,6 +2809,11 @@ pre.code-block code {
 
 .mem-lead {
   color: var(--accent-emerald);
+  font-weight: 700;
+}
+
+.mem-sub {
+  color: var(--accent-amber);
   font-weight: 700;
 }
 

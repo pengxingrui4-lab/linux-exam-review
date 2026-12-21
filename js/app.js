@@ -922,7 +922,7 @@
             <span>当前字数：<strong id="short-char-count">${draftText.trim().length}</strong> 字 · 满分 <strong>${q.score.toFixed(1)}</strong> 分</span>
             <div class="sample-btns">
               <button type="button" class="mini-btn" id="btn-short-hint">${hintOpen ? "▴ 收起要点提示" : "◈ 提示采分维度"}</button>
-              <button type="button" class="mini-btn btn-mnemonic-fill" id="btn-short-sample-mid" title="一键填入高度总结极简提纲（平均约 18 个汉字，稳拿 80%+ 分）">✦ 填入极简速背版</button>
+              <button type="button" class="mini-btn btn-mnemonic-fill" id="btn-short-sample-mid" title="一键填入按设问分层、语句完整通顺的考场精简速背版（稳拿高分）">✦ 填入精简速背版</button>
               ${q.cheatTrick && q.cheatTrick.skeleton ? `<button type="button" class="mini-btn btn-cheat-fill" id="btn-short-cheat" title="一键填入考场万能偷鸡套壳代码/最短命令缩写（稳蹭 85%+ 分）">🦊 填入偷鸡套壳</button>` : ""}
               <button type="button" class="mini-btn" id="btn-short-clear">↺ 清空重默</button>
             </div>
@@ -1032,7 +1032,7 @@
     });
   }
 
-  /** 将高度总结极简提纲（如 1.破环防风暴；2.冗余备份）格式化为序号高亮、一眼入脑的 HTML */
+  /** 将按设问分层的精简速背版（1. 2. 大点对齐设问 + ① ② 缩进小点）格式化为层级清晰、一眼入脑的 HTML */
   function formatMemorySampleHtml(rawStr) {
     const escaped = String(rawStr || "")
       .replace(/&/g, "&amp;")
@@ -1040,8 +1040,8 @@
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
     return escaped
-      .replace(/(^|[；;\n]\s*)(\d+\.)/g, '$1<strong class="mem-lead">$2</strong> ')
-      .replace(/([；;])\s*/g, '$1 ');
+      .replace(/(^|[；;。\n]\s*)(\d+\.)(?!\d)\s*/g, '$1<strong class="mem-lead">$2</strong> ')
+      .replace(/([①②③④⑤⑥⑦⑧])\s*/g, '<span class="mem-sub">$1</span> ');
   }
 
   /** 构建判分反馈、采分点胶囊与标准答案卡片 */
@@ -1196,7 +1196,7 @@
         ? `
           <div class="memory-box">
             <div class="memory-box-header">
-              <span class="memory-box-title">⚡ 极简提纲速背 · 保 80%+ 分</span>
+              <span class="memory-box-title">⚡ 精简速背 · 按问分点完整句</span>
               <button type="button" class="mini-btn memory-copy-btn" id="btn-copy-mnemonic">复制背诵</button>
             </div>
             <div class="memory-box-body">${formatMemorySampleHtml(q.partialSample)}</div>
@@ -1430,7 +1430,7 @@
       copyMemBtn.onclick = async () => {
         try {
           await navigator.clipboard.writeText(q.partialSample);
-          showToast("✓ 极简提纲已复制，一眼秒背");
+          showToast("✓ 精简速背版已复制，语句通顺好拿分");
         } catch (_) {
           showToast("✓ 请长按速记卡片文字复制");
         }
