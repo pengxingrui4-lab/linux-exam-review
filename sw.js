@@ -1,12 +1,10 @@
-const CACHE_NAME = "web-crypto-exam-review-ios-v20";
+const CACHE_NAME = "crypto-sprint-ios-v23";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./css/styles.css",
-  "./data/subject_web.js",
   "./data/subject_crypto.js",
-  "./data/web_tutorial.js",
   "./data/crypto_tutorial.js",
   "./data/questions.js",
   "./js/grader.js",

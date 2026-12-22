@@ -125,12 +125,16 @@
 
   /** 统一数学符号别名以便在计算题/密码学公式比对中兼容手打等价写法 */
   function canonicalizeMathAliases(str) {
+    const subMap = { "₀": "0", "₁": "1", "₂": "2", "₃": "3", "₄": "4", "₅": "5", "₆": "6", "₇": "7", "₈": "8", "₉": "9", "ᵢ": "i", "ₖ": "k", "₋": "-", "₊": "+" };
     return String(str || "")
       .replace(/phi\s*\(/gi, "φ(")
       .replace(/Φ/g, "φ")
       .replace(/\bxor\b/gi, "⊕")
       .replace(/异或/g, "⊕")
-      .replace(/≡/g, "=");
+      .replace(/≡/g, "=")
+      .replace(/⁻¹/g, "^-1")
+      .replace(/\^\{-1\}/g, "^-1")
+      .replace(/[₀₁₂₃₄₅₆₇₈₉ᵢₖ₋₊]/g, (m) => subMap[m] || m);
   }
 
   /** 提取中英文/数学公式混合文本的特征二元组（Bigram）与数字/命令词元 */
