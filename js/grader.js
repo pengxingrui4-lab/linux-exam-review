@@ -218,9 +218,12 @@
       };
     }
 
-    // Layer 1: 采分点逐项判定（同时在原始归一化文本与数学别名展开文本上检测）
+    // Layer 1: 采分点逐项判定（同时支持 RegExp 与字符串模式，兼容原始归一化与别名展开文本）
     const kpResults = (question.keypoints || []).map((kp) => {
-      const matched = (kp.patterns || []).some((re) => re.test(raw) || re.test(aliasText));
+      const matched = (kp.patterns || []).some((pat) => {
+        const re = typeof pat === "string" ? new RegExp(pat, "i") : pat;
+        return re.test(raw) || re.test(aliasText);
+      });
       return { label: kp.label, matched, weight: kp.weight };
     });
 
@@ -253,6 +256,10 @@
       combinedRatio = kpRatio * 0.82 + tokenRatio * 0.06 + textCloseness * 0.12;
       if (kpRatio >= 0.99 && textCloseness >= 0.35 && tokenRatio >= 0.65) {
         combinedRatio = 1.0;
+      }
+      if (question.minChars && raw.length < question.minChars) {
+        const lenFactor = Math.max(0.35, raw.length / question.minChars);
+        combinedRatio = Math.min(combinedRatio, 0.4 + 0.55 * lenFactor);
       }
     }
 

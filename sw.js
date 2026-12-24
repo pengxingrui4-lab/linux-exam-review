@@ -1,11 +1,11 @@
-const CACHE_NAME = "crypto-sprint-ios-v23";
+const CACHE_NAME = "xjp-sprint-ios-v24";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
   "./css/styles.css",
-  "./data/subject_crypto.js",
-  "./data/crypto_tutorial.js",
+  "./data/subject_xjp.js",
+  "./data/xjp_sprint.js",
   "./data/questions.js",
   "./js/grader.js",
   "./js/qrcode-svg.js",

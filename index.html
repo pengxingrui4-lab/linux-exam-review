@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-accent="violet">
+<html lang="zh-CN" data-theme="dark" data-accent="crimson">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -7,9 +7,9 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="网安通关台" />
+  <meta name="apple-mobile-web-app-title" content="习概通关台" />
   <meta name="format-detection" content="telephone=no" />
-  <title>网安考点通关台 · 《密码学与网络安全》1天大题极限消化专场（43道大题45分 + 全卷123题）</title>
+  <title>习概考点通关台 · 《习近平新时代中国特色社会主义思想概论》648题1天速通专场</title>
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
@@ -19,19 +19,19 @@
   <link rel="stylesheet" href="./css/styles.css" />
 </head>
 <body>
-  <!-- 顶部状态与网安 1 天全消化四视图导航栏 -->
+  <!-- 顶部状态与习概 648 题四视图导航栏 -->
   <header class="top-header">
     <div class="header-inner">
       <div class="brand-area">
-        <div class="brand-emblem" id="brand-emblem">🛡️</div>
-        <h1 class="brand-title">网安考点通关台</h1>
-        <span class="brand-sub" id="brand-sub">密码学与网络安全 · 1天吃透43道大题(45分) &amp; 全卷123题</span>
+        <div class="brand-emblem" id="brand-emblem">🏛️</div>
+        <h1 class="brand-title">习概考点通关台</h1>
+        <span class="brand-sub" id="brand-sub">习概648题 · 613客观 + 35大题</span>
       </div>
 
       <div class="status-pills" id="header-status-pills">
         <span class="status-pill pill-mode">
           <span class="dot-indicator"></span>
-          <span id="pill-mode-text"><span class="label-desktop">1天大题极限消化总控</span><span class="label-mobile">1天总控</span></span>
+          <span id="pill-mode-text"><span class="label-desktop">1天全题型速通总控</span><span class="label-mobile">速通总控</span></span>
         </span>
         <span class="status-pill pill-timer" id="pill-timer-wrap" style="display:none;">
           <span>⏱</span>
@@ -39,19 +39,19 @@
         </span>
         <span class="status-pill pill-shuffle-only" id="pill-shuffle-wrap">
           <span>⚡</span>
-          <span id="pill-shuffle-text">大题 0/43 · 客观 0/80</span>
+          <span id="pill-shuffle-text">客观 0/613 · 主观 0/35</span>
         </span>
         <span class="status-pill">
-          <span id="pill-progress-text"><span class="label-desktop">已锁主观 0.0 / 45.0 分</span><span class="label-mobile">大题 0.0/45分</span></span>
+          <span id="pill-progress-text"><span class="label-desktop">总掌握 0 / 648 题</span><span class="label-mobile">已掌握 0/648</span></span>
         </span>
         <span class="status-pill pill-score">
           <span class="dot-indicator"></span>
-          <span id="pill-score-text"><span class="label-desktop">全卷预估 0.0 / 100.0</span><span class="label-mobile">预估 0.0/100</span></span>
+          <span id="pill-score-text"><span class="label-desktop">正确率 -- · 错题 0</span><span class="label-mobile">错题 0</span></span>
         </span>
       </div>
 
       <div class="header-actions">
-        <button type="button" class="icon-btn ios-entry-btn" id="btn-open-ios-modal" title="iPhone 扫码直连 / 添加主屏幕离线 App / 网安学习进度互传">
+        <button type="button" class="icon-btn ios-entry-btn" id="btn-open-ios-modal" title="iPhone 扫码直连 / 添加主屏幕离线 App / 习概学习进度互传">
           <span>📱</span>
           <span class="label-desktop">离线 App</span>
           <span class="label-mobile">App</span>
@@ -59,18 +59,18 @@
         <button type="button" class="icon-btn" id="btn-toggle-theme"><span class="label-desktop">☀ 宣纸亮色</span><span class="label-mobile">☀ 亮色</span></button>
       </div>
 
-      <!-- 网安单科 1 天消化四大特化入口（移动端 2×2 / 桌面端 1×4） -->
-      <div class="subject-switcher-row" role="tablist" aria-label="网安特化训练视图切换" id="subject-switcher"></div>
+      <!-- 习概单科 1 天速通四大特化入口（移动端 2×2 / 桌面端 1×4） -->
+      <div class="subject-switcher-row" role="tablist" aria-label="习概特化训练视图切换" id="subject-switcher"></div>
     </div>
   </header>
 
-  <!-- 模式切换与动态题型/关卡/专题抽题过滤器 -->
+  <!-- 模式切换与动态题型/专场抽题过滤器 -->
   <div class="control-bar-wrap" id="control-bar-wrap">
     <div class="control-bar">
       <div class="mode-tabs" id="practice-mode-tabs" role="tablist" aria-label="复习模式切换">
         <button type="button" class="tab-btn active" data-mode="practice">◈ 随机刷题即时判分</button>
         <button type="button" class="tab-btn" data-mode="study">▤ 背题透视速览</button>
-        <button type="button" class="tab-btn" data-mode="exam">◷ 全真模拟考场 (100分)</button>
+        <button type="button" class="tab-btn" data-mode="exam">◷ 仿真模拟考 (100分)</button>
       </div>
 
       <div class="scope-filters" id="scope-filters" aria-label="题库抽取范围"></div>
@@ -80,7 +80,7 @@
   <!-- iOS Safari 首次打开时的紧凑单行安装提示条 -->
   <div class="ios-install-banner" id="ios-install-banner" style="display:none;">
     <div class="ios-banner-text">
-      <strong>📲 添加主屏幕</strong> · 《密码学与网络安全》43道大题1天消化 + 123题离线可学
+      <strong>📲 添加主屏幕</strong> · 习概 648 题（37必错判断 + 106多选 + 35大题）离线随时刷
     </div>
     <div class="ios-banner-btns">
       <button type="button" class="mini-btn banner-guide-btn" id="btn-banner-guide">步骤</button>
@@ -99,15 +99,15 @@
     <div class="sheet-backdrop" id="sheet-backdrop" aria-hidden="true"></div>
 
     <!-- 右侧答题卡矩阵与快捷操作面板（移动端自动变身上拉抽屉 Bottom Sheet） -->
-    <aside class="sidebar-card" id="answer-sheet-drawer" aria-label="答题卡与大题消化清单">
+    <aside class="sidebar-card" id="answer-sheet-drawer" aria-label="答题卡与速通目录清单">
       <div class="sheet-grabber-wrap" id="sheet-grabber-wrap">
         <div class="sheet-grabber"></div>
       </div>
 
       <div class="sidebar-title-row">
         <div>
-          <h3 class="sidebar-title" id="sidebar-matrix-title">43道主观大题 · 消化总表</h3>
-          <span class="sidebar-sub-hint" id="sidebar-sub-hint">点击任意关卡或简答卡直达突破</span>
+          <h3 class="sidebar-title" id="sidebar-matrix-title">习概 648 题 · 速通总表</h3>
+          <span class="sidebar-sub-hint" id="sidebar-sub-hint">点击任意专场或题号直达突破</span>
         </div>
         <button type="button" class="sheet-close-btn" id="btn-close-sheet">✕ 收起</button>
       </div>
@@ -116,7 +116,7 @@
         <span class="legend-item"><span class="legend-dot c-correct"></span><span id="leg-correct">已斩 0</span></span>
         <span class="legend-item"><span class="legend-dot c-partial"></span><span id="leg-partial">二刷 0</span></span>
         <span class="legend-item"><span class="legend-dot c-wrong"></span><span id="leg-wrong">错题 0</span></span>
-        <span class="legend-item"><span class="legend-dot c-unanswered"></span><span id="leg-unans">待攻克 43</span></span>
+        <span class="legend-item"><span class="legend-dot c-unanswered"></span><span id="leg-unans">待攻克 648</span></span>
       </div>
 
       <div class="matrix-jump-bar" id="matrix-jump-bar" aria-label="答题卡题型与位置速跳" style="display:none;"></div>
@@ -124,9 +124,9 @@
       <div class="question-matrix" id="question-matrix"></div>
 
       <div class="quick-actions-grid">
-        <button type="button" class="quick-btn" id="qa-random20">🎲 随机闭卷抽查5大题</button>
-        <button type="button" class="quick-btn" id="qa-wrong">🧮 专攻18关计算论述</button>
-        <button type="button" class="quick-btn" id="qa-short">⚡ 专斩25道高频简答</button>
+        <button type="button" class="quick-btn" id="qa-random20">🎲 随机抽查 20 题</button>
+        <button type="button" class="quick-btn" id="qa-wrong">🔴 专杀 37 必错判断</button>
+        <button type="button" class="quick-btn" id="qa-short">✍️ 专斩 35 主观大题</button>
         <button type="button" class="quick-btn" id="qa-reshuffle">📜 考前15分钟一页纸</button>
       </div>
 
@@ -135,7 +135,7 @@
       </button>
 
       <details class="stats-breakdown-details" id="stats-breakdown-details" open>
-        <summary class="stats-breakdown-summary">📊 100分卷面各模块掌握明细</summary>
+        <summary class="stats-breakdown-summary">📊 习概全库各题型掌握明细</summary>
         <div class="stats-breakdown" id="stats-breakdown"></div>
       </details>
     </aside>
@@ -149,7 +149,7 @@
     </button>
     <button type="button" class="thumb-btn thumb-sheet-trigger" id="m-btn-sheet">
       <span class="thumb-ico">▦</span>
-      <span id="m-sheet-label">总表 0/43</span>
+      <span id="m-sheet-label">总表 0/648</span>
     </button>
     <button type="button" class="thumb-btn thumb-action-main" id="m-btn-action">
       <span id="m-action-label">▶ 一键续刷</span>
@@ -160,13 +160,13 @@
     </button>
   </nav>
 
-  <!-- iOS 手机端扫码直连 / 主屏幕安装 / 网安专场进度互传模态框 -->
+  <!-- iOS 手机端扫码直连 / 主屏幕安装 / 习概专场进度互传模态框 -->
   <div class="modal-backdrop" id="ios-modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="ios-modal-title">
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <h3 class="modal-title" id="ios-modal-title">📱 iOS 手机版 · 网安1天通关扫码与离线中心</h3>
-          <p class="modal-sub">《密码学与网络安全》专场（43道主观大题45分1天消化系统 + 18关计算论述 + 25题简答闪电斩 + 全卷123题）</p>
+          <h3 class="modal-title" id="ios-modal-title">📱 iOS 手机版 · 习概648题扫码与离线中心</h3>
+          <p class="modal-sub">《习近平新时代中国特色社会主义思想概论》全题型专场（37必错判断 + 106多选规律 + 393单选 + 35主观大题）</p>
         </div>
         <button type="button" class="modal-close-btn" id="btn-close-ios-modal" aria-label="关闭弹窗">✕</button>
       </div>
@@ -191,14 +191,14 @@
               <button type="button" class="btn-secondary btn-compact" id="btn-copy-ios-url">复制链接</button>
             </div>
             <div class="server-hint-line" id="ios-server-status-hint">
-              提示：iPhone 打开相机对准左侧二维码即可进入《密码学与网络安全》1天大题极限消化手机版。
+              提示：iPhone 打开相机对准左侧二维码即可进入「习概考点通关台」手机版。
             </div>
 
             <div class="ios-pwa-steps">
               <div class="pwa-steps-title">🍏 iPhone (iOS Safari) 变身原生全屏离线 App 三步法</div>
               <div class="pwa-step-item">
                 <span class="step-num">1</span>
-                <span>用 iPhone <strong>相机扫码</strong>（若已装旧版，打开刷新一次即自动热更新为最新网安1天大题极限消化专场）</span>
+                <span>用 iPhone <strong>相机扫码</strong>（若已装旧版，打开刷新一次即自动更新为最新习概 648 题专场）</span>
               </div>
               <div class="pwa-step-item">
                 <span class="step-num">2</span>
@@ -206,26 +206,26 @@
               </div>
               <div class="pwa-step-item">
                 <span class="step-num">3</span>
-                <span>上滑菜单点 <strong>「添加到主屏幕」</strong> → 点 <strong>「添加」</strong>，进考场前断网也能随时背一页纸与闪电斩大题！</span>
+                <span>上滑菜单点 <strong>「添加到主屏幕」</strong> → 点 <strong>「添加」</strong>，进考场前断网也能随时刷题与背救命一页纸！</span>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Tab 2: 电脑 ↔ iPhone 网安刷题与斩题进度互传 -->
+      <!-- Tab 2: 电脑 ↔ iPhone 习概刷题与斩题进度互传 -->
       <div class="modal-pane" id="ios-pane-sync" style="display:none;">
         <p class="sync-desc">
-          无需注册账号：一键打包导出<strong>《密码学与网络安全》18关计算论述掌握状态、25道简答快斩/二刷记录及123题刷题错题本与收藏</strong>（同时兼容旧版 <code>DSSYNC2:</code> 进度码导入），发到手机粘贴即可无缝接力。
+          无需注册账号：一键打包导出<strong>37必错判断、106多选规律、35主观大题斩题进度及全库648题错题本与收藏</strong>，发到手机粘贴即可无缝接力。
         </p>
         <div class="sync-actions-row">
-          <button type="button" class="btn-primary btn-compact" id="btn-export-sync">⇄ 生成并复制网安进度码</button>
+          <button type="button" class="btn-primary btn-compact" id="btn-export-sync">⇄ 生成并复制习概进度码</button>
           <button type="button" class="btn-secondary btn-compact" id="btn-import-sync">✓ 导入下方进度码</button>
         </div>
         <textarea
           id="ios-sync-textarea"
           class="sync-code-textarea"
-          placeholder="点击上方「生成」导出 CSSYNC1: 进度同步码，或在此粘贴另一台设备的进度码后点「导入」..."
+          placeholder="点击上方「生成」导出 XJSYNC1: 进度同步码，或在此粘贴另一台设备的进度码后点「导入」..."
           autocapitalize="none"
           autocorrect="off"
           spellcheck="false"
@@ -236,13 +236,13 @@
       <!-- Tab 3: 单文件便携离线包 -->
       <div class="modal-pane" id="ios-pane-portable" style="display:none;">
         <div class="portable-card">
-          <div class="portable-title">📦 零网络依赖 · 《密码学与网络安全》1天大题极限消化单文件离线版</div>
+          <div class="portable-title">📦 零网络依赖 · 「习概考点通关台」648题单文件离线版</div>
           <p class="sync-desc">
-            已将网安 4 时段一天消化作战盘、18 关计算母题与 60 字满分论述骨架、25 道简答闪电斩、考前 15 分钟救命一页纸及全卷 123 题智能评分器全量打包进单个轻量 <code>.html</code> 文件。支持 <strong>AirDrop 隔空投送</strong>、<strong>微信/文件传输助手</strong> 或任意浏览器离线秒开。
+            已将 37 必错判断陷阱纠错、106 多选三层排除、393 单选八包闯关、35 主观大题口诀翻牌与智能评分器、考前 15 分钟救命一页纸全量打包进单个 <code>.html</code> 文件，支持 <strong>AirDrop</strong>、<strong>微信文件传输助手</strong> 或任意浏览器离线秒开。
           </p>
           <div class="portable-btns">
-            <a class="btn-primary btn-compact link-btn" href="./linux-review-portable.html" download="网安考点通关台-密码学与网络安全1天大题消化-离线版.html" id="btn-download-portable">
-              ⬇ 下载网安专场单文件离线版 (.html)
+            <a class="btn-primary btn-compact link-btn" href="./linux-review-portable.html" download="习概考点通关台-648题全题型速通-离线版.html" id="btn-download-portable">
+              ⬇ 下载习概 648 题单文件离线版 (.html)
             </a>
           </div>
         </div>
@@ -253,7 +253,7 @@
   <!-- 原卷配图全屏高清多倍缩放灯箱 (Lightbox) -->
   <div class="lightbox-backdrop" id="img-lightbox-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-label="配图高清放大预览">
     <div class="lightbox-topbar">
-      <span class="lightbox-caption" id="img-lightbox-caption">原卷题目图表预览</span>
+      <span class="lightbox-caption" id="img-lightbox-caption">题目图表预览</span>
       <div class="lightbox-controls">
         <button type="button" class="lb-zoom-btn active" data-lb-zoom="1">1×</button>
         <button type="button" class="lb-zoom-btn" data-lb-zoom="1.8">1.8×</button>
@@ -270,8 +270,8 @@
   <!-- 轻量触控反馈 Toast -->
   <div class="mobile-toast" id="mobile-toast" aria-live="polite"></div>
 
-  <script src="./data/subject_crypto.js"></script>
-  <script src="./data/crypto_tutorial.js"></script>
+  <script src="./data/subject_xjp.js"></script>
+  <script src="./data/xjp_sprint.js"></script>
   <script src="./data/questions.js"></script>
   <script src="./js/grader.js"></script>
   <script src="./js/qrcode-svg.js"></script>
