@@ -93,17 +93,19 @@
         subTab: "false_judge", // false_judge | multi_rule
         falseCardNo: 1,
         falseFilter: "all", // all | todo | fuzzy | slashed
-        falseMaskTrap: false,
+        falseMaskTrap: true, // 默认闭卷快斩自测
         falseRevealed: {},
         falseStatusByQid: {}, // slashed | fuzzy
         falseTrial: {}, // runtime only: { [qid]: 'T' | 'F' }
         multiCardNo: 1,
         multiStatusFilter: "all", // all | todo | fuzzy | slashed
         multiGroupFilter: "all", // all | two | drop1 | all4
-        multiMaskRule: false,
+        multiMaskRule: true, // 默认闭卷排雷快斩（54排雷支持一指点雷秒斩）
         multiRevealed: {},
         multiStatusByQid: {}, // slashed | fuzzy
-        multiTrial: {} // runtime only: { [qid]: { selected: [], checked: false, ok: false } }
+        multiTrial: {}, // runtime only: { [qid]: { selected: [], checked: false, ok: false, minePicked: '' } }
+        multiOptionOrders: {}, // runtime option shuffle per card
+        autoJump: false
       },
       subjSlash: {
         cardNo: 1,
@@ -113,6 +115,12 @@
         revealedKw: {},
         statusByQid: {}, // slashed | fuzzy
         quizState: {} // runtime only
+      },
+      sprintQueue: null, // { label, items: Array<{kind, cardNo, questionId}>, index }
+      search: {
+        open: false,
+        query: "",
+        typeFilter: "all" // all | false37 | multi106 | subj35 | single393
       },
       bank: makeDefaultBankState(),
       iosBannerDismissed: false,
@@ -151,6 +159,9 @@
         state.objKill.falseStatusByQid = saved.objKill.falseStatusByQid || {};
         state.objKill.multiCardNo = Number(saved.objKill.multiCardNo) || 1;
         state.objKill.multiStatusByQid = saved.objKill.multiStatusByQid || {};
+        if (saved.objKill.falseMaskTrap !== undefined) state.objKill.falseMaskTrap = Boolean(saved.objKill.falseMaskTrap);
+        if (saved.objKill.multiMaskRule !== undefined) state.objKill.multiMaskRule = Boolean(saved.objKill.multiMaskRule);
+        if (saved.objKill.autoJump !== undefined) state.objKill.autoJump = Boolean(saved.objKill.autoJump);
       }
       if (saved.subjSlash && typeof saved.subjSlash === "object") {
         state.subjSlash.cardNo = Number(saved.subjSlash.cardNo) || 1;
@@ -193,8 +204,11 @@
           subTab: state.objKill.subTab,
           falseCardNo: state.objKill.falseCardNo,
           falseStatusByQid: state.objKill.falseStatusByQid,
+          falseMaskTrap: state.objKill.falseMaskTrap,
           multiCardNo: state.objKill.multiCardNo,
-          multiStatusByQid: state.objKill.multiStatusByQid
+          multiStatusByQid: state.objKill.multiStatusByQid,
+          multiMaskRule: state.objKill.multiMaskRule,
+          autoJump: state.objKill.autoJump
         },
         subjSlash: {
           cardNo: state.subjSlash.cardNo,
@@ -351,7 +365,9 @@
     const objTotal = totalQuestions - SUBJ_CARDS.length;
     const killDone = falseSlashed + multiSlashed;
     const killTotal = FALSE_CARDS.length + MULTI_CARDS.length; // 143
-    const accuracyPct = bankSubmitted > 0 ? Math.round((bankCorrect / bankSubmitted) * 100) : null;
+    const totalAttempts = bankSubmitted + killDone + falseFuzzy + multiFuzzy;
+    const totalHits = bankCorrect + killDone;
+    const accuracyPct = totalAttempts > 0 ? Math.round((totalHits / totalAttempts) * 100) : null;
     const estScore = round1(
       (singleMastered / Math.max(1, byType.single ? byType.single.total : 393)) * 25 +
       (multiSlashed / Math.max(1, MULTI_CARDS.length)) * 20 +
@@ -362,8 +378,18 @@
     );
 
     const packProgress = SINGLE_PACKS.map((pk) => {
+      const tot = pk.questionIds.length;
       const done = pk.questionIds.filter((id) => isQuestionMastered(Q_MAP.get(id))).length;
-      return { packNo: pk.packNo, label: pk.label, done, total: pk.questionIds.length };
+      const pct = Math.min(100, Math.round((done / Math.max(1, tot)) * 100));
+      return {
+        packNo: pk.packNo,
+        label: pk.label,
+        title: pk.title || pk.label,
+        desc: pk.desc || "",
+        done,
+        total: tot,
+        pct
+      };
     });
 
     return {
@@ -422,6 +448,10 @@
         if (rec.status === "correct") correctCount += 1;
         else if (rec.status === "partial") partialCount += 1;
         else wrongCount += 1;
+      } else if (state.mode !== "exam" && isQuestionMastered(q)) {
+        answeredCount += 1;
+        correctCount += 1;
+        earnedScore += Number(q.score || 0);
       }
     });
 
@@ -578,7 +608,6 @@
     closeSheet();
     render();
     window.scrollTo({ top: 0, behavior: "instant" });
-    showToast("◷ 已生成 100 分期末全真模拟卷（51题），计时开始！");
   }
 
   function startExamTimer() {
@@ -586,8 +615,11 @@
     if (state.mode !== "exam" || state.bank.examSubmitted) return;
     state.examTimerId = setInterval(() => {
       state.bank.examElapsedSec += 1;
+      const txt = formatSec(state.bank.examElapsedSec);
       const el = document.getElementById("exam-timer-val");
-      if (el) el.textContent = formatSec(state.bank.examElapsedSec);
+      if (el) el.textContent = txt;
+      const cel = document.getElementById("card-exam-timer-val");
+      if (cel) cel.textContent = txt;
     }, 1000);
   }
 
@@ -708,17 +740,189 @@
     const pk = SINGLE_PACKS.find((p) => p.packNo === Number(packNo));
     if (!pk) return;
     stopExamTimer();
+    state.sprintQueue = null;
     state.activeView = "xjp_bank";
     state.mode = "practice";
     buildDeck("single", false, pk.questionIds);
     state.bank.packNo = pk.packNo;
-    // Jump directly to first unmastered question in the pack
     const firstTodoIdx = pk.questionIds.findIndex((id) => !isQuestionMastered(Q_MAP.get(id)));
     state.bank.currentIndex = firstTodoIdx >= 0 ? firstTodoIdx : 0;
     closeSheet();
     saveState();
     render();
     window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  /* ==================== 阶段连刷队列、同源一鱼多吃与闭卷抽查 5 大题 (对标 1ff8dce 经典) ==================== */
+  function isQueueItemDone(it) {
+    if (!it) return false;
+    if (it.kind === "false_judge") {
+      const c = FALSE_BY_NO.get(Number(it.cardNo)) || FALSE_BY_QID.get(Number(it.questionId));
+      return getFalseCardStatus(c) === "slashed";
+    }
+    if (it.kind === "multi_rule") {
+      const c = MULTI_BY_NO.get(Number(it.cardNo)) || MULTI_BY_QID.get(Number(it.questionId));
+      return getMultiCardStatus(c) === "slashed";
+    }
+    if (it.kind === "subjective") {
+      const c = SUBJ_BY_NO.get(Number(it.cardNo)) || SUBJ_BY_QID.get(Number(it.questionId));
+      return getSubjCardStatus(c) === "slashed";
+    }
+    return isQuestionMastered(Q_MAP.get(Number(it.questionId)));
+  }
+
+  function jumpToAnyItem(kind, refNo, questionId) {
+    stopExamTimer();
+    closeSheet();
+    closeSearchModal();
+    if (kind === "false_judge") {
+      const c = refNo ? FALSE_BY_NO.get(Number(refNo)) : FALSE_BY_QID.get(Number(questionId));
+      if (!c) return;
+      state.activeView = "objective_kill";
+      state.objKill.subTab = "false_judge";
+      state.objKill.falseFilter = "all";
+      state.objKill.falseCardNo = c.cardNo;
+    } else if (kind === "multi_rule") {
+      const c = refNo ? MULTI_BY_NO.get(Number(refNo)) : MULTI_BY_QID.get(Number(questionId));
+      if (!c) return;
+      state.activeView = "objective_kill";
+      state.objKill.subTab = "multi_rule";
+      state.objKill.multiStatusFilter = "all";
+      state.objKill.multiGroupFilter = "all";
+      state.objKill.multiCardNo = c.cardNo;
+    } else if (kind === "subjective") {
+      const c = refNo ? SUBJ_BY_NO.get(Number(refNo)) : SUBJ_BY_QID.get(Number(questionId));
+      if (!c) return;
+      state.activeView = "subjective_slash";
+      state.subjSlash.statusFilter = "all";
+      state.subjSlash.typeFilter = "all";
+      state.subjSlash.cardNo = c.cardNo;
+    } else {
+      jumpToBankQuestion(Number(questionId || refNo));
+      return;
+    }
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function startSprintQueue(label, items) {
+    if (!Array.isArray(items) || !items.length) return;
+    let firstTodo = items.findIndex((it) => !isQueueItemDone(it));
+    if (firstTodo < 0) firstTodo = 0;
+    state.sprintQueue = { label, items: items.slice(), index: firstTodo };
+    const cur = state.sprintQueue.items[firstTodo];
+    jumpToAnyItem(cur.kind, cur.refNo || cur.cardNo, cur.questionId);
+  }
+
+  function startPhaseSprint(phaseNo) {
+    const ph = SPRINT_PHASES.find((p) => p.phaseNo === Number(phaseNo));
+    if (!ph) return;
+    if (ph.metricType === "single") {
+      const firstIncomplete = SINGLE_PACKS.find((pk) => pk.questionIds.some((id) => !isQuestionMastered(Q_MAP.get(id)))) || SINGLE_PACKS[0];
+      if (firstIncomplete) openSinglePack(firstIncomplete.packNo);
+      return;
+    }
+    if (Array.isArray(ph.items) && ph.items.length) {
+      startSprintQueue(`${ph.badge.split("·")[0].trim()} 连刷`, ph.items);
+      return;
+    }
+    state.activeView = ph.targetView;
+    saveState();
+    render();
+  }
+
+  function isCurrentMatchingQueue(kind, qid) {
+    const sq = state.sprintQueue;
+    if (!sq || !Array.isArray(sq.items) || !sq.items[sq.index]) return false;
+    const cur = sq.items[sq.index];
+    return Number(cur.questionId) === Number(qid) || (cur.kind === kind && Number(cur.cardNo || cur.refNo) === Number(qid));
+  }
+
+  function advanceSprintQueue(preferUnmastered) {
+    const sq = state.sprintQueue;
+    if (!sq || !Array.isArray(sq.items) || !sq.items.length) return false;
+    let nextIdx = -1;
+    if (preferUnmastered) {
+      for (let step = 1; step <= sq.items.length; step++) {
+        const cand = (sq.index + step) % sq.items.length;
+        if (!isQueueItemDone(sq.items[cand])) {
+          nextIdx = cand;
+          break;
+        }
+      }
+    } else if (sq.index + 1 < sq.items.length) {
+      nextIdx = sq.index + 1;
+    }
+    if (nextIdx === -1) {
+      const lbl = sq.label;
+      state.sprintQueue = null;
+      showToast(`🎉 ${lbl} 已全部连斩通关！`);
+      render();
+      return true;
+    }
+    sq.index = nextIdx;
+    const target = sq.items[nextIdx];
+    jumpToAnyItem(target.kind, target.refNo || target.cardNo, target.questionId);
+    return true;
+  }
+
+  function renderSprintQueueBannerHtml(qid) {
+    const sq = state.sprintQueue;
+    if (!sq || !Array.isArray(sq.items) || !sq.items.length) return "";
+    const matchIdx = sq.items.findIndex((it) => Number(it.questionId) === Number(qid));
+    if (matchIdx < 0) return "";
+    sq.index = matchIdx;
+    const rem = sq.items.filter((it) => !isQueueItemDone(it)).length;
+    return `
+      <div class="sprint-queue-banner">
+        <span class="sprint-queue-info">🔥 正在 ${escapeHtml(sq.label)} · 第 ${sq.index + 1}/${sq.items.length} 关（余 ${rem} 题待斩）</span>
+        <div class="sprint-queue-actions">
+          <button type="button" class="tut-mini-pill active" id="btn-sq-next-todo">跳下一未斩 →</button>
+          <button type="button" class="tut-mini-pill" id="btn-sq-exit">退出队列 ✕</button>
+        </div>
+      </div>
+    `;
+  }
+
+  function bindSprintQueueBannerEvents() {
+    const nBtn = document.getElementById("btn-sq-next-todo");
+    if (nBtn) nBtn.onclick = () => advanceSprintQueue(true);
+    const xBtn = document.getElementById("btn-sq-exit");
+    if (xBtn) {
+      xBtn.onclick = () => {
+        state.sprintQueue = null;
+        render();
+      };
+    }
+  }
+
+  function launchClosedBookSpotCheck5() {
+    stopExamTimer();
+    state.sprintQueue = null;
+    const subjs = (SUBJECT.questions || []).filter((q) => SUBJECTIVE_TYPES.has(q.type));
+    const unmastered = subjs.filter((q) => !isQuestionMastered(q));
+    const pool = unmastered.length >= 5 ? unmastered : subjs;
+    const picked = window.ReviewGrader.shuffleArray(pool.map((q) => q.id)).slice(0, 5);
+    picked.forEach((id) => {
+      delete state.bank.records[id];
+    });
+    state.activeView = "xjp_bank";
+    state.mode = "practice";
+    buildDeck("spot5", false, picked);
+    closeSheet();
+    saveState();
+    render();
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }
+
+  function getMultiShuffledOrder(card) {
+    const qid = card.questionId;
+    if (!state.objKill.multiOptionOrders[qid]) {
+      const ids = (card.options || []).map((o) => o.id);
+      state.objKill.multiOptionOrders[qid] = window.ReviewGrader.shuffleArray(ids.slice());
+    }
+    return state.objKill.multiOptionOrders[qid];
   }
 
   /* ==================== 富文本 / 挖空翻牌渲染辅助 ==================== */
@@ -783,8 +987,8 @@
     const themeBtn = document.getElementById("btn-toggle-theme");
     if (themeBtn) {
       themeBtn.innerHTML = state.theme === "dark"
-        ? '<span class="label-desktop">☀ 宣纸亮色</span><span class="label-mobile">☀ 亮色</span>'
-        : '<span class="label-desktop">☾ 极客暗夜</span><span class="label-mobile">☾ 暗夜</span>';
+        ? '<span class="label-desktop">☀ 宣纸亮色</span><span class="label-mobile" aria-label="切换亮色">☀</span>'
+        : '<span class="label-desktop">🌙 深玄暗色</span><span class="label-mobile" aria-label="切换暗色">🌙</span>';
     }
   }
 
@@ -866,7 +1070,7 @@
       sprint_hub: [state.hub.subView === "onepager" ? "考前15分钟救命一页纸" : "1天全题型速通总控", state.hub.subView === "onepager" ? "救命一页纸" : "速通总控"],
       objective_kill: [state.objKill.subTab === "false_judge" ? "37道必错判断陷阱专杀" : "106道多选三层排雷", state.objKill.subTab === "false_judge" ? "37必错" : "106多选"],
       subjective_slash: ["35道主观大题口诀闪电斩", "35大题斩"],
-      xjp_bank: [state.mode === "exam" ? "100分期末仿真模考" : state.mode === "study" ? "全库背题透视速览" : "全库648题随机实战", state.mode === "exam" ? "仿真模考" : "全库刷题"]
+      xjp_bank: [state.mode === "exam" ? "仿真模考 (100分)" : state.mode === "study" ? "全库背题透视速览" : "全库648题随机实战", state.mode === "exam" ? "仿真模考" : "全库刷题"]
     };
     const [deskMode, mobMode] = modeMap[state.activeView] || ["习概速通", "速通"];
     if (modeTextEl) modeTextEl.innerHTML = `<span class="label-desktop">${deskMode}</span><span class="label-mobile">${mobMode}</span>`;
@@ -963,15 +1167,24 @@
       } else {
         scopeBox.className = "scope-filters cols-4";
         const g = metrics.multiByGroup;
+        const grpFilter = state.objKill.multiGroupFilter;
+        const grpCards = grpFilter === "all" ? MULTI_CARDS : MULTI_CARDS.filter((c) => c.multiGroup === grpFilter);
+        let grpDone = 0, grpFuzzy = 0;
+        grpCards.forEach((c) => {
+          const st = getMultiCardStatus(c);
+          if (st === "slashed") grpDone += 1;
+          else if (st === "fuzzy") grpFuzzy += 1;
+        });
+        const grpTodo = Math.max(0, grpCards.length - grpDone);
         const mpills = [
           { kind: "group", k: "all", t: `全规律 ${metrics.multiTotal}` },
           { kind: "group", k: "two", t: `6两选(${g.two.done}/6)` },
           { kind: "group", k: "drop1", t: `54排雷(${g.drop1.done}/54)` },
           { kind: "group", k: "all4", t: `46全选(${g.all4.done}/46)` },
-          { kind: "status", k: "all", t: `全状态` },
-          { kind: "status", k: "todo", t: `待斩 ${metrics.multiTotal - metrics.multiSlashed}` },
-          { kind: "status", k: "fuzzy", t: `二刷 ${metrics.multiFuzzy}` },
-          { kind: "status", k: "slashed", t: `已斩 ${metrics.multiSlashed}` }
+          { kind: "status", k: "all", t: `本组 ${grpCards.length}` },
+          { kind: "status", k: "todo", t: `待斩 ${grpTodo}` },
+          { kind: "status", k: "fuzzy", t: `二刷 ${grpFuzzy}` },
+          { kind: "status", k: "slashed", t: `已斩 ${grpDone}` }
         ];
         scopeBox.innerHTML = mpills
           .map((p) => {
@@ -995,7 +1208,7 @@
       modeTabs.style.display = "";
       modeTabs.className = "mode-tabs cols-4";
       const sp = [
-        { k: "all", t: `全部 ${metrics.subjTotal}` },
+        { k: "all", t: `全状态 ${metrics.subjTotal}` },
         { k: "todo", t: `待背 ${metrics.subjTotal - metrics.subjSlashed}` },
         { k: "fuzzy", t: `二刷 ${metrics.subjFuzzy}` },
         { k: "slashed", t: `已斩 ${metrics.subjSlashed}` }
@@ -1013,7 +1226,7 @@
       scopeBox.className = "scope-filters cols-4";
       const st = metrics.subjByType;
       const tp = [
-        { k: "all", t: `全部 35` },
+        { k: "all", t: `全题型 35` },
         { k: "short", t: `简答 ${st.short.done}/25` },
         { k: "material", t: `材料 ${st.material.done}/9` },
         { k: "essay", t: `论述 ${st.essay.done}/1` }
@@ -1092,19 +1305,25 @@
       const grp = state.hub.onePagerGroup;
       const masked = state.hub.onePagerMasked;
       const groupsHtml = ONE_PAGER_GROUPS.filter((g) => grp === "all" || g.groupId === grp)
-        .map((g, gIdx) => {
+        .map((g) => {
           const itemsHtml = (g.items || [])
             .map((it, iIdx) => {
               const key = `${g.groupId}_${iIdx}`;
               const hidden = masked && !state.hub.onePagerRevealed[key];
+              const jumpBtn = it.questionId
+                ? `<button type="button" class="onepager-jump-btn" data-op-jump-kind="${escapeHtml(it.jumpKind || "")}" data-op-jump-no="${it.cardNo || ""}" data-op-jump-qid="${it.questionId}">直达 →</button>`
+                : "";
               return `
                 <div class="onepager-item">
-                  <div class="onepager-item-title">${escapeHtml(it.title)}</div>
+                  <div class="onepager-item-head">
+                    <div class="onepager-item-title">${escapeHtml(it.title)}</div>
+                    ${jumpBtn}
+                  </div>
                   <div class="onepager-item-cue">${escapeHtml(it.cue)}</div>
                   ${
                     hidden
                       ? `<button type="button" class="trap-mask-cover" data-op-reveal="${key}">🔒 先脑内默背 · 点此核对满分结论</button>`
-                      : `<div class="onepager-item-ans">${escapeHtml(it.ans)}</div>`
+                      : `<div class="onepager-item-ans" data-op-fold="${key}" title="点击可折叠自测">${escapeHtml(it.ans)}</div>`
                   }
                 </div>
               `;
@@ -1122,8 +1341,8 @@
       slot.innerHTML = `
         <div class="tut-wrap">
           <section class="sprint-hero-card">
-            <h2 class="sprint-hero-title">📜 考前 15 分钟救命一页纸（648 题高能浓缩总表）</h2>
-            <p class="sprint-hero-sub">涵盖 37 道必错判断红榜 + 6 两选/54 独雷多选排雷 + 35 道主观大题速记口诀，支持一键遮盖闭眼抽背。</p>
+            <h2 class="sprint-hero-title">📜 考前 15 分钟救命一页纸（648 题无字母乱序防混浓缩表）</h2>
+            <p class="sprint-hero-sub">涵盖 37 道必错判断红榜 + 6 两选/54 独雷真排雷理由（认词不认字母！）+ 35 道主观大题速记口诀，支持一键遮盖抽背与单题直达。</p>
             <div style="display:flex;gap:8px;flex-wrap:wrap;">
               <button type="button" class="btn-primary btn-compact" id="btn-op-mask-all">
                 ${masked ? "👁 展开全部结论" : "🙈 一键遮住答案自测"}
@@ -1159,6 +1378,15 @@
           render();
         };
       });
+      slot.querySelectorAll("[data-op-jump-qid]").forEach((btn) => {
+        btn.onclick = () => {
+          jumpToAnyItem(
+            btn.getAttribute("data-op-jump-kind"),
+            btn.getAttribute("data-op-jump-no"),
+            btn.getAttribute("data-op-jump-qid")
+          );
+        };
+      });
       return;
     }
 
@@ -1183,24 +1411,64 @@
         extraHtml = `
           <details class="sprint-chips-fold" data-phase-fold="4">
             <summary class="sprint-chips-summary">
-              <span><span class="fold-caret">▸</span> 展开 8 组单选闯关包（每包约 50 题，已斩 ${done}/${tot}）</span>
+              <span><span class="fold-caret">▸</span> 展开 8 大同源专题单选闯关包（题眼秒选，已斩 ${done}/${tot}）</span>
               <span class="txt-closed">点击展开</span>
               <span class="txt-open">点击收起</span>
             </summary>
-            <div class="single-packs-grid">
+            <div class="thematic-packs-grid">
               ${metrics.packProgress
                 .map(
-                  (pk) =>
-                    `<button type="button" class="single-pack-btn ${pk.done >= pk.total ? "is-done" : ""}" data-open-pack="${pk.packNo}">第${pk.packNo}包<br>${pk.done}/${pk.total}</button>`
+                  (pk) => `
+                    <button type="button" class="thematic-pack-card ${pk.done >= pk.total ? "is-done" : ""}" data-open-pack="${pk.packNo}">
+                      <div class="tp-head">
+                        <span class="tp-title">${escapeHtml(pk.label)}</span>
+                        <span class="tp-count">${pk.done}/${pk.total}</span>
+                      </div>
+                      <div class="tp-desc">${escapeHtml(pk.desc || pk.title)}</div>
+                      <div class="tp-bar"><div class="tp-bar-fill" style="width:${pk.pct}%;"></div></div>
+                    </button>
+                  `
                 )
                 .join("")}
             </div>
+          </details>
+        `;
+      } else if (Array.isArray(ph.items) && ph.items.length) {
+        const chipsHtml = ph.items
+          .map((it) => {
+            let stCls = "";
+            let mark = "";
+            if (it.kind === "false_judge") {
+              const st = getFalseCardStatus(FALSE_BY_NO.get(it.cardNo));
+              if (st === "slashed") { stCls = "is-done"; mark = " ✓"; }
+              else if (st === "fuzzy") stCls = "is-fuzzy";
+            } else if (it.kind === "multi_rule") {
+              const st = getMultiCardStatus(MULTI_BY_NO.get(it.cardNo));
+              if (st === "slashed") { stCls = "is-done"; mark = " ✓"; }
+              else if (st === "fuzzy") stCls = "is-fuzzy";
+            } else if (it.kind === "subjective") {
+              const st = getSubjCardStatus(SUBJ_BY_NO.get(it.cardNo));
+              if (st === "slashed") { stCls = "is-done"; mark = " ✓"; }
+              else if (st === "fuzzy") stCls = "is-fuzzy";
+            }
+            return `<button type="button" class="sprint-item-chip ${stCls}" data-chip-kind="${it.kind}" data-chip-no="${it.cardNo}" data-chip-qid="${it.questionId}">${escapeHtml(it.label)}${mark}</button>`;
+          })
+          .join("");
+        extraHtml = `
+          <details class="sprint-chips-fold" data-phase-fold="${ph.phaseNo}">
+            <summary class="sprint-chips-summary">
+              <span><span class="fold-caret">▸</span> 查看本段 ${tot} 道真题彩色芯片明细（已斩 ${done}/${tot}）</span>
+              <span class="txt-closed">点击展开</span>
+              <span class="txt-open">点击收起</span>
+            </summary>
+            <div class="sprint-phase-chips">${chipsHtml}</div>
           </details>
         `;
       } else if (ph.isFinalSprint) {
         extraHtml = `
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button type="button" class="btn-primary btn-compact" data-hub-exam="1">◷ 仿真100分模考</button>
+            <button type="button" class="btn-secondary btn-compact" data-hub-spot5="1">✍️ 闭卷抽查5大题</button>
             <button type="button" class="btn-secondary btn-compact" data-hub-onepager="1">📜 考前救命一页纸</button>
             <button type="button" class="btn-secondary btn-compact" data-hub-wrong="1">⚑ 错题清零 (${metrics.wrongCount})</button>
           </div>
@@ -1209,7 +1477,7 @@
 
       const topBtnHtml = ph.isFinalSprint
         ? ""
-        : `<button type="button" class="btn-primary btn-compact" data-launch-phase="${ph.phaseNo}">▶ ${escapeHtml(ph.actionLabel)} (${done}/${tot})</button>`;
+        : `<button type="button" class="btn-primary btn-compact" data-launch-phase="${ph.phaseNo}">🔥 开启本段沉浸连刷 · ${escapeHtml(ph.actionLabel)} (${done}/${tot})</button>`;
 
       return `
         <article class="sprint-phase-card ${isDone ? "is-done" : ""}">
@@ -1230,31 +1498,32 @@
       <div class="tut-wrap">
         <section class="sprint-hero-card">
           <h2 class="sprint-hero-title">🏛️ 习概全题型 · 1天极速通关作战盘</h2>
-          <p class="sprint-hero-sub">先斩 <strong>37 必错判断</strong>（锁死 114 道判断）+ <strong>106 多选三层排雷</strong> + <strong>35 主观大题口诀</strong>，再 8 包速刷 393 单选封顶！</p>
+          <p class="sprint-hero-sub">先斩 <strong>37 必错判断</strong> + <strong>106 多选闭卷一指点雷</strong> + <strong>35 大题同源一鱼多吃</strong>，再按 <strong>8 大专题包</strong>速刷 393 单选封顶！</p>
           <div class="sprint-kpi-grid">
             <div class="sprint-kpi-box">
               <span class="sprint-kpi-label">总掌握进度</span>
               <strong class="sprint-kpi-val" style="color:var(--accent-amber);">${metrics.totalMastered}/${metrics.totalQuestions}</strong>
-              <span class="sprint-kpi-sub">完成度 ${totalPct}% · 剩 ${metrics.totalTodo}</span>
+              <span class="sprint-kpi-sub">完成 ${totalPct}% · 剩 ${metrics.totalTodo}</span>
             </div>
             <div class="sprint-kpi-box">
               <span class="sprint-kpi-label">35主观大题</span>
               <strong class="sprint-kpi-val" style="color:var(--accent-emerald);">${metrics.subjSlashed}/35题</strong>
-              <span class="sprint-kpi-sub">简答${metrics.subjByType.short.done}/25 · 材料${metrics.subjByType.material.done}/9</span>
+              <span class="sprint-kpi-sub">简${metrics.subjByType.short.done}/25·材${metrics.subjByType.material.done}/9·论${metrics.subjByType.essay.done}/1</span>
             </div>
             <div class="sprint-kpi-box">
               <span class="sprint-kpi-label">预估得分</span>
               <strong class="sprint-kpi-val">${metrics.estScore.toFixed(1)}/100</strong>
-              <span class="sprint-kpi-sub">正确率 ${accLabel} · 错题 ${metrics.wrongCount}</span>
+              <span class="sprint-kpi-sub">正确率 ${accLabel} · 错${metrics.wrongCount}</span>
             </div>
           </div>
           <div class="sprint-progress-track"><div class="sprint-progress-fill" style="width:${totalPct}%;"></div></div>
           <button type="button" class="btn-primary" id="btn-hub-smart-next" style="width:100%;">
-            ${metrics.totalTodo > 0 ? `▶ 智能续刷下一道未掌握题 (剩 ${metrics.totalTodo} 题)` : "🎉 648 题已全斩！开启 100 分仿真模考"}
+            ${metrics.totalTodo > 0 ? `▶ 智能连刷下一道未掌握题 (剩 ${metrics.totalTodo} 题)` : "🎉 648 题已全斩！开启 100 分仿真模考"}
           </button>
-          <div class="sprint-hero-sub-btns">
-            <button type="button" class="btn-secondary" id="btn-hub-exam">🎲 仿真100分模考</button>
-            <button type="button" class="btn-secondary" id="btn-hub-onepager">📜 考前救命一页纸</button>
+          <div class="sprint-hero-triple-btns">
+            <button type="button" class="btn-secondary" id="btn-hub-spot5">✍️ 抽查5大题</button>
+            <button type="button" class="btn-secondary" id="btn-hub-exam">🎲 100分模考</button>
+            <button type="button" class="btn-secondary" id="btn-hub-onepager">📜 救命一页纸</button>
           </div>
         </section>
 
@@ -1264,6 +1533,8 @@
 
     const smartBtn = document.getElementById("btn-hub-smart-next");
     if (smartBtn) smartBtn.onclick = () => launchSmartContinue(metrics);
+    const spot5Btn = document.getElementById("btn-hub-spot5");
+    if (spot5Btn) spot5Btn.onclick = () => launchClosedBookSpotCheck5();
     const examBtn = document.getElementById("btn-hub-exam");
     if (examBtn) examBtn.onclick = () => startSimulationExam100();
     const opBtn = document.getElementById("btn-hub-onepager");
@@ -1277,29 +1548,26 @@
     }
 
     slot.querySelectorAll("[data-launch-phase]").forEach((btn) => {
+      btn.onclick = () => startPhaseSprint(Number(btn.getAttribute("data-launch-phase")));
+    });
+    slot.querySelectorAll("[data-chip-qid]").forEach((btn) => {
       btn.onclick = () => {
-        const pno = Number(btn.getAttribute("data-launch-phase"));
-        const ph = SPRINT_PHASES.find((x) => x.phaseNo === pno);
-        if (!ph) return;
-        hideToast();
-        state.activeView = ph.targetView;
-        if (ph.targetView === "objective_kill") {
-          state.objKill.subTab = ph.subTab;
-        } else if (ph.targetView === "xjp_bank") {
-          state.mode = "practice";
-          buildDeck("single", false);
-        }
-        saveState();
-        render();
-        window.scrollTo({ top: 0, behavior: "instant" });
+        state.sprintQueue = null;
+        jumpToAnyItem(
+          btn.getAttribute("data-chip-kind"),
+          btn.getAttribute("data-chip-no"),
+          btn.getAttribute("data-chip-qid")
+        );
       };
     });
-
     slot.querySelectorAll("[data-open-pack]").forEach((btn) => {
       btn.onclick = () => openSinglePack(Number(btn.getAttribute("data-open-pack")));
     });
     slot.querySelectorAll("[data-hub-exam]").forEach((btn) => {
       btn.onclick = () => startSimulationExam100();
+    });
+    slot.querySelectorAll("[data-hub-spot5]").forEach((btn) => {
+      btn.onclick = () => launchClosedBookSpotCheck5();
     });
     slot.querySelectorAll("[data-hub-onepager]").forEach((btn) => {
       btn.onclick = () => {
@@ -1311,6 +1579,7 @@
     });
     slot.querySelectorAll("[data-hub-wrong]").forEach((btn) => {
       btn.onclick = () => {
+        state.sprintQueue = null;
         state.activeView = "xjp_bank";
         state.mode = "practice";
         buildDeck("wrong", true);
@@ -1321,9 +1590,15 @@
     });
   }
 
-  /* ==================== 视图 2：⚡ 客观秒杀（37必错判断 + 106多选规律） ==================== */
+  /* ==================== 视图 2：⚡ 客观秒杀（37必错闭卷快斩 + 106多选一指点雷） ==================== */
   function advanceObjKillCard(kind, currentNo) {
     saveState();
+    const curQid = kind === "false"
+      ? (FALSE_BY_NO.get(Number(currentNo)) || {}).questionId
+      : (MULTI_BY_NO.get(Number(currentNo)) || {}).questionId;
+    if (curQid && isCurrentMatchingQueue(kind === "false" ? "false_judge" : "multi_rule", curQid)) {
+      if (advanceSprintQueue(true)) return;
+    }
     const list = kind === "false" ? getFilteredFalseCards() : getFilteredMultiCards();
     if (!list.length) {
       render();
@@ -1343,7 +1618,7 @@
     const slot = document.getElementById("question-card-slot");
     if (!slot) return;
 
-    // 2A. 37 道必错判断陷阱词专杀
+    // 2A. 37 道必错判断陷阱词专杀（支持闭卷快斩 vs 透视速背 + 答对自动连跳）
     if (state.objKill.subTab === "false_judge") {
       const list = getFilteredFalseCards();
       const card = getCurrentFalseCard();
@@ -1372,12 +1647,16 @@
       const trapHidden = maskOn && !state.objKill.falseRevealed[revKey];
       const trialPick = state.objKill.falseTrial[card.questionId] || "";
       const badgeTxt = st === "slashed" ? "✓ 已斩" : st === "fuzzy" ? "⚠️ 模糊二刷" : "○ 待背";
+      const qObj = Q_MAP.get(card.questionId);
+      const homoHtml = qObj && qObj.homologousSubj
+        ? `<div class="q-homo-backlink"><span>🔗 同源大题：<strong>${escapeHtml(qObj.homologousSubj.origNo)} · ${escapeHtml(qObj.homologousSubj.title)}</strong></span><button type="button" class="tut-mini-pill" data-jump-homo-subj="${qObj.homologousSubj.cardNo}">去翻牌背口诀 →</button></div>`
+        : "";
 
       let trialFeedbackHtml = "";
       if (trialPick === "F") {
         trialFeedbackHtml = `
           <div class="tut-pass-banner">
-            <span class="tut-pass-text">⚡ 火眼金睛！精准识破「${escapeHtml(card.wrongPhrase)}」陷阱，已自动斩掉！</span>
+            <span class="tut-pass-text">⚡ 火眼金睛！精准识破「${escapeHtml(card.wrongPhrase)}」陷阱（应为「${escapeHtml(card.rightPhrase)}」），已自动斩掉！</span>
             <div class="tut-pass-actions">
               <button type="button" class="btn-primary btn-compact" id="btn-fj-next-after-ok">⚡ 斩下一道必错题 →</button>
             </div>
@@ -1385,13 +1664,26 @@
         `;
       } else if (trialPick === "T") {
         trialFeedbackHtml = `
-          <div class="tut-quiz-feedback">✕ 掉进命题陷阱啦！本题必为「错误」：错把「${escapeHtml(card.rightPhrase)}」篡改成了「${escapeHtml(card.wrongPhrase)}」。</div>
+          <div class="tut-quiz-feedback">✕ 掉进命题陷阱啦！本题必为「错误」：错把「${escapeHtml(card.rightPhrase)}」偷换成了「${escapeHtml(card.wrongPhrase)}」，已加入二刷池。</div>
         `;
       }
 
       slot.innerHTML = `
         <div class="tut-wrap">
+          ${renderSprintQueueBannerHtml(card.questionId)}
           <article class="tut-stage-card">
+            <div class="kill-mode-bar">
+              <div class="kill-seg-group" role="group" aria-label="必错判断训练模式">
+                <button type="button" class="kill-seg-btn ${maskOn ? "active" : ""}" data-fj-mode="blind">🎯 闭卷快斩</button>
+                <button type="button" class="kill-seg-btn ${!maskOn ? "active" : ""}" data-fj-mode="peek">📖 透视速背</button>
+              </div>
+              <div class="kill-aux-tools">
+                <button type="button" class="tut-mini-pill ${state.objKill.autoJump ? "active" : ""}" id="btn-fj-autojump">
+                  ⚡ 自动连跳：${state.objKill.autoJump ? "开" : "关"}
+                </button>
+              </div>
+            </div>
+
             <header class="tut-stage-header">
               <div class="tut-stage-title-wrap">
                 <span class="tut-stage-num">${String(card.cardNo).padStart(2, "0")}</span>
@@ -1401,9 +1693,6 @@
                 <span class="tut-family-pill">必错红榜 · 第 ${pos + 1}/${list.length} 题</span>
                 <span class="tut-tag-pill">${escapeHtml(card.category)}</span>
                 <span class="tut-tag-pill ${st === "slashed" ? "is-mastered" : ""}">${badgeTxt}</span>
-                <button type="button" class="tut-mini-pill ${maskOn ? "is-mask-on" : ""}" id="btn-fj-mask-toggle">
-                  ${maskOn ? "👁 显示红字陷阱" : "🙈 遮住陷阱词自测"}
-                </button>
               </div>
             </header>
 
@@ -1414,7 +1703,7 @@
               </div>
               ${
                 trapHidden
-                  ? `<button type="button" class="trap-mask-cover" id="btn-fj-reveal-one">🔒 先在脑中找出题干错处 · 点此核对纠错词</button>`
+                  ? `<button type="button" class="trap-mask-cover" id="btn-fj-reveal-one">🔒 先在题干中默找错处并点下方判错 · 或点此直接翻看纠错词</button>`
                   : `
                     <div class="trap-pair-row">
                       <span class="trap-chip-bad">❌ ${escapeHtml(card.wrongPhrase)}</span>
@@ -1427,24 +1716,34 @@
             </section>
 
             <div class="judge-dual-row">
-              <button type="button" class="btn-judge-choice is-true ${trialPick === "T" ? "is-picked-wrong" : ""}" data-fj-pick="T">✓ 正确</button>
+              <button type="button" class="btn-judge-choice is-true ${trialPick === "T" ? "is-picked-wrong" : ""}" data-fj-pick="T">✓ 误判正确</button>
               <button type="button" class="btn-judge-choice is-false ${trialPick === "F" ? "is-picked-ok" : ""}" data-fj-pick="F">✕ 错误（识破陷阱）</button>
             </div>
             ${trialFeedbackHtml}
+            ${homoHtml}
 
             <div class="slash-verdict-row">
               <button type="button" class="btn-slash-fuzzy ${st === "fuzzy" ? "is-active" : ""}" id="btn-fj-fuzzy">⚠️ 没熟 · 进二刷池</button>
-              <button type="button" class="btn-slash-kill" id="btn-fj-kill">✓ 记住陷阱 · 立即斩掉</button>
+              <button type="button" class="btn-slash-kill" id="btn-fj-kill">${st === "slashed" ? "✓ 已斩入库（点此撤回）" : "✓ 记住陷阱 · 立即斩掉"}</button>
             </div>
           </article>
         </div>
       `;
 
-      const maskBtn = document.getElementById("btn-fj-mask-toggle");
-      if (maskBtn) {
-        maskBtn.onclick = () => {
-          state.objKill.falseMaskTrap = !state.objKill.falseMaskTrap;
+      bindSprintQueueBannerEvents();
+      slot.querySelectorAll("[data-fj-mode]").forEach((b) => {
+        b.onclick = () => {
+          state.objKill.falseMaskTrap = b.getAttribute("data-fj-mode") === "blind";
           state.objKill.falseRevealed = {};
+          saveState();
+          render();
+        };
+      });
+      const ajBtn = document.getElementById("btn-fj-autojump");
+      if (ajBtn) {
+        ajBtn.onclick = () => {
+          state.objKill.autoJump = !state.objKill.autoJump;
+          saveState();
           render();
         };
       }
@@ -1455,6 +1754,9 @@
           render();
         };
       }
+      slot.querySelectorAll("[data-jump-homo-subj]").forEach((b) => {
+        b.onclick = () => jumpToAnyItem("subjective", Number(b.getAttribute("data-jump-homo-subj")));
+      });
       slot.querySelectorAll("[data-fj-pick]").forEach((btn) => {
         btn.onclick = () => {
           const v = btn.getAttribute("data-fj-pick");
@@ -1463,12 +1765,18 @@
           if (v === "F") {
             state.objKill.falseStatusByQid[card.questionId] = "slashed";
             delete state.bank.wrongBook[card.questionId];
+            saveState();
+            render();
+            if (state.objKill.autoJump) {
+              clearTimeout(renderObjectiveKillView._ajTid);
+              renderObjectiveKillView._ajTid = setTimeout(() => advanceObjKillCard("false", card.cardNo), 750);
+            }
           } else {
             state.objKill.falseStatusByQid[card.questionId] = "fuzzy";
             state.bank.wrongBook[card.questionId] = true;
+            saveState();
+            render();
           }
-          saveState();
-          render();
         };
       });
       const nextOk = document.getElementById("btn-fj-next-after-ok");
@@ -1483,6 +1791,12 @@
       const klBtn = document.getElementById("btn-fj-kill");
       if (klBtn) {
         klBtn.onclick = () => {
+          if (st === "slashed") {
+            delete state.objKill.falseStatusByQid[card.questionId];
+            saveState();
+            render();
+            return;
+          }
           state.objKill.falseStatusByQid[card.questionId] = "slashed";
           delete state.bank.wrongBook[card.questionId];
           advanceObjKillCard("false", card.cardNo);
@@ -1491,7 +1805,7 @@
       return;
     }
 
-    // 2B. 106 道多选题三层排雷专场
+    // 2B. 106 道多选题三层排雷专场（乱序防死记字母 + 54排雷「一指点雷秒斩」+ 真排雷精析）
     const list = getFilteredMultiCards();
     const card = getCurrentMultiCard();
     if (!card) {
@@ -1517,14 +1831,22 @@
     const maskRule = state.objKill.multiMaskRule;
     const revKey = `mr_${card.questionId}`;
     const showRule = !maskRule || Boolean(state.objKill.multiRevealed[revKey]);
-    const trial = state.objKill.multiTrial[card.questionId] || { selected: [], checked: false, ok: false };
+    const trial = state.objKill.multiTrial[card.questionId] || { selected: [], checked: false, ok: false, minePicked: "" };
     const ansSet = new Set(card.answer || []);
     const selSet = new Set(trial.selected || []);
     const grpCls = card.multiGroup === "two" ? "g-two" : card.multiGroup === "drop1" ? "g-drop1" : "g-all4";
     const revealOpts = showRule || trial.checked;
+    const isDrop1MineMode = maskRule && !revealOpts && card.multiGroup === "drop1";
 
-    const optsHtml = (card.options || [])
-      .map((o) => {
+    const optMap = new Map((card.options || []).map((o) => [o.id, o]));
+    const shuffledOrder = getMultiShuffledOrder(card);
+    const dispLetters = ["A", "B", "C", "D", "E", "F"];
+
+    const optsHtml = shuffledOrder
+      .map((origId, dispIdx) => {
+        const o = optMap.get(origId);
+        if (!o) return "";
+        const dispKey = dispLetters[dispIdx] || origId;
         const isAns = ansSet.has(o.id);
         const isSel = selSet.has(o.id);
         let rowCls = "multi-opt-row";
@@ -1535,14 +1857,15 @@
             tagHtml = `<span class="multi-opt-tag tag-ok">✓ 必选</span>`;
           } else {
             rowCls += " is-exclude-reveal";
-            tagHtml = `<span class="multi-opt-tag tag-bad">✕ 排雷剔除</span>`;
+            const badBadge = card.multiGroup === "drop1" ? "💣 唯一雷项" : "✕ 排除干扰项";
+            tagHtml = `<span class="multi-opt-tag tag-bad">${badBadge}</span>`;
           }
         } else if (isSel) {
           rowCls += " is-selected";
         }
         return `
           <button type="button" class="${rowCls}" data-mr-opt="${o.id}">
-            <span class="multi-opt-key">${o.id}</span>
+            <span class="multi-opt-key">${dispKey}</span>
             <span>${escapeHtml(o.text)}</span>
             ${tagHtml}
           </button>
@@ -1550,23 +1873,71 @@
       })
       .join("");
 
+    const rightWords = shuffledOrder
+      .map((origId, idx) => (ansSet.has(origId) ? `${dispLetters[idx]}「${(optMap.get(origId) || {}).text || ""}」` : null))
+      .filter(Boolean);
+    const wrongWords = shuffledOrder
+      .map((origId, idx) => (!ansSet.has(origId) ? `${dispLetters[idx]}「${(optMap.get(origId) || {}).text || ""}」` : null))
+      .filter(Boolean);
+
     let checkBannerHtml = "";
     if (trial.checked && trial.ok) {
+      const praiseTxt = card.multiGroup === "drop1" && trial.minePicked
+        ? `⚡ 一指排雷命中！精准揪出唯一干扰雷项${wrongWords.join("、")}，其余三项全对，已自动斩掉！`
+        : `⚡ 全对！${escapeHtml(card.origNo)}（${escapeHtml(card.ruleTag)}）已自动斩掉！`;
       checkBannerHtml = `
         <div class="tut-pass-banner">
-          <span class="tut-pass-text">⚡ 全对！${escapeHtml(card.origNo)}（${escapeHtml(card.ruleTag)}）已自动斩掉！</span>
+          <span class="tut-pass-text">${escapeHtml(praiseTxt)}</span>
           <div class="tut-pass-actions">
             <button type="button" class="btn-primary btn-compact" id="btn-mr-next-ok">⚡ 斩下一道多选 →</button>
           </div>
         </div>
       `;
     } else if (trial.checked && !trial.ok) {
-      checkBannerHtml = `<div class="tut-quiz-feedback">✕ 正确答案是 ${card.answer.join("")}（${escapeHtml(card.ruleTag)}），已高亮标记必选项与干扰雷项！</div>`;
+      const errDetail = card.multiGroup === "drop1"
+        ? `✕ 排雷偏差！本题唯一错误雷项是 ${wrongWords.join("、")}，其余三项均正确，已收入二刷池！`
+        : `✕ 本题必选项为 ${rightWords.join(" + ")}，已高亮标记必选项与干扰雷项！`;
+      checkBannerHtml = `<div class="tut-quiz-feedback">${escapeHtml(errDetail)}</div>`;
     }
+
+    let blindGuideHtml = "";
+    if (!showRule) {
+      if (card.multiGroup === "drop1") {
+        blindGuideHtml = `
+          <div class="mine-clear-prompt">
+            <span>💣 一指点雷秒斩：选项已随机洗牌，请直接点击下方<strong>唯一的错误干扰项</strong>即可秒杀整题！</span>
+            <button type="button" class="tut-mini-pill" id="btn-mr-reveal-rule">偷看理由</button>
+          </div>
+        `;
+      } else {
+        blindGuideHtml = `<button type="button" class="trap-mask-cover" id="btn-mr-reveal-rule">🔒 闭卷排雷模式（选项已洗牌）：请勾选下方正确项核对，或点此直接翻开排雷规律</button>`;
+      }
+    } else {
+      blindGuideHtml = `<div class="multi-rule-banner ${grpCls}">💡 ${escapeHtml(card.ruleTag)}：${escapeHtml(card.ruleTip)}</div>`;
+    }
+
+    const qObj = Q_MAP.get(card.questionId);
+    const homoHtml = qObj && qObj.homologousSubj
+      ? `<div class="q-homo-backlink"><span>🔗 同源大题：<strong>${escapeHtml(qObj.homologousSubj.origNo)} · ${escapeHtml(qObj.homologousSubj.title)}</strong></span><button type="button" class="tut-mini-pill" data-jump-homo-subj="${qObj.homologousSubj.cardNo}">去翻牌背口诀 →</button></div>`
+      : "";
 
     slot.innerHTML = `
       <div class="tut-wrap">
+        ${renderSprintQueueBannerHtml(card.questionId)}
         <article class="tut-stage-card">
+          <div class="kill-mode-bar">
+            <div class="kill-seg-group" role="group" aria-label="多选规律训练模式">
+              <button type="button" class="kill-seg-btn ${maskRule ? "active" : ""}" data-mr-mode="blind">🎯 闭卷排雷</button>
+              <button type="button" class="kill-seg-btn ${!maskRule ? "active" : ""}" data-mr-mode="peek">📖 透视速背</button>
+            </div>
+            <div class="kill-aux-tools">
+              <button type="button" class="tut-mini-pill" id="btn-mr-reshuffle" title="随机重洗选项顺序，防死记ABCD字母位置">↻ 洗牌</button>
+              <button type="button" class="tut-mini-pill ${state.objKill.autoJump ? "active" : ""}" id="btn-mr-autojump">
+                ⚡ 连跳：${state.objKill.autoJump ? "开" : "关"}
+              </button>
+            </div>
+          </div>
+
           <header class="tut-stage-header">
             <div class="tut-stage-title-wrap">
               <span class="tut-stage-num">${String(card.cardNo).padStart(2, "0")}</span>
@@ -1575,42 +1946,59 @@
             <div class="tut-stage-badges">
               <span class="tut-family-pill">第 ${pos + 1}/${list.length} 卡</span>
               <span class="tut-tag-pill">${escapeHtml(card.category)}</span>
+              <span class="tut-tag-pill">⇄ 选项已洗牌</span>
               <span class="tut-tag-pill ${st === "slashed" ? "is-mastered" : ""}">${st === "slashed" ? "✓ 已斩" : st === "fuzzy" ? "⚠️ 二刷" : "○ 待背"}</span>
-              <button type="button" class="tut-mini-pill ${maskRule ? "is-mask-on" : ""}" id="btn-mr-mask-toggle">
-                ${maskRule ? "👁 展开规律排雷" : "🙈 遮住规律自测"}
-              </button>
             </div>
           </header>
 
-          ${
-            showRule
-              ? `<div class="multi-rule-banner ${grpCls}">💡 ${escapeHtml(card.ruleTag)}：${escapeHtml(card.ruleTip)}</div>`
-              : `<button type="button" class="trap-mask-cover" id="btn-mr-reveal-rule">🔒 自测模式：先勾选下方选项核对，或点此翻开排除规律</button>`
-          }
+          ${blindGuideHtml}
 
           <div class="multi-opt-list">${optsHtml}</div>
 
           ${
-            !trial.checked && !showRule
-              ? `<button type="button" class="btn-primary" id="btn-mr-submit" style="width:100%;">✓ 确认多选答案</button>`
+            !trial.checked && !showRule && !isDrop1MineMode
+              ? `<div style="display:flex;gap:8px;flex-wrap:wrap;">
+                   <button type="button" class="btn-primary" id="btn-mr-submit" style="flex:1;">✓ 确认勾选答案</button>
+                   ${card.multiGroup === "all4" ? `<button type="button" class="btn-secondary" id="btn-mr-all4-fast">🌟 认准四项全选 · 一键全勾</button>` : ""}
+                 </div>`
               : ""
           }
           ${checkBannerHtml}
+          ${homoHtml}
 
           <div class="slash-verdict-row">
             <button type="button" class="btn-slash-fuzzy ${st === "fuzzy" ? "is-active" : ""}" id="btn-mr-fuzzy">⚠️ 没熟 · 进二刷池</button>
-            <button type="button" class="btn-slash-kill" id="btn-mr-kill">✓ 背熟 · 立即斩掉</button>
+            <button type="button" class="btn-slash-kill" id="btn-mr-kill">${st === "slashed" ? "✓ 已斩入库（点此撤回）" : "✓ 背熟 · 立即斩掉"}</button>
           </div>
         </article>
       </div>
     `;
 
-    const maskBtn = document.getElementById("btn-mr-mask-toggle");
-    if (maskBtn) {
-      maskBtn.onclick = () => {
-        state.objKill.multiMaskRule = !state.objKill.multiMaskRule;
+    bindSprintQueueBannerEvents();
+    slot.querySelectorAll("[data-mr-mode]").forEach((b) => {
+      b.onclick = () => {
+        state.objKill.multiMaskRule = b.getAttribute("data-mr-mode") === "blind";
         state.objKill.multiRevealed = {};
-        state.objKill.multiTrial[card.questionId] = { selected: [], checked: false, ok: false };
+        state.objKill.multiTrial[card.questionId] = { selected: [], checked: false, ok: false, minePicked: "" };
+        saveState();
+        render();
+      };
+    });
+    const rshBtn = document.getElementById("btn-mr-reshuffle");
+    if (rshBtn) {
+      rshBtn.onclick = () => {
+        delete state.objKill.multiOptionOrders[card.questionId];
+        state.objKill.multiTrial[card.questionId] = { selected: [], checked: false, ok: false, minePicked: "" };
+        delete state.objKill.multiRevealed[revKey];
+        render();
+        showToast("↻ 选项顺序已重新洗牌");
+      };
+    }
+    const ajBtn = document.getElementById("btn-mr-autojump");
+    if (ajBtn) {
+      ajBtn.onclick = () => {
+        state.objKill.autoJump = !state.objKill.autoJump;
+        saveState();
         render();
       };
     }
@@ -1621,11 +2009,40 @@
         render();
       };
     }
+    slot.querySelectorAll("[data-jump-homo-subj]").forEach((b) => {
+      b.onclick = () => jumpToAnyItem("subjective", Number(b.getAttribute("data-jump-homo-subj")));
+    });
     slot.querySelectorAll("[data-mr-opt]").forEach((btn) => {
       btn.onclick = () => {
         if (revealOpts) return;
         const oid = btn.getAttribute("data-mr-opt");
-        const cur = state.objKill.multiTrial[card.questionId] || { selected: [], checked: false, ok: false };
+        if (isDrop1MineMode) {
+          const hitMine = !ansSet.has(oid);
+          state.objKill.multiTrial[card.questionId] = {
+            selected: (card.answer || []).slice(),
+            checked: true,
+            ok: hitMine,
+            minePicked: oid
+          };
+          state.objKill.multiRevealed[revKey] = true;
+          if (hitMine) {
+            state.objKill.multiStatusByQid[card.questionId] = "slashed";
+            delete state.bank.wrongBook[card.questionId];
+            saveState();
+            render();
+            if (state.objKill.autoJump) {
+              clearTimeout(renderObjectiveKillView._ajTid);
+              renderObjectiveKillView._ajTid = setTimeout(() => advanceObjKillCard("multi", card.cardNo), 800);
+            }
+          } else {
+            state.objKill.multiStatusByQid[card.questionId] = "fuzzy";
+            state.bank.wrongBook[card.questionId] = true;
+            saveState();
+            render();
+          }
+          return;
+        }
+        const cur = state.objKill.multiTrial[card.questionId] || { selected: [], checked: false, ok: false, minePicked: "" };
         const s = new Set(cur.selected);
         if (s.has(oid)) s.delete(oid);
         else s.add(oid);
@@ -1634,26 +2051,42 @@
         render();
       };
     });
+    const finishMultiCheck = (selectedIds) => {
+      const selSorted = selectedIds.slice().sort().join("");
+      const ansSorted = (card.answer || []).slice().sort().join("");
+      const isOk = selSorted === ansSorted;
+      state.objKill.multiTrial[card.questionId] = { selected: selectedIds, checked: true, ok: isOk, minePicked: "" };
+      state.objKill.multiRevealed[revKey] = true;
+      if (isOk) {
+        state.objKill.multiStatusByQid[card.questionId] = "slashed";
+        delete state.bank.wrongBook[card.questionId];
+        saveState();
+        render();
+        if (state.objKill.autoJump) {
+          clearTimeout(renderObjectiveKillView._ajTid);
+          renderObjectiveKillView._ajTid = setTimeout(() => advanceObjKillCard("multi", card.cardNo), 800);
+        }
+      } else {
+        state.objKill.multiStatusByQid[card.questionId] = "fuzzy";
+        state.bank.wrongBook[card.questionId] = true;
+        saveState();
+        render();
+      }
+    };
     const subBtn = document.getElementById("btn-mr-submit");
     if (subBtn) {
       subBtn.onclick = () => {
-        const cur = state.objKill.multiTrial[card.questionId] || { selected: [], checked: false, ok: false };
-        const selSorted = cur.selected.slice().sort().join("");
-        const ansSorted = (card.answer || []).slice().sort().join("");
-        cur.checked = true;
-        cur.ok = selSorted === ansSorted;
-        state.objKill.multiTrial[card.questionId] = cur;
-        state.objKill.multiRevealed[revKey] = true;
-        if (cur.ok) {
-          state.objKill.multiStatusByQid[card.questionId] = "slashed";
-          delete state.bank.wrongBook[card.questionId];
-        } else {
-          state.objKill.multiStatusByQid[card.questionId] = "fuzzy";
-          state.bank.wrongBook[card.questionId] = true;
+        const cur = state.objKill.multiTrial[card.questionId] || { selected: [] };
+        if (!cur.selected.length) {
+          showToast("请先勾选你认为正确的选项");
+          return;
         }
-        saveState();
-        render();
+        finishMultiCheck(cur.selected);
       };
+    }
+    const all4Btn = document.getElementById("btn-mr-all4-fast");
+    if (all4Btn) {
+      all4Btn.onclick = () => finishMultiCheck((card.options || []).map((o) => o.id));
     }
     const nextOk = document.getElementById("btn-mr-next-ok");
     if (nextOk) nextOk.onclick = () => advanceObjKillCard("multi", card.cardNo);
@@ -1667,6 +2100,12 @@
     const klBtn = document.getElementById("btn-mr-kill");
     if (klBtn) {
       klBtn.onclick = () => {
+        if (st === "slashed") {
+          delete state.objKill.multiStatusByQid[card.questionId];
+          saveState();
+          render();
+          return;
+        }
         state.objKill.multiStatusByQid[card.questionId] = "slashed";
         delete state.bank.wrongBook[card.questionId];
         advanceObjKillCard("multi", card.cardNo);
@@ -1674,9 +2113,13 @@
     }
   }
 
-  /* ==================== 视图 3：✍️ 35 道主观大题口诀闪电斩 ==================== */
+  /* ==================== 视图 3：✍️ 35 道主观大题口诀闪电斩 + 同源一鱼多吃 ==================== */
   function advanceSubjCard(currentNo) {
     saveState();
+    const curQid = (SUBJ_BY_NO.get(Number(currentNo)) || {}).questionId;
+    if (curQid && isCurrentMatchingQueue("subjective", curQid)) {
+      if (advanceSprintQueue(true)) return;
+    }
     const list = getFilteredSubjCards();
     if (!list.length) {
       render();
@@ -1754,10 +2197,33 @@
         <details class="xjp-material-fold">
           <summary>
             <span>📄 ${card.subType === "essay" ? "查看原卷 15 分论述官方五档评分标准" : "查看原卷完整材料背景"}</span>
-            <span style="font-size:11.5px;color:var(--text-muted);">点击展开/收起</span>
+            <span class="xjp-fold-action">点击展开/收起</span>
           </summary>
           <div class="xjp-material-body">${escapeHtml(card.material)}</div>
         </details>
+      `
+      : "";
+
+    const homoItems = Array.isArray(card.homologousItems) ? card.homologousItems : [];
+    const homoRem = homoItems.filter((it) => !isQueueItemDone(it)).length;
+    const homologousHtml = homoItems.length
+      ? `
+        <section class="homologous-box">
+          <div class="homologous-head">
+            <span class="homologous-title">🔗 同源一鱼多吃 · 背完本题顺手秒杀 ${homoItems.length} 道关联真题</span>
+            <button type="button" class="tut-mini-pill active" id="btn-ss-homo-sprint">
+              ${homoRem > 0 ? `⚡ 一键连刷同源链 (余 ${homoRem} 题)` : `✓ 同源 ${homoItems.length} 题已全斩`}
+            </button>
+          </div>
+          <div class="homologous-chips">
+            ${homoItems
+              .map((it) => {
+                const done = isQueueItemDone(it);
+                return `<button type="button" class="homo-chip ${done ? "is-done" : ""}" data-homo-kind="${it.kind}" data-homo-ref="${it.refNo}" data-homo-qid="${it.questionId}"><strong>${escapeHtml(it.badge)}</strong><span>${escapeHtml(it.label)}${done ? " ✓" : ""}</span></button>`;
+              })
+              .join("")}
+          </div>
+        </section>
       `
       : "";
 
@@ -1779,6 +2245,7 @@
 
     slot.innerHTML = `
       <div class="tut-wrap">
+        ${renderSprintQueueBannerHtml(card.questionId)}
         <article class="tut-stage-card">
           <header class="tut-stage-header">
             <div class="tut-stage-title-wrap">
@@ -1835,6 +2302,8 @@
             ${passBannerHtml}
           </section>
 
+          ${homologousHtml}
+
           <div class="slash-verdict-row">
             <button type="button" class="btn-slash-fuzzy ${curStatus === "fuzzy" ? "is-active" : ""}" id="btn-ss-fuzzy">⚠️ 没熟 · 进二刷池</button>
             <button type="button" class="btn-slash-kill" id="btn-ss-kill">✓ 背熟 · 立即斩掉</button>
@@ -1842,6 +2311,21 @@
         </article>
       </div>
     `;
+
+    bindSprintQueueBannerEvents();
+    const homoSprintBtn = document.getElementById("btn-ss-homo-sprint");
+    if (homoSprintBtn) {
+      homoSprintBtn.onclick = () => startSprintQueue(`${card.origNo} 同源一鱼多吃链`, homoItems);
+    }
+    slot.querySelectorAll("[data-homo-qid]").forEach((b) => {
+      b.onclick = () => {
+        jumpToAnyItem(
+          b.getAttribute("data-homo-kind"),
+          b.getAttribute("data-homo-ref"),
+          b.getAttribute("data-homo-qid")
+        );
+      };
+    });
 
     const maskBtn = document.getElementById("btn-ss-mask-toggle");
     if (maskBtn) {
@@ -2025,12 +2509,19 @@
     const shuffleBadge = q.type === "single" || q.type === "multiple"
       ? `<span class="badge-shuffle">⇄ 选项已随机洗牌</span>`
       : "";
-    const packBadge = b.packNo > 0 ? `<span class="badge-cat">单选第${b.packNo}包</span>` : "";
+    const pkObj = b.packNo > 0 ? SINGLE_PACKS.find((p) => p.packNo === b.packNo) : null;
+    const packBadge = pkObj ? `<span class="badge-cat">${escapeHtml(pkObj.label)}</span>` : "";
+    const examTimerBadge = isExamRunning
+      ? `<span class="q-exam-timer-pill">⏱ <span id="card-exam-timer-val">${formatSec(b.examElapsedSec)}</span></span>`
+      : "";
 
     let extraJumpHtml = "";
     if (FALSE_BY_QID.has(q.id)) {
       const fc = FALSE_BY_QID.get(q.id);
       extraJumpHtml = `<button type="button" class="q-tut-jump-btn" id="btn-q-to-false" data-target-fc="${fc.cardNo}">🔴 必错判断 #${fc.cardNo} 陷阱精讲</button>`;
+    } else if (MULTI_BY_QID.has(q.id)) {
+      const mc = MULTI_BY_QID.get(q.id);
+      extraJumpHtml = `<button type="button" class="q-tut-jump-btn" id="btn-q-to-multi" data-target-mc="${mc.cardNo}">🧩 多选规律 #${mc.cardNo} 排雷卡</button>`;
     } else if (SUBJ_BY_QID.has(q.id)) {
       const sc = SUBJ_BY_QID.get(q.id);
       extraJumpHtml = `<button type="button" class="q-tut-jump-btn" id="btn-q-to-subj" data-target-sc="${sc.cardNo}">✍️ 去主观专场翻牌背口诀</button>`;
@@ -2042,7 +2533,7 @@
         <details class="xjp-material-fold" open>
           <summary>
             <span>📄 ${q.type === "essay" ? "官方评分标准" : "原卷题干材料"}</span>
-            <span style="font-size:11.5px;color:var(--text-muted);">点击折叠/展开</span>
+            <span class="xjp-fold-action">点击折叠/展开</span>
           </summary>
           <div class="xjp-material-body">${escapeHtml(q.material)}</div>
         </details>
@@ -2062,17 +2553,28 @@
           const isSel = selSet.has(origId);
           const isAns = ansSet.has(origId);
           let cls = "option-row";
+          let tagHtml = "";
           if (showFeedback) {
-            if (isAns) cls += " is-correct";
-            else if (isSel && !isAns) cls += " is-wrong";
+            if (!isExamRunning) cls += " is-locked";
+            if (isAns && (q.type !== "multiple" || isSel || isStudy)) {
+              cls += " state-correct";
+              tagHtml = `<span class="opt-tag" style="background:var(--accent-emerald-soft);color:var(--accent-emerald);border:1px solid rgba(16,185,129,0.38);">✓ 正确答案</span>`;
+            } else if (isAns && q.type === "multiple" && !isSel) {
+              cls += " state-missed";
+              tagHtml = `<span class="opt-tag" style="background:var(--accent-amber-soft);color:var(--accent-amber);border:1px solid rgba(245,158,11,0.38);">⚠ 漏选项</span>`;
+            } else if (isSel && !isAns) {
+              cls += " state-wrong";
+              tagHtml = `<span class="opt-tag" style="background:var(--accent-coral-soft);color:var(--accent-coral);border:1px solid rgba(239,68,68,0.38);">✕ 你的错选</span>`;
+            }
           } else if (isSel) {
-            cls += " is-selected";
+            cls += " selected";
           }
           const keyTxt = q.type === "judge" ? (origId === "T" ? "✓" : "✕") : displayLetters[dispIdx] || origId;
           return `
             <button type="button" class="${cls}" data-opt-id="${origId}">
-              <span class="opt-key">${keyTxt}</span>
+              <span class="opt-letter">${keyTxt}</span>
               <span class="opt-text">${escapeHtml(opt.text)}</span>
+              ${tagHtml}
             </button>
           `;
         })
@@ -2124,10 +2626,18 @@
         const trapHtml = q.isKeyFalse && q.trapWrong
           ? `<div class="trap-pair-row" style="margin:6px 0;"><span class="trap-chip-bad">❌ ${escapeHtml(q.trapWrong)}</span><span>→ 正确应为</span><span class="trap-chip-good">✅ ${escapeHtml(q.trapRight)}</span></div>`
           : "";
+        const memHtml = q.memoryTip
+          ? `<div class="q-memory-banner">⚡ ${escapeHtml(q.memoryTip)}</div>`
+          : "";
+        const homoSubjHtml = q.homologousSubj
+          ? `<div class="q-homo-backlink"><span>🔗 同源大题：<strong>${escapeHtml(q.homologousSubj.origNo)} · ${escapeHtml(q.homologousSubj.title)}</strong></span><button type="button" class="tut-mini-pill" data-bank-homo-subj="${q.homologousSubj.cardNo}">去翻牌背口诀 →</button></div>`
+          : "";
         feedbackHtml = `
           <div class="feedback-panel ${statusCls}">
             <div class="feedback-head">${statusTitle}</div>
             ${trapHtml}
+            ${memHtml}
+            ${homoSubjHtml}
             <div class="explanation-text">${escapeHtml(q.explanation || "")}</div>
           </div>
         `;
@@ -2159,17 +2669,18 @@
       : "";
 
     slot.innerHTML = `
+      ${renderSprintQueueBannerHtml(q.id)}
       <article class="question-card">
         <div class="q-card-header">
           <div class="q-badges">
             <span class="badge-type">${typeTitle} · ${escapeHtml(q.origNo)}（${q.score.toFixed(1)}分）</span>
-            <span class="badge-cat">${escapeHtml(q.category)}</span>
-            ${packBadge}
+            ${pkObj ? packBadge : `<span class="badge-cat">${escapeHtml(q.category)}</span>`}
             ${shuffleBadge}
             ${extraJumpHtml}
           </div>
           <div class="q-actions-top">
-            <span style="font-size:12.5px;color:var(--text-secondary);">第 ${b.currentIndex + 1} / ${b.deckIds.length} 题</span>
+            ${examTimerBadge}
+            <span style="font-size:12.5px;color:var(--text-secondary);white-space:nowrap;">第 ${b.currentIndex + 1} / ${b.deckIds.length} 题</span>
             <button type="button" class="star-btn ${isStarred ? "starred" : ""}" id="btn-star-current">${isStarred ? "★ 已收藏" : "☆ 收藏"}</button>
           </div>
         </div>
@@ -2191,6 +2702,7 @@
       </article>
     `;
 
+    bindSprintQueueBannerEvents();
     const starBtn = document.getElementById("btn-star-current");
     if (starBtn) {
       starBtn.onclick = () => {
@@ -2202,28 +2714,19 @@
     }
     const toFalse = document.getElementById("btn-q-to-false");
     if (toFalse) {
-      toFalse.onclick = () => {
-        state.activeView = "objective_kill";
-        state.objKill.subTab = "false_judge";
-        state.objKill.falseFilter = "all";
-        state.objKill.falseCardNo = Number(toFalse.getAttribute("data-target-fc"));
-        saveState();
-        render();
-        window.scrollTo({ top: 0, behavior: "instant" });
-      };
+      toFalse.onclick = () => jumpToAnyItem("false_judge", Number(toFalse.getAttribute("data-target-fc")));
+    }
+    const toMulti = document.getElementById("btn-q-to-multi");
+    if (toMulti) {
+      toMulti.onclick = () => jumpToAnyItem("multi_rule", Number(toMulti.getAttribute("data-target-mc")));
     }
     const toSubj = document.getElementById("btn-q-to-subj");
     if (toSubj) {
-      toSubj.onclick = () => {
-        state.activeView = "subjective_slash";
-        state.subjSlash.statusFilter = "all";
-        state.subjSlash.typeFilter = "all";
-        state.subjSlash.cardNo = Number(toSubj.getAttribute("data-target-sc"));
-        saveState();
-        render();
-        window.scrollTo({ top: 0, behavior: "instant" });
-      };
+      toSubj.onclick = () => jumpToAnyItem("subjective", Number(toSubj.getAttribute("data-target-sc")));
     }
+    slot.querySelectorAll("[data-bank-homo-subj]").forEach((btn) => {
+      btn.onclick = () => jumpToAnyItem("subjective", Number(btn.getAttribute("data-bank-homo-subj")));
+    });
 
     if (CHOICE_TYPES.has(q.type) && !isStudy && (!rec.submitted || isExamRunning)) {
       slot.querySelectorAll("[data-opt-id]").forEach((btn) => {
@@ -2263,8 +2766,15 @@
     }
 
     const ta = document.getElementById("short-answer-input");
+    const autoResizeTa = (el) => {
+      if (!el) return;
+      el.style.height = "auto";
+      el.style.height = `${Math.min(460, Math.max(120, el.scrollHeight + 4))}px`;
+    };
     if (ta) {
+      autoResizeTa(ta);
       ta.oninput = () => {
+        autoResizeTa(ta);
         rec.draft = ta.value;
         const len = ta.value.trim().length;
         const cnt = document.getElementById("short-char-count");
@@ -2425,11 +2935,15 @@
           const st = getFalseCardStatus(c);
           const isCur = c.cardNo === state.objKill.falseCardNo;
           const cls = [isCur ? "is-current" : "", st === "slashed" ? "is-done" : st === "fuzzy" ? "is-fuzzy" : ""].filter(Boolean).join(" ");
+          const hideSpoiler = state.objKill.falseMaskTrap && st !== "slashed" && !state.objKill.falseRevealed[c.questionId];
+          const subLine = hideSpoiler
+            ? `🔒 闭卷防剧透 · ${escapeHtml(c.category)}（判题后解锁纠错词）`
+            : `❌ ${escapeHtml(c.wrongPhrase)} → ✅ ${escapeHtml(c.rightPhrase)}`;
           return `
             <button type="button" class="tut-dir-item ${cls}" data-dir-fj="${c.cardNo}">
               <div class="tut-dir-left">
                 <span class="tut-dir-title">#${String(c.cardNo).padStart(2, "0")} · ${escapeHtml(c.stem)}</span>
-                <span class="tut-dir-sub">❌ ${escapeHtml(c.wrongPhrase)} → ✅ ${escapeHtml(c.rightPhrase)}</span>
+                <span class="tut-dir-sub">${subLine}</span>
               </div>
               <span class="tut-dir-status">${st === "slashed" ? "✓ 已斩" : st === "fuzzy" ? "⚠ 二刷" : "○ 待背"}</span>
             </button>
@@ -2443,24 +2957,44 @@
             render();
           };
         });
+        const curFjEl = matrixEl.querySelector(".tut-dir-item.is-current");
+        if (curFjEl) curFjEl.scrollIntoView({ block: "nearest" });
       } else {
-        if (titleEl) titleEl.textContent = `106道多选规律 · 目录 (${metrics.multiSlashed}/106)`;
-        if (subHintEl) subHintEl.textContent = "按 6 两选 → 54 排1雷 → 46 全选 排序";
-        document.getElementById("leg-correct").textContent = `已斩 ${metrics.multiSlashed}`;
-        document.getElementById("leg-partial").textContent = `二刷 ${metrics.multiFuzzy}`;
+        const grpFilter = state.objKill.multiGroupFilter;
+        const grpPool = grpFilter === "all" ? MULTI_CARDS : MULTI_CARDS.filter((c) => c.multiGroup === grpFilter);
+        let grpSlashed = 0, grpFuzzy = 0;
+        grpPool.forEach((c) => {
+          const s = getMultiCardStatus(c);
+          if (s === "slashed") grpSlashed += 1;
+          else if (s === "fuzzy") grpFuzzy += 1;
+        });
+        const grpTodo = Math.max(0, grpPool.length - grpSlashed);
+        const filteredMr = getFilteredMultiCards();
+        const dirMrList = filteredMr.length ? filteredMr : grpPool;
+        const grpTitleMap = { all: "106道多选规律", two: "6道精选两项", drop1: "54道排1雷", all4: "46道全选ABCD" };
+        const dirLabel = grpTitleMap[grpFilter] || "106道多选规律";
+        if (titleEl) titleEl.textContent = `${dirLabel} · 目录 (${grpSlashed}/${grpPool.length})`;
+        if (subHintEl) subHintEl.textContent = state.objKill.multiMaskRule ? "闭卷排雷模式已隐藏剧透标签 · 斩题即解锁" : "按 6 两选 → 54 排1雷 → 46 全选 排序";
+        document.getElementById("leg-correct").textContent = `已斩 ${grpSlashed}`;
+        document.getElementById("leg-partial").textContent = `二刷 ${grpFuzzy}`;
         setLegendWrongDot(true);
-        document.getElementById("leg-wrong").textContent = `全选 46`;
-        document.getElementById("leg-unans").textContent = `待背 ${metrics.multiTodo}`;
+        document.getElementById("leg-wrong").textContent = `本组 ${grpPool.length}`;
+        document.getElementById("leg-unans").textContent = `待背 ${grpTodo}`;
 
-        matrixEl.innerHTML = MULTI_CARDS.map((c) => {
+        matrixEl.innerHTML = dirMrList.map((c) => {
           const st = getMultiCardStatus(c);
           const isCur = c.cardNo === state.objKill.multiCardNo;
           const cls = [isCur ? "is-current" : "", st === "slashed" ? "is-done" : st === "fuzzy" ? "is-fuzzy" : ""].filter(Boolean).join(" ");
+          const trial = state.objKill.multiTrial[c.questionId] || {};
+          const hideRuleSpoiler = state.objKill.multiMaskRule && st !== "slashed" && !trial.checked && !state.objKill.multiRevealed[c.questionId];
+          const subTxt = hideRuleSpoiler
+            ? `🔒 闭卷排雷待斩 · ${escapeHtml(c.category)}`
+            : `${escapeHtml(c.ruleTag)} · ${escapeHtml(c.category)}`;
           return `
             <button type="button" class="tut-dir-item ${cls}" data-dir-mr="${c.cardNo}">
               <div class="tut-dir-left">
                 <span class="tut-dir-title">#${String(c.cardNo).padStart(3, "0")} · ${escapeHtml(c.stem)}</span>
-                <span class="tut-dir-sub">${escapeHtml(c.ruleTag)} · ${escapeHtml(c.category)}</span>
+                <span class="tut-dir-sub">${subTxt}</span>
               </div>
               <span class="tut-dir-status">${st === "slashed" ? "✓ 已斩" : st === "fuzzy" ? "⚠ 二刷" : "○ 待背"}</span>
             </button>
@@ -2468,13 +3002,13 @@
         }).join("");
         matrixEl.querySelectorAll("[data-dir-mr]").forEach((b) => {
           b.onclick = () => {
-            state.objKill.multiStatusFilter = "all";
-            state.objKill.multiGroupFilter = "all";
             state.objKill.multiCardNo = Number(b.getAttribute("data-dir-mr"));
             closeSheet();
             render();
           };
         });
+        const curMrEl = matrixEl.querySelector(".tut-dir-item.is-current");
+        if (curMrEl) curMrEl.scrollIntoView({ block: "nearest" });
       }
       if (qaRandom) qaRandom.textContent = "🔴 切至 37 必错判断";
       if (qaWrong) qaWrong.textContent = "🧩 切至 106 多选规律";
@@ -2536,18 +3070,24 @@
     document.getElementById("leg-unans").textContent = `未答 ${deckStats.unansweredCount}`;
 
     const deck = state.bank.deckIds;
+    const isExamLive = state.mode === "exam" && !state.bank.examSubmitted;
     matrixEl.innerHTML = deck
       .map((id, idx) => {
         const q = Q_MAP.get(id);
         const rec = state.bank.records[id];
         const mastered = isQuestionMastered(q);
+        const starred = Boolean(state.bank.starred[id]);
         let stCls = "";
-        if (rec && rec.submitted) {
-          stCls = rec.status === "correct" ? "st-correct" : rec.status === "partial" ? "st-partial" : "st-wrong";
+        if (isExamLive) {
+          const hasDraft = rec && (Array.isArray(rec.draft) ? rec.draft.length > 0 : String(rec.draft || "").trim().length > 0);
+          if (hasDraft) stCls = "m-answered-exam";
+        } else if (rec && rec.submitted) {
+          stCls = rec.status === "correct" ? "m-correct" : rec.status === "partial" ? "m-partial" : "m-wrong";
         } else if (mastered) {
-          stCls = "st-correct";
+          stCls = "m-correct";
         }
-        return `<button type="button" class="q-cell ${stCls} ${idx === state.bank.currentIndex ? "is-current" : ""}" data-cell-idx="${idx}">${idx + 1}</button>`;
+        const starHtml = starred ? `<span class="cell-star">★</span>` : "";
+        return `<button type="button" class="matrix-cell ${stCls} ${idx === state.bank.currentIndex ? "m-current" : ""}" data-cell-idx="${idx}">${idx + 1}${starHtml}</button>`;
       })
       .join("");
 
@@ -2644,7 +3184,7 @@
         const pos = card ? list.findIndex((c) => c.cardNo === card.cardNo) : -1;
         if (prevLbl) prevLbl.textContent = "上一题";
         if (nextLbl) nextLbl.textContent = "下一题";
-        if (sheetLbl) sheetLbl.textContent = card ? `目录 ${card.cardNo}/106` : `目录 106`;
+        if (sheetLbl) sheetLbl.textContent = list.length ? `目录 ${pos >= 0 ? pos + 1 : 1}/${list.length}` : `目录 0`;
         prevBtn.disabled = pos <= 0;
         nextBtn.disabled = pos === -1 || pos >= list.length - 1;
         prevBtn.onclick = () => { if (pos > 0) { state.objKill.multiCardNo = list[pos - 1].cardNo; saveState(); render(); window.scrollTo({ top: 0, behavior: "instant" }); } };
@@ -2867,6 +3407,197 @@
     }
   }
 
+  /* ==================== 全库 648 题关键词与易混题眼秒搜器 + 横向渐隐遮罩 + 键盘快捷键 ==================== */
+  const SEARCH_HOT_WORDS = ["四梁八柱", "根本方向", "本质特征", "首要任务", "2035", "政治安全", "第一动力", "自我革命"];
+
+  function highlightMatchHtml(text, kw) {
+    const raw = String(text || "");
+    if (!kw) return escapeHtml(raw);
+    const escKw = kw.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(`(${escKw})`, "gi");
+    return raw
+      .split(re)
+      .map((part, idx) => (idx % 2 === 1 ? `<mark class="search-hl">${escapeHtml(part)}</mark>` : escapeHtml(part)))
+      .join("");
+  }
+
+  function openSearchModal(presetKw) {
+    hideToast();
+    state.search.open = true;
+    if (typeof presetKw === "string") state.search.query = presetKw;
+    const bd = document.getElementById("search-modal-backdrop");
+    if (bd) bd.style.display = "flex";
+    const inp = document.getElementById("global-search-input");
+    if (inp) {
+      inp.value = state.search.query || "";
+      setTimeout(() => inp.focus(), 40);
+    }
+    renderSearchModalResults();
+  }
+
+  function closeSearchModal() {
+    state.search.open = false;
+    const bd = document.getElementById("search-modal-backdrop");
+    if (bd) bd.style.display = "none";
+  }
+
+  function renderSearchModalResults() {
+    const hotBox = document.getElementById("search-hot-chips");
+    const tabsBox = document.getElementById("search-type-tabs");
+    const listBox = document.getElementById("search-results-list");
+    const clrBtn = document.getElementById("btn-clear-search");
+    const inp = document.getElementById("global-search-input");
+    if (!listBox) return;
+
+    const kw = String(state.search.query || "").trim();
+    if (clrBtn) clrBtn.style.display = kw ? "" : "none";
+
+    if (hotBox) {
+      hotBox.innerHTML = `<span style="font-size:11.5px;color:var(--text-muted);font-weight:700;">高频易混对比：</span>` +
+        SEARCH_HOT_WORDS.map((w) => `<button type="button" class="search-hot-chip ${kw === w ? "active" : ""}" data-hot-kw="${escapeHtml(w)}">${escapeHtml(w)}</button>`).join("");
+      hotBox.querySelectorAll("[data-hot-kw]").forEach((b) => {
+        b.onclick = () => {
+          const nextW = b.getAttribute("data-hot-kw");
+          state.search.query = state.search.query === nextW ? "" : nextW;
+          if (inp) inp.value = state.search.query;
+          renderSearchModalResults();
+        };
+      });
+    }
+
+    const tf = state.search.typeFilter || "all";
+    const matchedAll = [];
+    const kwLower = kw.toLowerCase();
+
+    (SUBJECT.questions || []).forEach((q) => {
+      const fc = FALSE_BY_QID.get(q.id);
+      const mc = MULTI_BY_QID.get(q.id);
+      const sc = SUBJ_BY_QID.get(q.id);
+      const optStr = (q.options || []).map((o) => o.text).join(" ");
+      const hay = `${q.origNo} ${q.stem} ${optStr} ${q.memoryTip || ""} ${q.explanation || ""} ${fc ? `${fc.wrongPhrase} ${fc.rightPhrase} ${fc.explain}` : ""} ${mc ? `${mc.ruleTag} ${mc.ruleTip}` : ""} ${sc ? `${sc.mnemonic} ${sc.fullScoreMini}` : ""}`.toLowerCase();
+      if (kwLower && !hay.includes(kwLower)) return;
+
+      let bucket = "other";
+      if (fc) bucket = "false37";
+      else if (mc) bucket = "multi106";
+      else if (sc) bucket = "subj35";
+      else if (q.type === "single") bucket = "single393";
+
+      matchedAll.push({ q, fc, mc, sc, bucket });
+    });
+
+    const orderRank = { false37: 1, subj35: 2, multi106: 3, single393: 4, other: 5 };
+    matchedAll.sort((a, b) => (orderRank[a.bucket] - orderRank[b.bucket]) || (a.q.id - b.q.id));
+
+    const cntBy = {
+      all: matchedAll.length,
+      false37: matchedAll.filter((x) => x.bucket === "false37").length,
+      subj35: matchedAll.filter((x) => x.bucket === "subj35").length,
+      multi106: matchedAll.filter((x) => x.bucket === "multi106").length,
+      single393: matchedAll.filter((x) => x.bucket === "single393").length
+    };
+
+    if (tabsBox) {
+      const tDefs = [
+        { k: "all", t: `全部 (${cntBy.all})` },
+        { k: "false37", t: `🔴 必错 (${cntBy.false37})` },
+        { k: "subj35", t: `✍️ 大题 (${cntBy.subj35})` },
+        { k: "multi106", t: `🧩 多选 (${cntBy.multi106})` },
+        { k: "single393", t: `🎯 单选 (${cntBy.single393})` }
+      ];
+      tabsBox.innerHTML = tDefs
+        .map((d) => `<button type="button" class="search-hot-chip ${tf === d.k ? "active" : ""}" data-srch-tf="${d.k}">${d.t}</button>`)
+        .join("");
+      tabsBox.querySelectorAll("[data-srch-tf]").forEach((b) => {
+        b.onclick = () => {
+          state.search.typeFilter = b.getAttribute("data-srch-tf");
+          renderSearchModalResults();
+        };
+      });
+    }
+
+    const filtered = tf === "all" ? matchedAll : matchedAll.filter((x) => x.bucket === tf);
+    if (!filtered.length) {
+      listBox.innerHTML = `<div style="text-align:center;padding:34px 12px;color:var(--text-muted);font-size:13.5px;">未搜到含「${escapeHtml(kw)}」的题目，试试点上方高频易混词或缩短关键词。</div>`;
+      return;
+    }
+
+    const shown = filtered.slice(0, 45);
+    listBox.innerHTML = shown
+      .map(({ q, fc, mc, sc }) => {
+        let badge = `🎯 ${q.origNo}`;
+        let jumpKind = "bank";
+        let jumpNo = q.id;
+        let tipLine = q.memoryTip || q.explanation || "";
+        if (fc) {
+          badge = `🔴 必错判断 #${fc.cardNo}`;
+          jumpKind = "false_judge";
+          jumpNo = fc.cardNo;
+          tipLine = `❌ 陷阱「${fc.wrongPhrase}」→ ✅ 正话「${fc.rightPhrase}」｜${fc.explain}`;
+        } else if (sc) {
+          badge = `✍️ ${sc.origNo} (${sc.score}分)`;
+          jumpKind = "subjective";
+          jumpNo = sc.cardNo;
+          tipLine = `💡 5秒口诀：${sc.mnemonic}`;
+        } else if (mc) {
+          badge = `🧩 ${mc.origNo} · ${mc.ruleTag}`;
+          jumpKind = "multi_rule";
+          jumpNo = mc.cardNo;
+          tipLine = `💡 ${mc.ruleTip}`;
+        } else if (q.type === "judge") {
+          badge = `✅ ${q.origNo} (正确)`;
+        }
+        const done = isQuestionMastered(q);
+        return `
+          <div class="search-res-item">
+            <div class="search-res-top">
+              <div class="search-res-badges">
+                <span class="tut-family-pill">${escapeHtml(badge)}</span>
+                <span class="tut-tag-pill">${escapeHtml(q.category)}</span>
+                ${done ? `<span class="tut-tag-pill is-mastered">✓ 已掌握</span>` : ""}
+              </div>
+              <button type="button" class="onepager-jump-btn" data-srch-kind="${jumpKind}" data-srch-no="${jumpNo}" data-srch-qid="${q.id}">直达精练 →</button>
+            </div>
+            <div class="search-res-stem">${highlightMatchHtml(q.stem, kw)}</div>
+            <div class="search-res-tip">${highlightMatchHtml(tipLine, kw)}</div>
+          </div>
+        `;
+      })
+      .join("") + (filtered.length > 45 ? `<div style="text-align:center;font-size:12px;color:var(--text-muted);padding:6px;">已展示前 45 条高相关结果（共 ${filtered.length} 条），继续输入可精准收窄</div>` : "");
+
+    listBox.querySelectorAll("[data-srch-qid]").forEach((b) => {
+      b.onclick = () => {
+        state.sprintQueue = null;
+        jumpToAnyItem(
+          b.getAttribute("data-srch-kind"),
+          b.getAttribute("data-srch-no"),
+          b.getAttribute("data-srch-qid")
+        );
+      };
+    });
+  }
+
+  function attachScrollFadeMask(el) {
+    if (!el) return;
+    const updateMask = () => {
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (maxScroll <= 4) {
+        el.classList.remove("fade-left", "fade-right", "fade-both");
+        return;
+      }
+      const atLeft = el.scrollLeft <= 5;
+      const atRight = el.scrollLeft >= maxScroll - 5;
+      el.classList.toggle("fade-left", !atLeft && atRight);
+      el.classList.toggle("fade-right", atLeft && !atRight);
+      el.classList.toggle("fade-both", !atLeft && !atRight);
+    };
+    if (!el._fadeBound) {
+      el._fadeBound = true;
+      el.addEventListener("scroll", updateMask, { passive: true });
+    }
+    updateMask();
+  }
+
   /* ==================== 全局事件绑定与主渲染入口 ==================== */
   function render() {
     syncThemeAndAccent();
@@ -2884,6 +3615,7 @@
 
     renderSidebarDrawer(metrics, deckStats);
     renderMobileThumbBar(metrics);
+    document.querySelectorAll(".mode-tabs, .scope-filters, .status-pills").forEach(attachScrollFadeMask);
   }
 
   function bindGlobalEvents() {
@@ -2895,6 +3627,98 @@
         render();
       };
     }
+
+    // 全库秒搜弹窗事件
+    const srchBtn = document.getElementById("btn-open-search");
+    if (srchBtn) srchBtn.onclick = () => openSearchModal();
+    const closeSrch = document.getElementById("btn-close-search-modal");
+    if (closeSrch) closeSrch.onclick = closeSearchModal;
+    const srchBd = document.getElementById("search-modal-backdrop");
+    if (srchBd) srchBd.onclick = (e) => { if (e.target === srchBd) closeSearchModal(); };
+    const srchInp = document.getElementById("global-search-input");
+    if (srchInp) {
+      srchInp.oninput = () => {
+        state.search.query = srchInp.value;
+        renderSearchModalResults();
+      };
+    }
+    const clrSrch = document.getElementById("btn-clear-search");
+    if (clrSrch) {
+      clrSrch.onclick = () => {
+        state.search.query = "";
+        if (srchInp) { srchInp.value = ""; srchInp.focus(); }
+        renderSearchModalResults();
+      };
+    }
+
+    // 电脑端全键盘快捷键（不影响输入框打字）
+    document.addEventListener("keydown", (e) => {
+      const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : "";
+      const isTyping = tag === "input" || tag === "textarea" || (e.target && e.target.isContentEditable);
+
+      if (e.key === "Escape") {
+        if (state.search.open) { closeSearchModal(); return; }
+        const iosBd = document.getElementById("ios-modal-backdrop");
+        if (iosBd && iosBd.style.display !== "none") { closeIosModal(); return; }
+        if (document.body.classList.contains("sheet-open")) { closeSheet(); return; }
+      }
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        openSearchModal();
+        return;
+      }
+      if (isTyping || state.search.open) return;
+
+      if (e.key === "/") {
+        e.preventDefault();
+        openSearchModal();
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        const prev = document.getElementById("btn-prev-q") || document.getElementById("m-btn-prev");
+        if (prev && !prev.disabled) prev.click();
+        return;
+      }
+      if (e.key === "ArrowRight") {
+        const next = document.getElementById("btn-next-q") || document.getElementById("m-btn-next");
+        if (next && !next.disabled) next.click();
+        return;
+      }
+
+      const kl = e.key.toLowerCase();
+      if (state.activeView === "objective_kill" && state.objKill.subTab === "false_judge") {
+        if (kl === "t") { const b = document.querySelector('[data-fj-pick="T"]'); if (b) b.click(); }
+        else if (kl === "f" || kl === "2") { const b = document.querySelector('[data-fj-pick="F"]'); if (b) b.click(); }
+        else if (e.key === "Enter" || e.key === " ") {
+          const nb = document.getElementById("btn-fj-next-after-ok") || document.getElementById("btn-fj-kill");
+          if (nb) { e.preventDefault(); nb.click(); }
+        }
+      } else if (state.activeView === "objective_kill" && state.objKill.subTab === "multi_rule") {
+        const idxMap = { "1": 0, "2": 1, "3": 2, "4": 3, a: 0, b: 1, c: 2, d: 3 };
+        if (idxMap[kl] !== undefined) {
+          const opts = document.querySelectorAll("[data-mr-opt]");
+          if (opts[idxMap[kl]]) opts[idxMap[kl]].click();
+        } else if (e.key === "Enter") {
+          const sb = document.getElementById("btn-mr-submit") || document.getElementById("btn-mr-next-ok") || document.getElementById("btn-mr-kill");
+          if (sb) { e.preventDefault(); sb.click(); }
+        }
+      } else if (state.activeView === "xjp_bank") {
+        const idxMap = { "1": 0, "2": 1, "3": 2, "4": 3, a: 0, b: 1, c: 2, d: 3 };
+        if (idxMap[kl] !== undefined) {
+          const opts = document.querySelectorAll(".options-list [data-opt-id]");
+          if (opts[idxMap[kl]]) opts[idxMap[kl]].click();
+        } else if (kl === "t") {
+          const b = document.querySelector('.options-list [data-opt-id="T"]');
+          if (b) b.click();
+        } else if (kl === "f") {
+          const b = document.querySelector('.options-list [data-opt-id="F"]');
+          if (b) b.click();
+        } else if (e.key === "Enter") {
+          const sb = document.getElementById("btn-submit-multi") || document.getElementById("btn-next-q");
+          if (sb && !sb.disabled) { e.preventDefault(); sb.click(); }
+        }
+      }
+    });
 
     const iosBtn = document.getElementById("btn-open-ios-modal");
     if (iosBtn) iosBtn.onclick = () => openIosModal("connect");

@@ -1,4 +1,4 @@
-const CACHE_NAME = "xjp-sprint-ios-v24";
+const CACHE_NAME = "xjp-sprint-ios-v25";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",

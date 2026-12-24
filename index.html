@@ -51,12 +51,17 @@
       </div>
 
       <div class="header-actions">
+        <button type="button" class="icon-btn search-entry-btn" id="btn-open-search" title="全库 648 题关键词与易混题眼秒搜（快捷键 / ）">
+          <span>🔍</span>
+          <span class="label-desktop">秒搜</span>
+          <span class="label-mobile">搜</span>
+        </button>
         <button type="button" class="icon-btn ios-entry-btn" id="btn-open-ios-modal" title="iPhone 扫码直连 / 添加主屏幕离线 App / 习概学习进度互传">
           <span>📱</span>
           <span class="label-desktop">离线 App</span>
           <span class="label-mobile">App</span>
         </button>
-        <button type="button" class="icon-btn" id="btn-toggle-theme"><span class="label-desktop">☀ 宣纸亮色</span><span class="label-mobile">☀ 亮色</span></button>
+        <button type="button" class="icon-btn" id="btn-toggle-theme"><span class="label-desktop">☀ 宣纸亮色</span><span class="label-mobile">☀</span></button>
       </div>
 
       <!-- 习概单科 1 天速通四大特化入口（移动端 2×2 / 桌面端 1×4） -->
@@ -191,7 +196,7 @@
               <button type="button" class="btn-secondary btn-compact" id="btn-copy-ios-url">复制链接</button>
             </div>
             <div class="server-hint-line" id="ios-server-status-hint">
-              提示：iPhone 打开相机对准左侧二维码即可进入「习概考点通关台」手机版。
+              提示：iPhone 打开相机对准二维码即可进入「习概考点通关台」手机版。
             </div>
 
             <div class="ios-pwa-steps">
@@ -247,6 +252,31 @@
           </div>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- 全库 648 题关键词与易混题眼秒搜模态框 -->
+  <div class="modal-backdrop" id="search-modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="search-modal-title">
+    <div class="modal-card search-modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 class="modal-title" id="search-modal-title">🔍 全库 648 题 · 题眼与易混概念秒搜器</h3>
+          <p class="modal-sub">输入任意关键词（或点下方高频易混词），一屏拉出关联必错判断、多选排雷、大题口诀与单选对比防混</p>
+        </div>
+        <button type="button" class="modal-close-btn" id="btn-close-search-modal" aria-label="关闭秒搜">✕</button>
+      </div>
+
+      <div class="search-controls-box">
+        <div class="search-input-row">
+          <span class="search-ico">🔍</span>
+          <input type="search" id="global-search-input" class="global-search-input" placeholder="搜题干 / 陷阱词 / 题眼口诀（如：四梁八柱、根本方向、2035、政治安全）..." autocomplete="off" spellcheck="false" />
+          <button type="button" class="search-clear-btn" id="btn-clear-search" style="display:none;">清空</button>
+        </div>
+        <div class="search-hot-row" id="search-hot-chips"></div>
+        <div class="search-type-tabs" id="search-type-tabs"></div>
+      </div>
+
+      <div class="search-results-list" id="search-results-list"></div>
     </div>
   </div>
 
