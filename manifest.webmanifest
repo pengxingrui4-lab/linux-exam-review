@@ -1,20 +1,14 @@
 {
-  "name": "习概考点通关台 · 《习近平新时代中国特色社会主义思想概论》648题1天速通专场",
-  "short_name": "习概通关台",
-  "description": "《习近平新时代中国特色社会主义思想概论》单科冲刺工作台：37必错判断陷阱词专杀 + 106多选三层排除 + 393单选8包闯关 + 35主观大题（25简答+9材料+15分论述）1天极限消化，支持 iOS 全屏离线",
+  "name": "四级与三级通关台 · CET-4实战开口 & 计算机三级网络技术",
+  "short_name": "四级与三级",
+  "description": "英语四级60天实战开口（400+发音活词块+60情景开口造句+四级真题）与计算机三级网络技术（240选择+44上机CLI配置靶场+15压轴CIDR应用大题）离线双栖通关台",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0d1219",
-  "theme_color": "#0d1219",
-  "lang": "zh-CN",
+  "background_color": "#0b101b",
+  "theme_color": "#0b101b",
   "icons": [
-    {
-      "src": "./icons/apple-touch-icon.png",
-      "sizes": "180x180",
-      "type": "image/png"
-    },
     {
       "src": "./icons/icon-192.png",
       "sizes": "192x192",

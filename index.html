@@ -1,95 +1,93 @@
 <!DOCTYPE html>
-<html lang="zh-CN" data-theme="dark" data-accent="crimson">
+<html lang="zh-CN" data-theme="dark" data-subject="cet4">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" id="meta-theme-color" content="#0d1219" />
+  <meta name="theme-color" id="meta-theme-color" content="#0b101b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="习概通关台" />
+  <meta name="apple-mobile-web-app-title" content="四级与三级" />
   <meta name="format-detection" content="telephone=no" />
-  <title>习概考点通关台 · 《习近平新时代中国特色社会主义思想概论》648题1天速通专场</title>
+  <title>四级与三级通关台 · 英语四级60天实战开口 × 计算机三级网络技术</title>
   <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
   <link rel="apple-touch-icon" sizes="180x180" href="./icons/apple-touch-icon.png" />
-  <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./css/styles.css" />
+  <link rel="manifest" href="./manifest.webmanifest?v=30" />
+  <link rel="stylesheet" href="./css/styles.css?v=30" />
 </head>
 <body>
-  <!-- 顶部状态与习概 648 题四视图导航栏 -->
+  <!-- 顶部双科主控与四维特化视图导航栏（零外部字体阻塞，国内直连0秒瞬开） -->
   <header class="top-header">
     <div class="header-inner">
       <div class="brand-area">
-        <div class="brand-emblem" id="brand-emblem">🏛️</div>
-        <h1 class="brand-title">习概考点通关台</h1>
-        <span class="brand-sub" id="brand-sub">习概648题 · 613客观 + 35大题</span>
+        <div class="brand-emblem" id="brand-emblem" aria-hidden="true">
+          <svg class="ui-svg-ico" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" x2="12" y1="19" y2="22"/></svg>
+        </div>
+        <h1 class="brand-title" id="brand-title">四级与三级通关台</h1>
+      </div>
+
+      <!-- 双科一级切换胶囊：英语四级60天开口 <-> 计算机三级网络技术 -->
+      <div class="dual-subject-pill" id="dual-subject-switcher" role="tablist" aria-label="双科切换">
+        <button type="button" class="dual-subj-btn active" data-switch-subj="cet4" role="tab" aria-selected="true">
+          <span class="ds-flag" aria-hidden="true"><svg class="ui-svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>
+          <span class="label-desktop">英语四级 · 60天开口</span>
+          <span class="label-mobile">四级开口</span>
+          <span class="ds-badge" id="ds-meta-cet4">0%</span>
+        </button>
+        <button type="button" class="dual-subj-btn" data-switch-subj="ncre3" role="tab" aria-selected="false">
+          <span class="ds-flag" aria-hidden="true"><svg class="ui-svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg></span>
+          <span class="label-desktop">计算机三级 · 网络</span>
+          <span class="label-mobile">三级网络</span>
+          <span class="ds-badge" id="ds-meta-ncre3">0%</span>
+        </button>
       </div>
 
       <div class="status-pills" id="header-status-pills">
-        <span class="status-pill pill-mode">
-          <span class="dot-indicator"></span>
-          <span id="pill-mode-text"><span class="label-desktop">1天全题型速通总控</span><span class="label-mobile">速通总控</span></span>
-        </span>
         <span class="status-pill pill-timer" id="pill-timer-wrap" style="display:none;">
           <span>⏱</span>
           <span id="exam-timer-val">00:00</span>
         </span>
-        <span class="status-pill pill-shuffle-only" id="pill-shuffle-wrap">
-          <span>⚡</span>
-          <span id="pill-shuffle-text">客观 0/613 · 主观 0/35</span>
-        </span>
         <span class="status-pill">
-          <span id="pill-progress-text"><span class="label-desktop">总掌握 0 / 648 题</span><span class="label-mobile">已掌握 0/648</span></span>
+          <span id="pill-progress-text">已掌握 0 / 0</span>
         </span>
         <span class="status-pill pill-score">
           <span class="dot-indicator"></span>
-          <span id="pill-score-text"><span class="label-desktop">正确率 -- · 错题 0</span><span class="label-mobile">错题 0</span></span>
+          <span id="pill-score-text">正确率 -- · 错题 0</span>
         </span>
       </div>
 
       <div class="header-actions">
-        <button type="button" class="icon-btn search-entry-btn" id="btn-open-search" title="全库 648 题关键词与易混题眼秒搜（快捷键 / ）">
-          <span>🔍</span>
+        <button type="button" class="icon-btn tts-speed-btn" id="btn-tts-setting" title="切换英语离线真人发音口音与常速/慢速跟读">
+          <svg class="ui-svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <span class="label-desktop" id="tts-btn-desk">美音 1.0×</span>
+          <span class="label-mobile" id="tts-btn-mob">1.0×</span>
+        </button>
+        <button type="button" class="icon-btn search-entry-btn" id="btn-open-search" title="双科全库单词/短语/CLI命令/考点秒搜（快捷键 / ）">
+          <svg class="ui-svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           <span class="label-desktop">秒搜</span>
           <span class="label-mobile">搜</span>
         </button>
-        <button type="button" class="icon-btn ios-entry-btn" id="btn-open-ios-modal" title="iPhone 扫码直连 / 添加主屏幕离线 App / 习概学习进度互传">
-          <span>📱</span>
+        <button type="button" class="icon-btn ios-entry-btn" id="btn-open-ios-modal" title="iPhone 扫码装桌面 / 进度互传 / 单文件离线包">
+          <svg class="ui-svg-ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="20" x="5" y="2" rx="2" ry="2"/><path d="M12 18h.01"/></svg>
           <span class="label-desktop">离线 App</span>
           <span class="label-mobile">App</span>
         </button>
-        <button type="button" class="icon-btn" id="btn-toggle-theme"><span class="label-desktop">☀ 宣纸亮色</span><span class="label-mobile">☀</span></button>
+        <button type="button" class="icon-btn" id="btn-toggle-theme" title="切换深色/亮色主题">
+          <span class="label-desktop">☀ 晨读亮色</span>
+          <span class="label-mobile">☀</span>
+        </button>
       </div>
 
-      <!-- 习概单科 1 天速通四大特化入口（移动端 2×2 / 桌面端 1×4） -->
-      <div class="subject-switcher-row" role="tablist" aria-label="习概特化训练视图切换" id="subject-switcher"></div>
+      <!-- 当前科目四大特化训练入口（移动端 2×2 / 桌面端 1×4） -->
+      <div class="subject-switcher-row" role="tablist" aria-label="当前科目训练模块切换" id="subject-switcher"></div>
     </div>
   </header>
 
-  <!-- 模式切换与动态题型/专场抽题过滤器 -->
+  <!-- 子模块筛选与训练模式控制栏 -->
   <div class="control-bar-wrap" id="control-bar-wrap">
     <div class="control-bar">
-      <div class="mode-tabs" id="practice-mode-tabs" role="tablist" aria-label="复习模式切换">
-        <button type="button" class="tab-btn active" data-mode="practice">◈ 随机刷题即时判分</button>
-        <button type="button" class="tab-btn" data-mode="study">▤ 背题透视速览</button>
-        <button type="button" class="tab-btn" data-mode="exam">◷ 仿真模拟考 (100分)</button>
-      </div>
-
-      <div class="scope-filters" id="scope-filters" aria-label="题库抽取范围"></div>
-    </div>
-  </div>
-
-  <!-- iOS Safari 首次打开时的紧凑单行安装提示条 -->
-  <div class="ios-install-banner" id="ios-install-banner" style="display:none;">
-    <div class="ios-banner-text">
-      <strong>📲 添加主屏幕</strong> · 习概 648 题（37必错判断 + 106多选 + 35大题）离线随时刷
-    </div>
-    <div class="ios-banner-btns">
-      <button type="button" class="mini-btn banner-guide-btn" id="btn-banner-guide">步骤</button>
-      <button type="button" class="mini-btn" id="btn-banner-dismiss" aria-label="关闭提示">✕</button>
+      <div class="mode-tabs" id="practice-mode-tabs" role="tablist" aria-label="训练模式切换"></div>
+      <div class="scope-filters" id="scope-filters" aria-label="专题与状态筛选"></div>
     </div>
   </div>
 
@@ -100,19 +98,18 @@
       <div id="question-card-slot"></div>
     </div>
 
-    <!-- 移动端抽屉遮罩 -->
     <div class="sheet-backdrop" id="sheet-backdrop" aria-hidden="true"></div>
 
-    <!-- 右侧答题卡矩阵与快捷操作面板（移动端自动变身上拉抽屉 Bottom Sheet） -->
-    <aside class="sidebar-card" id="answer-sheet-drawer" aria-label="答题卡与速通目录清单">
+    <!-- 右侧进度矩阵与快捷面板（移动端变身上拉抽屉 Bottom Sheet） -->
+    <aside class="sidebar-card" id="answer-sheet-drawer" aria-label="学习目录与答题卡矩阵">
       <div class="sheet-grabber-wrap" id="sheet-grabber-wrap">
         <div class="sheet-grabber"></div>
       </div>
 
       <div class="sidebar-title-row">
         <div>
-          <h3 class="sidebar-title" id="sidebar-matrix-title">习概 648 题 · 速通总表</h3>
-          <span class="sidebar-sub-hint" id="sidebar-sub-hint">点击任意专场或题号直达突破</span>
+          <h3 class="sidebar-title" id="sidebar-matrix-title">学习目录与进度矩阵</h3>
+          <span class="sidebar-sub-hint" id="sidebar-sub-hint">点击任意词卡、靶场或题号直达</span>
         </div>
         <button type="button" class="sheet-close-btn" id="btn-close-sheet">✕ 收起</button>
       </div>
@@ -121,57 +118,55 @@
         <span class="legend-item"><span class="legend-dot c-correct"></span><span id="leg-correct">已斩 0</span></span>
         <span class="legend-item"><span class="legend-dot c-partial"></span><span id="leg-partial">二刷 0</span></span>
         <span class="legend-item"><span class="legend-dot c-wrong"></span><span id="leg-wrong">错题 0</span></span>
-        <span class="legend-item"><span class="legend-dot c-unanswered"></span><span id="leg-unans">待攻克 648</span></span>
+        <span class="legend-item"><span class="legend-dot c-unanswered"></span><span id="leg-unans">待攻克 0</span></span>
       </div>
-
-      <div class="matrix-jump-bar" id="matrix-jump-bar" aria-label="答题卡题型与位置速跳" style="display:none;"></div>
 
       <div class="question-matrix" id="question-matrix"></div>
 
       <div class="quick-actions-grid">
-        <button type="button" class="quick-btn" id="qa-random20">🎲 随机抽查 20 题</button>
-        <button type="button" class="quick-btn" id="qa-wrong">🔴 专杀 37 必错判断</button>
-        <button type="button" class="quick-btn" id="qa-short">✍️ 专斩 35 主观大题</button>
-        <button type="button" class="quick-btn" id="qa-reshuffle">📜 考前15分钟一页纸</button>
+        <button type="button" class="quick-btn" id="qa-btn-1">⚡ 闪电抽查 20 项</button>
+        <button type="button" class="quick-btn" id="qa-btn-2">💬 开口造句 / CLI靶场</button>
+        <button type="button" class="quick-btn" id="qa-btn-3">◷ 100分全真模考</button>
+        <button type="button" class="quick-btn" id="qa-btn-4">📜 考前救命一页纸</button>
       </div>
 
       <button type="button" class="quick-btn danger" id="qa-reset-records" style="width:100%;">
-        ✕ 清空当前视图学习记录重练
+        ✕ 清空当前模块学习记录重练
       </button>
 
       <details class="stats-breakdown-details" id="stats-breakdown-details" open>
-        <summary class="stats-breakdown-summary">📊 习概全库各题型掌握明细</summary>
+        <summary class="stats-breakdown-summary" id="stats-breakdown-title">📊 当前科目各模块掌握明细</summary>
         <div class="stats-breakdown" id="stats-breakdown"></div>
       </details>
     </aside>
   </main>
 
-  <!-- 移动端底部悬浮单手拇指操控栏 -->
-  <nav class="mobile-thumb-bar" id="mobile-thumb-bar" aria-label="移动端快捷切题与斩题操控">
+  <!-- 移动端底部单手拇指操控栏 -->
+  <nav class="mobile-thumb-bar" id="mobile-thumb-bar" aria-label="移动端快捷切题与操控">
     <button type="button" class="thumb-btn" id="m-btn-prev">
       <span class="thumb-ico" id="m-prev-ico">←</span>
-      <span id="m-prev-label">上一题</span>
+      <span id="m-prev-label">上一项</span>
     </button>
     <button type="button" class="thumb-btn thumb-sheet-trigger" id="m-btn-sheet">
       <span class="thumb-ico">▦</span>
-      <span id="m-sheet-label">总表 0/648</span>
+      <span id="m-sheet-label">目录 0/0</span>
     </button>
     <button type="button" class="thumb-btn thumb-action-main" id="m-btn-action">
-      <span id="m-action-label">▶ 一键续刷</span>
+      <span id="m-action-label">▶ 智能续刷</span>
     </button>
     <button type="button" class="thumb-btn" id="m-btn-next">
-      <span id="m-next-label">下一题</span>
+      <span id="m-next-label">下一项</span>
       <span class="thumb-ico" id="m-next-ico">→</span>
     </button>
   </nav>
 
-  <!-- iOS 手机端扫码直连 / 主屏幕安装 / 习概专场进度互传模态框 -->
+  <!-- iOS 手机端扫码直连 / 离线安装 / 双科进度互传模态框 -->
   <div class="modal-backdrop" id="ios-modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="ios-modal-title">
     <div class="modal-card">
       <div class="modal-header">
         <div>
-          <h3 class="modal-title" id="ios-modal-title">📱 iOS 手机版 · 习概648题扫码与离线中心</h3>
-          <p class="modal-sub">《习近平新时代中国特色社会主义思想概论》全题型专场（37必错判断 + 106多选规律 + 393单选 + 35主观大题）</p>
+          <h3 class="modal-title" id="ios-modal-title">📲 离线便携中心 · 四级 &amp; 三级双科</h3>
+          <p class="modal-sub">支持 iPhone / Android 扫码装桌面离线背单词刷三级，电脑与手机学习进度一键互传</p>
         </div>
         <button type="button" class="modal-close-btn" id="btn-close-ios-modal" aria-label="关闭弹窗">✕</button>
       </div>
@@ -182,72 +177,51 @@
         <button type="button" class="modal-tab" data-ios-tab="portable">③ 离线单文件</button>
       </div>
 
-      <!-- Tab 1: 扫码直连与 iOS 添加到主屏幕指引 -->
       <div class="modal-pane active" id="ios-pane-connect">
         <div class="qr-connect-grid">
           <div class="qr-box-col">
             <div class="qr-svg-frame" id="ios-qr-svg-box" aria-label="手机扫码二维码"></div>
             <div class="qr-channel-pills" id="ios-url-pills"></div>
           </div>
-
           <div class="qr-guide-col">
             <div class="url-copy-row">
               <input type="text" class="qr-url-input" id="ios-qr-url-input" readonly autocomplete="off" spellcheck="false" aria-label="手机访问网址" />
               <button type="button" class="btn-secondary btn-compact" id="btn-copy-ios-url">复制链接</button>
             </div>
             <div class="server-hint-line" id="ios-server-status-hint">
-              提示：iPhone 打开相机对准二维码即可进入「习概考点通关台」手机版。
+              提示：手机相机扫码即可打开，支持离线真人英语发音与三级 CLI 靶场训练。
             </div>
-
             <div class="ios-pwa-steps">
-              <div class="pwa-steps-title">🍏 iPhone (iOS Safari) 变身原生全屏离线 App 三步法</div>
-              <div class="pwa-step-item">
-                <span class="step-num">1</span>
-                <span>用 iPhone <strong>相机扫码</strong>（若已装旧版，打开刷新一次即自动更新为最新习概 648 题专场）</span>
-              </div>
-              <div class="pwa-step-item">
-                <span class="step-num">2</span>
-                <span>轻点 Safari 底部工具栏中间的 <strong>分享图标 <code>[↑]</code></strong></span>
-              </div>
-              <div class="pwa-step-item">
-                <span class="step-num">3</span>
-                <span>上滑菜单点 <strong>「添加到主屏幕」</strong> → 点 <strong>「添加」</strong>，进考场前断网也能随时刷题与背救命一页纸！</span>
-              </div>
+              <div class="pwa-steps-title">🍏 添加到手机主屏幕三步法（断网秒开 + 离线语音朗读）</div>
+              <div class="pwa-step-item"><span class="step-num">1</span><span>用手机浏览器或 Safari <strong>扫码打开</strong>本页</span></div>
+              <div class="pwa-step-item"><span class="step-num">2</span><span>点底部工具栏 <strong>分享按钮 <code>[↑]</code></strong></span></div>
+              <div class="pwa-step-item"><span class="step-num">3</span><span>选 <strong>「添加到主屏幕」</strong>，每天通勤随时点开狂背口语词块与刷三级真题！</span></div>
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Tab 2: 电脑 ↔ iPhone 习概刷题与斩题进度互传 -->
       <div class="modal-pane" id="ios-pane-sync" style="display:none;">
         <p class="sync-desc">
-          无需注册账号：一键打包导出<strong>37必错判断、106多选规律、35主观大题斩题进度及全库648题错题本与收藏</strong>，发到手机粘贴即可无缝接力。
+          一键打包导出<strong>英语四级词块/造句/真题 + 计算机三级网络技术</strong>全部斩词进度与错题本，跨设备粘贴即可无缝续刷。
         </p>
         <div class="sync-actions-row">
-          <button type="button" class="btn-primary btn-compact" id="btn-export-sync">⇄ 生成并复制习概进度码</button>
+          <button type="button" class="btn-primary btn-compact" id="btn-export-sync">⇄ 生成并复制双科进度码</button>
           <button type="button" class="btn-secondary btn-compact" id="btn-import-sync">✓ 导入下方进度码</button>
         </div>
-        <textarea
-          id="ios-sync-textarea"
-          class="sync-code-textarea"
-          placeholder="点击上方「生成」导出 XJSYNC1: 进度同步码，或在此粘贴另一台设备的进度码后点「导入」..."
-          autocapitalize="none"
-          autocorrect="off"
-          spellcheck="false"
-        ></textarea>
+        <textarea id="ios-sync-textarea" class="sync-code-textarea" placeholder="点击上方「生成」导出 DUALSYNC2: 进度同步码，或粘贴另一台设备的同步码后点「导入」..." autocapitalize="none" autocorrect="off" spellcheck="false"></textarea>
         <div class="sync-feedback" id="ios-sync-feedback"></div>
       </div>
 
-      <!-- Tab 3: 单文件便携离线包 -->
       <div class="modal-pane" id="ios-pane-portable" style="display:none;">
         <div class="portable-card">
-          <div class="portable-title">📦 零网络依赖 · 「习概考点通关台」648题单文件离线版</div>
+          <div class="portable-title">📦 零网络依赖 · 「四级与三级通关台」单文件完整离线包</div>
           <p class="sync-desc">
-            已将 37 必错判断陷阱纠错、106 多选三层排除、393 单选八包闯关、35 主观大题口诀翻牌与智能评分器、考前 15 分钟救命一页纸全量打包进单个 <code>.html</code> 文件，支持 <strong>AirDrop</strong>、<strong>微信文件传输助手</strong> 或任意浏览器离线秒开。
+            已将四级 400+ 发音活词块、60 情景开口造句、四级真题与计算机三级网络技术 240 选择、44 上机 CLI 靶场、15 压轴 CIDR 大题全量打包进单个 <code>.html</code> 文件，微信/AirDrop 秒开。
           </p>
           <div class="portable-btns">
-            <a class="btn-primary btn-compact link-btn" href="./linux-review-portable.html" download="习概考点通关台-648题全题型速通-离线版.html" id="btn-download-portable">
-              ⬇ 下载习概 648 题单文件离线版 (.html)
+            <a class="btn-primary btn-compact link-btn" href="./linux-review-portable.html" download="四级与三级通关台-60天实战开口与三级网络-离线版.html" id="btn-download-portable">
+              ⬇ 下载双科单文件离线版 (.html)
             </a>
           </div>
         </div>
@@ -255,13 +229,13 @@
     </div>
   </div>
 
-  <!-- 全库 648 题关键词与易混题眼秒搜模态框 -->
+  <!-- 双科全库秒搜器（查英文短语/中文句意/同义替换/Cisco命令/IP子网考点） -->
   <div class="modal-backdrop" id="search-modal-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="search-modal-title">
     <div class="modal-card search-modal-card">
       <div class="modal-header">
         <div>
-          <h3 class="modal-title" id="search-modal-title">🔍 全库 648 题 · 题眼与易混概念秒搜器</h3>
-          <p class="modal-sub">输入任意关键词（或点下方高频易混词），一屏拉出关联必错判断、多选排雷、大题口诀与单选对比防混</p>
+          <h3 class="modal-title" id="search-modal-title">🔍 双科全库 · 词句 / 命令 / 考点秒搜</h3>
+          <p class="modal-sub" id="search-modal-sub">输入英文单词、口语中文意图、四级同义词或三级 OSPF / CatOS / DHCP 命令秒查对比</p>
         </div>
         <button type="button" class="modal-close-btn" id="btn-close-search-modal" aria-label="关闭秒搜">✕</button>
       </div>
@@ -269,7 +243,7 @@
       <div class="search-controls-box">
         <div class="search-input-row">
           <span class="search-ico">🔍</span>
-          <input type="search" id="global-search-input" class="global-search-input" placeholder="搜题干 / 陷阱词 / 题眼口诀（如：四梁八柱、根本方向、2035、政治安全）..." autocomplete="off" spellcheck="false" />
+          <input type="search" id="global-search-input" class="global-search-input" placeholder="搜 walk through / 排查 / 同义替换 / ospf / set vlan / 155.52 ..." autocomplete="off" spellcheck="false" />
           <button type="button" class="search-clear-btn" id="btn-clear-search" style="display:none;">清空</button>
         </div>
         <div class="search-hot-row" id="search-hot-chips"></div>
@@ -280,32 +254,17 @@
     </div>
   </div>
 
-  <!-- 原卷配图全屏高清多倍缩放灯箱 (Lightbox) -->
-  <div class="lightbox-backdrop" id="img-lightbox-backdrop" style="display:none;" role="dialog" aria-modal="true" aria-label="配图高清放大预览">
-    <div class="lightbox-topbar">
-      <span class="lightbox-caption" id="img-lightbox-caption">题目图表预览</span>
-      <div class="lightbox-controls">
-        <button type="button" class="lb-zoom-btn active" data-lb-zoom="1">1×</button>
-        <button type="button" class="lb-zoom-btn" data-lb-zoom="1.8">1.8×</button>
-        <button type="button" class="lb-zoom-btn" data-lb-zoom="2.6">2.6×</button>
-        <button type="button" class="lb-close-btn" id="btn-close-lightbox" aria-label="关闭大图">✕ 关闭</button>
-      </div>
-    </div>
-    <div class="lightbox-stage" id="img-lightbox-stage">
-      <img class="lightbox-img" id="img-lightbox-target" src="" alt="放大配图" />
-    </div>
-    <div class="lightbox-hint">提示：可点击上方倍率放大或拖动查看细节 · 点空白处关闭</div>
-  </div>
-
-  <!-- 轻量触控反馈 Toast -->
+  <!-- 顶部安全浮层 Toast -->
   <div class="mobile-toast" id="mobile-toast" aria-live="polite"></div>
 
-  <script src="./data/subject_xjp.js"></script>
-  <script src="./data/xjp_sprint.js"></script>
-  <script src="./data/questions.js"></script>
-  <script src="./js/grader.js"></script>
-  <script src="./js/qrcode-svg.js"></script>
-  <script src="./js/app.js"></script>
+  <script src="./data/subject_cet4.js?v=30"></script>
+  <script src="./data/cet4_spoken.js?v=30"></script>
+  <script src="./data/subject_ncre3.js?v=30"></script>
+  <script src="./data/ncre3_lab.js?v=30"></script>
+  <script src="./data/questions.js?v=30"></script>
+  <script src="./js/grader.js?v=30"></script>
+  <script src="./js/qrcode-svg.js?v=30"></script>
+  <script src="./js/app.js?v=30"></script>
   <script>
     if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
       window.addEventListener("load", function () {
@@ -317,7 +276,7 @@
             window.location.reload();
           }
         });
-        navigator.serviceWorker.register("./sw.js", { updateViaCache: "none" }).then(function (reg) {
+        navigator.serviceWorker.register("./sw.js?v=30", { updateViaCache: "none" }).then(function (reg) {
           reg.update();
         }).catch(function () {});
       });

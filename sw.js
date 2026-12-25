@@ -1,15 +1,17 @@
-const CACHE_NAME = "xjp-sprint-ios-v25";
+const CACHE_NAME = "cet4-ncre3-dual-v30";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.webmanifest",
-  "./css/styles.css",
-  "./data/subject_xjp.js",
-  "./data/xjp_sprint.js",
-  "./data/questions.js",
-  "./js/grader.js",
-  "./js/qrcode-svg.js",
-  "./js/app.js",
+  "./css/styles.css?v=30",
+  "./data/subject_cet4.js?v=30",
+  "./data/cet4_spoken.js?v=30",
+  "./data/subject_ncre3.js?v=30",
+  "./data/ncre3_lab.js?v=30",
+  "./data/questions.js?v=30",
+  "./js/grader.js?v=30",
+  "./js/qrcode-svg.js?v=30",
+  "./js/app.js?v=30",
   "./icons/apple-touch-icon.png",
   "./icons/icon-192.png",
   "./icons/icon-512.png",
@@ -18,7 +20,15 @@ const PRECACHE_ASSETS = [
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(PRECACHE_ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(
+        PRECACHE_ASSETS.map((url) =>
+          fetch(new Request(url, { cache: "reload" })).then((res) => {
+            if (res && res.ok) return cache.put(url, res);
+          })
+        )
+      )
+    ).then(() => self.skipWaiting())
   );
 });
 
@@ -45,6 +55,6 @@ self.addEventListener("fetch", (event) => {
         }
         return res;
       })
-      .catch(() => caches.match(req, { ignoreSearch: true }))
+      .catch(() => caches.match(req) || caches.match(req, { ignoreSearch: true }))
   );
 });
