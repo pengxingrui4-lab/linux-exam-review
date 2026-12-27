@@ -411,6 +411,108 @@
       .replace(/(<\/pre>)\s*<br>/g, "$1");
   }
 
+  /** myq《无机非金属材料》多空中文填空智能判分（支持无序集合与化学式/简称同义容错） */
+  function gradeMyqFillBlanks(question, slotValues) {
+    const blanks = question.blanks || [];
+    const vals = slotValues || [];
+    const normFill = (str) =>
+      normalizeIosInput(str)
+        .trim()
+        .toLowerCase()
+        .replace(/[，,、；;。．.\s'"`“”‘’()（）【】[\]~～\-–—至到%％]+/g, "");
+    const rawClean = (str) =>
+      normalizeIosInput(str)
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, "");
+
+    const candidateMatch = (userRaw, blankDef) => {
+      const nu = normFill(userRaw);
+      const ru = rawClean(userRaw);
+      if (!nu && !ru) return false;
+      const cands = [blankDef.answer].concat(Array.isArray(blankDef.aliases) ? blankDef.aliases : []).filter(Boolean);
+      return cands.some((c) => {
+        const nc = normFill(c);
+        const rc = rawClean(c);
+        if (ru && rc && ru === rc) return true;
+        if (nu && nc && nu === nc) return true;
+        // Allow numeric percentage ranges like "3-5" matching "3~5%"
+        if (nc && nc.length >= 2 && nu === nc) return true;
+        return false;
+      });
+    };
+
+    const details = new Array(blanks.length);
+    let hits = 0;
+
+    if (question.unordered) {
+      const usedBlankIdx = new Set();
+      blanks.forEach((b, i) => {
+        const userVal = String(vals[i] || "").trim();
+        let matched = false;
+        let matchedDef = b;
+        if (userVal) {
+          for (let j = 0; j < blanks.length; j++) {
+            if (usedBlankIdx.has(j)) continue;
+            if (candidateMatch(userVal, blanks[j])) {
+              matched = true;
+              usedBlankIdx.add(j);
+              matchedDef = blanks[j];
+              break;
+            }
+          }
+        }
+        if (matched) hits += 1;
+        details[i] = {
+          index: i,
+          label: b.label || `空${i + 1}`,
+          userValue: userVal,
+          answer: matched ? matchedDef.answer : b.answer,
+          hint: b.hint || "",
+          matched
+        };
+      });
+      // Re-display unused canonical answers on missed slots nicely
+      const unused = blanks.filter((_, j) => !usedBlankIdx.has(j));
+      let uPtr = 0;
+      for (let i = 0; i < details.length; i++) {
+        if (!details[i].matched && uPtr < unused.length) {
+          details[i].answer = unused[uPtr].answer;
+          uPtr += 1;
+        }
+      }
+    } else {
+      blanks.forEach((b, i) => {
+        const userVal = String(vals[i] || "").trim();
+        const matched = candidateMatch(userVal, b);
+        if (matched) hits += 1;
+        details[i] = {
+          index: i,
+          label: b.label || `空${i + 1}`,
+          userValue: userVal,
+          answer: b.answer,
+          hint: b.hint || "",
+          matched
+        };
+      });
+    }
+
+    const total = Math.max(1, blanks.length);
+    const maxScore = Number(question.score || 2);
+    const ratio = hits / total;
+    const score = round1(maxScore * ratio);
+    const isFull = hits === blanks.length;
+    return {
+      hits,
+      total,
+      score: isFull ? maxScore : score,
+      maxScore,
+      status: isFull ? "correct" : hits > 0 ? "partial" : "wrong",
+      isFull,
+      details
+    };
+  }
+
   window.ReviewGrader = {
     round1,
     shuffleArray,
@@ -421,6 +523,7 @@
     gradeSpellingAttempt,
     gradeSentenceChallenge,
     gradeLabBlanks,
+    gradeMyqFillBlanks,
     gradeShortAnswer,
     formatRichText
   };
